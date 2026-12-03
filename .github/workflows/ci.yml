@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull request title is a Conventional Commit
+        if: github.base_ref == 'develop'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|refactor|test|docs|chore|perf|build)(\([a-z0-9-]+\))?!?: .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::Title must match <type>(<scope>): <description>"
+            exit 1
+          fi
+
+      - name: Every commit carries a Refs trailer
+        if: github.base_ref == 'develop'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            if ! git log -1 --format=%B "$sha" | grep -Eq '^Refs: ARM-[0-9]+'; then
+              echo "::error::Commit $sha has no 'Refs: ARM-<n>' trailer"
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: No authorship trace in commits, title or body
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by|generated (with|by)|claude|copilot|chatgpt|openai|anthropic'
+          text="$(git log --format=%B "$BASE..$HEAD")
+          $TITLE
+          $BODY"
+          if printf '%s' "$text" | grep -Eiq "$pattern"; then
+            printf '%s' "$text" | grep -Ein "$pattern" || true
+            echo "::error::Authorship trace found"
+            exit 1
+          fi

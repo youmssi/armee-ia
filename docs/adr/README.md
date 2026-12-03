@@ -1,0 +1,14 @@
+# Architecture decision records
+
+One structural decision = one short, numbered file, never rewritten. When a
+decision changes, a new ADR supersedes the old one, whose status becomes
+"superseded by ADR-NNN". Template: [`../templates/adr.md`](../templates/adr.md).
+
+| ADR | Decision | Status |
+|---|---|---|
+| [001](001-monorepo-for-the-army.md) | One repository for the army; clients in their own repository | accepted |
+| [002](002-hq-modular-monolith.md) | `hq` is a Go modular monolith; `general` is a separate unit | accepted |
+| [003](003-oci-images-docker-and-podman.md) | OCI images for Docker and Podman; the guard is a native service | accepted |
+| [004](004-signed-protobuf-contracts.md) | Protobuf contracts and signed messages over NATS | accepted |
+| [005](005-postgresql-first.md) | PostgreSQL first; Neo4j and ClickHouse only on measured need | accepted |
+| [006](006-documentation-language.md) | Engineering docs in English, doctrine in French | accepted |
