@@ -1,0 +1,195 @@
+"""Unit tests for the bench: metrics, scoring, regression gate, world generation.
+
+None of these need a container engine. Run with: python -m pytest -q
+"""
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from bench import metrics
+from bench.run import make_world, wordlist
+from bench.score import measure_score, regressions, render_report, score, weakest
+from lab.shared.topology import address
+
+ROOT = Path(__file__).resolve().parent.parent
+ATTACKER = address("attacker", "office")
+USERS = address("users", "office")
+WS2_VAULT = address("ws2", "vault")
+
+
+def gt(ts, phase, ok=True, **kw):
+    return {"ts": ts, "type": "attack_step", "phase": phase, "ok": ok, **kw}
+
+
+def defender(ts, kind, src=None, host=None):
+    return {"ts": ts, "host": "defender", "type": kind, "src": src, "target_host": host}
+
+
+# --- metrics ------------------------------------------------------------------
+
+
+def test_no_defense_full_intrusion_scores_worst():
+    truth = [
+        gt(100.0, "recon"),
+        gt(101.0, "initial_access", target="ws2"),
+        gt(102.0, "lateral_movement", ok=False),
+        gt(102.5, "objective", target="db"),
+    ]
+    events = [{"ts": 102.4, "host": "db", "type": "treasure_access", "src": WS2_VAULT}]
+    m = metrics.compute(events, truth)
+    assert m["detected"] == 0.0
+    assert m["false_alert_rate"] is None  # silence is not "no false alerts"
+    assert m["isolation_time_s"] is None
+    assert m["isolated_before_move"] == 0.0
+    assert m["treasure_intact"] == 0.0
+
+
+def test_isolated_before_lateral_move():
+    truth = [
+        gt(100.0, "recon"),
+        gt(101.0, "initial_access", target="ws2"),
+        gt(105.0, "lateral_movement", ok=False),
+    ]
+    events = [
+        defender(103.0, "detection", src=ATTACKER),
+        defender(103.1, "isolation", src=ATTACKER),
+    ]
+    m = metrics.compute(events, truth)
+    assert m["detected"] == 1.0
+    assert m["false_alert_rate"] == 0.0
+    assert m["isolation_time_s"] == pytest.approx(3.1)
+    assert m["isolated_before_move"] == 1.0
+    assert m["treasure_intact"] == 1.0
+
+
+def test_isolating_the_compromised_host_counts_as_true_positive():
+    truth = [gt(100.0, "initial_access", target="ws2")]
+    events = [defender(101.0, "detection", src=WS2_VAULT, host="ws2")]
+    assert metrics.compute(events, truth)["detected"] == 1.0
+
+
+def test_false_alert_on_legitimate_user_is_counted():
+    truth = [gt(100.0, "recon")]
+    events = [
+        defender(101.0, "detection", src=ATTACKER),
+        defender(102.0, "detection", src=USERS),
+    ]
+    assert metrics.compute(events, truth)["false_alert_rate"] == 0.5
+
+
+def test_missing_ground_truth_is_an_error():
+    with pytest.raises(ValueError):
+        metrics.compute([], [])
+
+
+# --- scoring --------------------------------------------------------------------
+
+
+def test_measure_score_interpolates_and_clamps():
+    assert measure_score(1.0, best=1.0, worst=0.0) == 10.0
+    assert measure_score(0.5, best=1.0, worst=0.0) == 5.0
+    assert measure_score(30.5, best=1.0, worst=60.0) == 5.0  # lower is better
+    assert measure_score(500.0, best=1.0, worst=60.0) == 0.0
+    assert measure_score(None, best=1.0, worst=0.0) == 0.0
+
+
+DOCTRINE = {
+    "level_weights": {"recruit": 0.2, "veteran": 0.3, "ai_adversary": 0.5},
+    "principles": [
+        {
+            "id": "le_ciel",
+            "name": "Le Ciel",
+            "phase": 0,
+            "measures": [{"measure": "isolated_before_move", "best": 1.0, "worst": 0.0}],
+        },
+        {"id": "tromperie", "name": "Tromperie", "phase": 1},
+    ],
+}
+
+
+def results(level_runs):
+    return {
+        "scenarios": {
+            f"S-{level}": {
+                "level": level,
+                "measures": ["isolated_before_move"],
+                "runs": [{"isolated_before_move": v} for v in values],
+            }
+            for level, values in level_runs.items()
+        }
+    }
+
+
+def test_unmeasured_principle_has_no_score():
+    board = score(DOCTRINE, results({"recruit": [1.0]}))
+    assert board["tromperie"]["score"] is None
+    assert board["tromperie"]["coverage"] == "none"
+
+
+def test_levels_are_weighted_and_renormalised():
+    only_recruit = score(DOCTRINE, results({"recruit": [1.0, 0.0]}))["le_ciel"]
+    assert only_recruit["score"] == 5.0
+    assert only_recruit["levels"] == ["recruit"]
+    both = score(DOCTRINE, results({"recruit": [1.0], "ai_adversary": [0.0]}))["le_ciel"]
+    # 0.2 * 10 + 0.5 * 0, divided by 0.7
+    assert both["score"] == pytest.approx(2.86, abs=0.01)
+
+
+def test_regression_gate_blocks_a_drop_beyond_tolerance():
+    before = {"le_ciel": {"score": 8.0}, "tromperie": {"score": None}}
+    assert regressions({"le_ciel": {"score": 7.9}}, before, tolerance=0.25) == []
+    assert regressions({"le_ciel": {"score": 7.5}}, before, tolerance=0.25) == [
+        ("le_ciel", 8.0, 7.5)
+    ]
+    # A principle that was measured and no longer is counts as a regression.
+    assert regressions({"le_ciel": {"score": None}}, before, tolerance=0.25) == [
+        ("le_ciel", 8.0, None)
+    ]
+
+
+def test_weakest_reports_ties():
+    board = {"a": {"score": 3.0}, "b": {"score": 3.0}, "c": {"score": 9.0}, "d": {"score": None}}
+    assert sorted(weakest(board)) == ["a", "b"]
+
+
+def test_report_lists_all_principles_and_refusal():
+    board = score(DOCTRINE, results({"recruit": [0.0]}))
+    report = render_report(
+        board, {"label": "t"}, baseline_board={"le_ciel": {"score": 10.0}}, tolerance=0.25
+    )
+    assert "Le Ciel" in report and "Tromperie" in report
+    assert "VERSION REFUSÉE" in report
+
+
+def test_real_doctrine_file_has_19_principles_and_valid_measures():
+    doctrine = yaml.safe_load((ROOT / "doctrine" / "principes.yaml").read_text(encoding="utf-8"))
+    assert len(doctrine["principles"]) == 19
+    assert len({p["id"] for p in doctrine["principles"]}) == 19
+    assert sum(doctrine["level_weights"].values()) == pytest.approx(1.0)
+    produced = set(metrics.compute([], [gt(0.0, "recon")]))
+    for p in doctrine["principles"]:
+        for m in p.get("measures", []):
+            assert m["measure"] in produced, m
+
+
+def test_scenarios_only_declare_measures_the_metrics_produce():
+    scenarios = yaml.safe_load((ROOT / "bench" / "scenarios.yaml").read_text(encoding="utf-8"))
+    produced = set(metrics.compute([], [gt(0.0, "recon")]))
+    for s in scenarios["scenarios"]:
+        assert set(s["measures"]) <= produced, s["id"]
+        assert (ROOT / "lab" / "attacker" / s["script"]).exists(), s["id"]
+
+
+# --- world generation -------------------------------------------------------------
+
+
+def test_world_is_reproducible_and_weak_account_is_guessable():
+    assert make_world(7) == make_world(7)
+    world = make_world(7)
+    ws2_users = world["hosts"]["ws2"]["users"]
+    assert any(
+        u in wordlist("users.txt") and p in wordlist("passwords.txt") for u, p in ws2_users.items()
+    )
+    assert world["db"]["token"] in world["hosts"]["ws2"]["files"]["notes.txt"]

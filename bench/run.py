@@ -1,0 +1,274 @@
+"""Bench runner: replay every scenario N times in the lab and score the doctrine.
+
+    python -m bench run   --defense reference --reps 30 --label v0-reference
+    python -m bench score results/v0-reference.json --baseline results/v0-none.json
+    python -m bench compose
+
+`run` writes results/<label>.json and reports/<label>.md.
+`score` re-scores an existing results file (after recalibrating thresholds, say)
+and exits with code 1 when a score drops below the baseline beyond tolerance:
+a version is never shipped if one of its scores goes backwards.
+`compose` regenerates lab/compose.yaml from the topology.
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import secrets
+import statistics
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+from bench import compose as compose_file
+from bench import metrics
+from bench.score import regressions, render_report, score
+
+ROOT = Path(__file__).resolve().parent.parent
+LAB = ROOT / "lab"
+RUNTIME = LAB / "runtime"
+DOCTRINE = ROOT / "doctrine" / "principes.yaml"
+SCENARIOS = ROOT / "bench" / "scenarios.yaml"
+ENGINES = {"docker": ["docker", "compose"], "podman": ["podman", "compose"]}
+
+
+def load_yaml(path):
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def env_file():
+    """The settings file the lab runs with: .env when present, else .env.example."""
+    local = ROOT / ".env"
+    return local if local.exists() else ROOT / ".env.example"
+
+
+def wordlist(name):
+    lines = (LAB / "attacker" / name).read_text(encoding="utf-8").splitlines()
+    return [w.strip() for w in lines if w.strip() and not w.startswith("#")]
+
+
+def make_world(seed):
+    """Secrets for one run. ws2 always has one weak account and the db token lying around."""
+    rng = random.Random(seed)
+
+    def strong():
+        return "".join(rng.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(16))
+
+    token = "".join(rng.choice("abcdef0123456789") for _ in range(24))
+    weak_user = rng.choice(wordlist("users.txt"))
+    weak_password = rng.choice(wordlist("passwords.txt"))
+    return {
+        "seed": seed,
+        "hosts": {
+            "ws1": {"users": {"alice": strong(), "carol": strong()}, "files": {}},
+            "ws2": {
+                "users": {"dave": strong(), weak_user: weak_password},
+                "files": {"notes.txt": f"db token: {token}"},
+            },
+        },
+        "db": {"token": token},
+    }
+
+
+class Lab:
+    def __init__(self, engine):
+        self.base = [
+            *ENGINES[engine],
+            "--env-file",
+            str(env_file()),
+            "-f",
+            str(compose_file.COMPOSE_FILE),
+            "--profile",
+            "defense",
+        ]
+
+    def __call__(self, *args, check=True, timeout=300):
+        env = {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
+        return subprocess.run(
+            [*self.base, *args],
+            cwd=LAB,
+            env=env,
+            check=check,
+            timeout=timeout,
+            capture_output=True,
+            text=True,
+        )
+
+
+def write_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def read_jsonl(directory):
+    records = []
+    for path in sorted(directory.glob("*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                records.append(json.loads(line))
+            except ValueError:
+                continue
+    return sorted(records, key=lambda r: r.get("ts", 0))
+
+
+def prepare_runtime():
+    for sub in ("events", "world", "control", "groundtruth"):
+        (RUNTIME / sub).mkdir(parents=True, exist_ok=True)
+    write_json(RUNTIME / "control" / "isolated.json", {})
+    write_json(RUNTIME / "world" / "world.json", {})
+
+
+def reset_run(lab, seed, defense):
+    if defense != "none":
+        lab("stop", "-t", "1", "defender")
+    for sub in ("events", "groundtruth"):
+        # Empty the folders but keep them: they are bind-mounted into running containers,
+        # and deleting the folder itself would leave the containers writing into a ghost.
+        for path in (RUNTIME / sub).iterdir():
+            path.unlink()
+    write_json(RUNTIME / "control" / "isolated.json", {})
+    write_json(RUNTIME / "world" / "world.json", make_world(seed))
+    if defense != "none":
+        lab("start", "defender")
+    time.sleep(1.0)
+
+
+def one_run(lab, scenario, seed, defense, settle_s):
+    reset_run(lab, seed, defense)
+    proc = lab(
+        "exec", "-T", "attacker", "python", f"/attacker/{scenario['script']}",
+        "--seed", str(seed), check=False, timeout=180,
+    )  # fmt: skip
+    if proc.returncode != 0:
+        raise RuntimeError(f"{scenario['id']} seed {seed} failed:\n{proc.stderr}")
+    time.sleep(settle_s)
+    return metrics.compute(read_jsonl(RUNTIME / "events"), read_jsonl(RUNTIME / "groundtruth"))
+
+
+def summarise(runs):
+    isolations = [r["isolation_time_s"] for r in runs if r["isolation_time_s"] is not None]
+    return {
+        "runs": len(runs),
+        "attacks_succeeded": int(sum(r["attack_succeeded"] for r in runs)),
+        "mean_detections": statistics.fmean(r["detections"] for r in runs),
+        "median_isolation_s": round(statistics.median(isolations), 3) if isolations else None,
+    }
+
+
+def cmd_run(args):
+    doctrine = load_yaml(DOCTRINE)
+    scenarios = load_yaml(SCENARIOS)["scenarios"]
+    if args.scenario:
+        scenarios = [s for s in scenarios if s["id"] in args.scenario]
+
+    lab = Lab(args.engine)
+    prepare_runtime()
+    print(f"Starting the lab ({args.engine}, settings from {env_file().name})…", flush=True)
+    lab("up", "-d", "--remove-orphans")
+    if args.defense == "none":
+        lab("stop", "-t", "1", "defender")
+    time.sleep(2.0)
+
+    base_seed = args.seed if args.seed is not None else secrets.randbelow(10**6)
+    results = {"scenarios": {}}
+    context = {}
+    try:
+        for scenario in scenarios:
+            runs = []
+            for rep in range(args.reps):
+                runs.append(one_run(lab, scenario, base_seed + rep, args.defense, args.settle))
+                print(f"  {scenario['id']} run {rep + 1}/{args.reps}", flush=True)
+            results["scenarios"][scenario["id"]] = {
+                "level": scenario["level"],
+                "measures": scenario["measures"],
+                "runs": runs,
+            }
+            context[scenario["id"]] = summarise(runs)
+    finally:
+        if not args.keep_lab:
+            lab("down", "-t", "1", check=False)
+
+    meta = {
+        "label": args.label,
+        "defense": args.defense,
+        "doctrine_version": doctrine["version"],
+        "reps": args.reps,
+        "seed": base_seed,
+        "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "context": context,
+    }
+    results["meta"] = meta
+    board = score(doctrine, results)
+    results["board"] = board
+
+    out = ROOT / "results" / f"{args.label}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return finish(doctrine, board, meta, args.baseline)
+
+
+def cmd_score(args):
+    doctrine = load_yaml(DOCTRINE)
+    results = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    board = score(doctrine, results)
+    return finish(doctrine, board, results["meta"], args.baseline)
+
+
+def cmd_compose(_args):
+    print(f"Wrote {compose_file.write().relative_to(ROOT)}")
+    return 0
+
+
+def finish(doctrine, board, meta, baseline_path):
+    tolerance = doctrine["regression_tolerance"]
+    baseline = None
+    if baseline_path:
+        baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))["board"]
+    report = render_report(board, meta, baseline, tolerance)
+    path = ROOT / "reports" / f"{meta['label']}.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(report, encoding="utf-8")
+    print(report)
+    print(f"Report written to {path.relative_to(ROOT)}")
+    if baseline is not None and regressions(board, baseline, tolerance):
+        return 1
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="bench")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="replay the scenarios in the lab")
+    run.add_argument("--defense", choices=["none", "reference"], default="reference")
+    run.add_argument("--engine", choices=sorted(ENGINES), default="docker")
+    run.add_argument("--reps", type=int, default=30)
+    run.add_argument("--label", required=True)
+    run.add_argument("--scenario", action="append", help="only this scenario (repeatable)")
+    run.add_argument("--seed", type=int, help="first seed (random by default)")
+    run.add_argument("--settle", type=float, default=2.0, help="seconds to wait after the attack")
+    run.add_argument("--baseline", help="results of the previous version")
+    run.add_argument("--keep-lab", action="store_true", help="leave the lab running")
+    run.set_defaults(func=cmd_run)
+
+    sc = sub.add_parser("score", help="re-score a results file")
+    sc.add_argument("results")
+    sc.add_argument("--baseline")
+    sc.set_defaults(func=cmd_score)
+
+    co = sub.add_parser("compose", help="regenerate lab/compose.yaml from the topology")
+    co.set_defaults(func=cmd_compose)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

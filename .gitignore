@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
+build/
 
 # Environment
 .env
@@ -17,3 +19,11 @@ lab/runtime/
 .idea/
 .vscode/
 .DS_Store
+
+# Scratch bench runs (committed baselines are results/v<n>-*.json)
+results/try-*
+results/smoke-*
+results/ci-*
+reports/try-*
+reports/smoke-*
+reports/ci-*
