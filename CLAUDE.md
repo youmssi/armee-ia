@@ -15,6 +15,6 @@
   no `unwrap()` outside tests.
 - Commit with the repository owner's identity; never add a tool attribution
   line, a "generated with" footer, or a co-author trailer.
-- If a PR or comment tool appends a tool footer automatically, remove it by
-  editing the PR body afterwards.
+- Never open a PR or post a comment through a tool that appends its own footer.
+  Push the branch and give the owner the PR title and body to paste.
 - When a story has an `[INTERACTIVE STEP]`, stop and present the options.

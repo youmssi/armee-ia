@@ -12,3 +12,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [004](004-signed-protobuf-contracts.md) | Protobuf contracts and signed messages over NATS | accepted |
 | [005](005-postgresql-first.md) | PostgreSQL first; Neo4j and ClickHouse only on measured need | accepted |
 | [006](006-documentation-language.md) | Engineering docs in English, doctrine in French | accepted |
+| [007](007-documentation-site.md) | Documentation site with Fumadocs, API reference with Scalar | accepted |

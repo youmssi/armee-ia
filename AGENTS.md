@@ -120,6 +120,9 @@ the merge when one fails.
 - Body follows `.github/pull_request_template.md`: Summary, Changes, what a user
   or API client notices, Tests/Checks, `Refs: ARM-<n>`.
 - Open as **draft** while work is in progress; mark ready when CI is green.
+- A coding agent pushes the branch and hands the owner the PR title and body;
+  the owner opens the PR. Tools that append their own footer to text they post
+  on GitHub are never used to write a PR body, review or comment.
 - Every review comment gets an answer: fixed (with the commit), or why not.
 
 ## 7. Releases
@@ -135,7 +138,8 @@ the merge when one fails.
 ## 8. Repository map
 
 ```
-AGENTS.md · CLAUDE.md · CONTRIBUTING.md · ARCHITECTURE.md
+AGENTS.md · CLAUDE.md · CONTRIBUTING.md · ARCHITECTURE.md · SECURITY.md
+docs/assets/           logo and images
 docs/engineering/      principles and backend guides
 docs/adr/              architecture decision records (ADR-NNN)
 docs/backlog/          stories and acceptance criteria (ARM-<n>)

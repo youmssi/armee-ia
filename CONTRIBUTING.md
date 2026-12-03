@@ -25,7 +25,8 @@ Nothing is committed directly to `main` or `develop`.
    ```
 
 3. Build the story, its tests and its documentation on that branch.
-4. Open a **draft** pull request against `develop` early.
+4. Open a **draft** pull request against `develop` early. A coding agent pushes
+   the branch and hands you the title and body; you open the PR.
 5. **Merge the story into `develop` before starting the next one.** A story is
    finished only when its PR is squash-merged.
 

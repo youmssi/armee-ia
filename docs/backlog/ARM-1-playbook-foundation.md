@@ -21,8 +21,8 @@ stories land consistently and no decision is taken twice.
 
 | Where | Before | After |
 |---|---|---|
-| Repository root | licence only | `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `ARCHITECTURE.md`, `README.md` |
-| `docs/` | — | engineering guides, ADR-001…006, backlog, templates |
+| Repository root | licence only | agent instructions, `CONTRIBUTING.md`, `ARCHITECTURE.md`, `README.md`, `SECURITY.md` |
+| `docs/` | — | engineering guides, ADR-001…007, backlog, templates |
 | CI | none | hygiene checks on every pull request |
 
 #### Acceptance criteria
@@ -31,7 +31,9 @@ stories land consistently and no decision is taken twice.
 - [ ] `CONTRIBUTING.md` describes branches, stories, commits, review, release.
 - [ ] `ARCHITECTURE.md` shows every deployable unit and the `hq` modules, and
       states that `general` and the clients are separate units.
-- [ ] ADR-001…006 follow the template and are indexed.
+- [ ] ADR-001…007 follow the template and are indexed.
+- [ ] `README.md` presents the project, the architecture, the doctrine, the
+      bench and the roadmap; `SECURITY.md` explains private reporting.
 - [ ] CI fails a pull request whose title is not a Conventional Commit with an
       allowed type, whose commits lack a `Refs: ARM-<n>` trailer, or whose title,
       body or commit messages carry an authorship trace.
