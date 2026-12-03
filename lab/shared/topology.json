@@ -1,0 +1,22 @@
+{
+  "lab_network": "10.66.0.0/16",
+  "zones": {
+    "dmz": "10.66.1.0/24",
+    "office": "10.66.2.0/24",
+    "vault": "10.66.3.0/24"
+  },
+  "ports": {
+    "auth": 2222,
+    "db": 5432,
+    "web": 8080,
+    "sensors": [21, 23, 445, 3389]
+  },
+  "hosts": {
+    "web": {"role": "web", "addresses": {"dmz": "10.66.1.10", "vault": "10.66.3.10"}},
+    "ws1": {"role": "workstation", "addresses": {"office": "10.66.2.21"}},
+    "ws2": {"role": "workstation", "addresses": {"office": "10.66.2.22", "vault": "10.66.3.22"}},
+    "db": {"role": "treasure", "addresses": {"vault": "10.66.3.30"}},
+    "users": {"role": "users", "addresses": {"office": "10.66.2.40", "dmz": "10.66.1.40"}},
+    "attacker": {"role": "attacker", "addresses": {"dmz": "10.66.1.66", "office": "10.66.2.66"}}
+  }
+}
