@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Armée IA">
+  <style>
+    .shield { fill: #0f172a; stroke: #b08d57; }
+    .mark { stroke: #b08d57; fill: none; }
+    .dot { fill: #b08d57; }
+    @media (prefers-color-scheme: dark) {
+      .shield { fill: #f8fafc; stroke: #8a6a3a; }
+      .mark { stroke: #8a6a3a; }
+      .dot { fill: #8a6a3a; }
+    }
+  </style>
+  <path class="shield" stroke-width="4" d="M60 6 L104 22 V58 C104 84 86 104 60 114 C34 104 16 84 16 58 V22 Z"/>
+  <!-- the hierarchy: one strategist, two colonels, four guards -->
+  <circle class="dot" cx="60" cy="38" r="6"/>
+  <circle class="dot" cx="42" cy="60" r="5"/>
+  <circle class="dot" cx="78" cy="60" r="5"/>
+  <circle class="dot" cx="32" cy="82" r="4"/>
+  <circle class="dot" cx="52" cy="82" r="4"/>
+  <circle class="dot" cx="68" cy="82" r="4"/>
+  <circle class="dot" cx="88" cy="82" r="4"/>
+  <path class="mark" stroke-width="2.5" stroke-linecap="round"
+        d="M60 44 L42 55 M60 44 L78 55 M42 65 L32 78 M42 65 L52 78 M78 65 L68 78 M78 65 L88 78"/>
+</svg>
