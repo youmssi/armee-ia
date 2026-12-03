@@ -1,7 +1,7 @@
 ### ARM-2 — Isolated lab, test bench and the first measured principles
 
 **Type:** feature  ·  **Repos:** armee-ia  ·
-**Dependencies:** ARM-1 (merged?)  ·  **Size:** L
+**Dependencies:** ARM-1 (merged)  ·  **Size:** L
 
 #### Why
 
@@ -25,9 +25,9 @@ be judged.
 | Where | Before | After |
 |---|---|---|
 | `lab/` | — | 3 zones, 5 machines, simulated users, a recruit-level attacker |
-| `bench/` | — | `python -m bench run|score`, scenarios R1–R3, JSON results, report |
+| `bench/` | — | `python -m bench run\|score\|compose`, scenarios R1–R3, JSON results, French report |
 | `doctrine/` | — | the 19 principles, 3 measured (le_ciel, le_commandement, connaitre) |
-| CI | hygiene only | + ruff, pytest |
+| CI | hygiene only | + ruff, pytest, bench smoke run |
 
 #### Acceptance criteria
 
