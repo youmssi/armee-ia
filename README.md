@@ -110,7 +110,8 @@ the meaning ([ADR-006](docs/adr/006-documentation-language.md)).
 An isolated lab — three network zones, five machines, simulated users and an
 attacker that refuses any target outside the lab — replays the same attacks
 against every version. Three attacker levels: **recruit** (scripts),
-**veteran** (MITRE Caldera) and **AI adversary** (an autonomous attack agent).
+**veteran** (evasive techniques mapped to MITRE ATT&CK) and **AI adversary** (an
+autonomous attack agent).
 
 First baseline, recruit level, 30 runs per scenario
 ([full report](reports/v0-reference.md)):
