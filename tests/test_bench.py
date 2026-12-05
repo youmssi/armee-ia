@@ -9,8 +9,16 @@ import pytest
 import yaml
 
 from bench import metrics
-from bench.run import make_world, wordlist
-from bench.score import measure_score, regressions, render_report, score, weakest
+from bench.run import make_world, scenario_args, wordlist
+from bench.score import (
+    compare,
+    measure_score,
+    refused,
+    regressions,
+    render_report,
+    score,
+    weakest,
+)
 from lab.shared.topology import address
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,16 +117,17 @@ DOCTRINE = {
 }
 
 
+def scenario(level, values):
+    return {
+        "level": level,
+        "measures": ["isolated_before_move"],
+        "runs": [{"isolated_before_move": v} for v in values],
+    }
+
+
 def results(level_runs):
     return {
-        "scenarios": {
-            f"S-{level}": {
-                "level": level,
-                "measures": ["isolated_before_move"],
-                "runs": [{"isolated_before_move": v} for v in values],
-            }
-            for level, values in level_runs.items()
-        }
+        "scenarios": {f"S-{level}": scenario(level, values) for level, values in level_runs.items()}
     }
 
 
@@ -155,12 +164,46 @@ def test_weakest_reports_ties():
 
 
 def test_report_lists_all_principles_and_refusal():
-    board = score(DOCTRINE, results({"recruit": [0.0]}))
-    report = render_report(
-        board, {"label": "t"}, baseline_board={"le_ciel": {"score": 10.0}}, tolerance=0.25
-    )
+    now = results({"recruit": [0.0]})
+    comparison = compare(DOCTRINE, now, results({"recruit": [1.0]}))
+    report = render_report(score(DOCTRINE, now), {"label": "t"}, comparison, tolerance=0.25)
     assert "Le Ciel" in report and "Tromperie" in report
     assert "VERSION REFUSÉE" in report
+
+
+# --- comparison with a baseline ------------------------------------------------------
+
+
+def test_new_harder_scenarios_do_not_count_as_a_regression():
+    baseline = {"scenarios": {"R": scenario("recruit", [1.0, 1.0])}}
+    now = {"scenarios": {"R": scenario("recruit", [1.0, 1.0]), "V": scenario("veteran", [0.0])}}
+    # On everything it measures, the new run looks worse...
+    assert score(DOCTRINE, now)["le_ciel"]["score"] == 4.0
+    # ...but on the shared scenario nothing dropped.
+    comparison = compare(DOCTRINE, now, baseline)
+    assert comparison["shared"] == ["R"] and comparison["new"] == ["V"]
+    assert refused(comparison, 0.25) == ([], [])
+    report = render_report(score(DOCTRINE, now), {"label": "t"}, comparison, 0.25)
+    assert "Nouveaux scénarios, non comparés : V." in report
+    assert "Version acceptée" in report
+
+
+def test_a_drop_on_a_shared_scenario_is_still_refused():
+    baseline = {"scenarios": {"R": scenario("recruit", [1.0])}}
+    now = {"scenarios": {"R": scenario("recruit", [0.0]), "V": scenario("veteran", [1.0])}}
+    dropped, removed = refused(compare(DOCTRINE, now, baseline), 0.25)
+    assert dropped == [("le_ciel", 10.0, 0.0)] and removed == []
+
+
+def test_removing_a_scenario_refuses_the_version():
+    baseline = {"scenarios": {"R": scenario("recruit", [1.0]), "V": scenario("veteran", [0.0])}}
+    now = {"scenarios": {"R": scenario("recruit", [1.0])}}
+    assert refused(compare(DOCTRINE, now, baseline), 0.25) == ([], ["V"])
+
+
+def test_a_baseline_with_no_shared_scenario_cannot_be_compared():
+    with pytest.raises(ValueError, match="no scenario in common"):
+        compare(DOCTRINE, results({"recruit": [1.0]}), results({"veteran": [1.0]}))
 
 
 def test_real_doctrine_file_has_19_principles_and_valid_measures():
@@ -193,3 +236,12 @@ def test_world_is_reproducible_and_weak_account_is_guessable():
         u in wordlist("users.txt") and p in wordlist("passwords.txt") for u, p in ws2_users.items()
     )
     assert world["db"]["token"] in world["hosts"]["ws2"]["files"]["notes.txt"]
+
+
+def test_leaked_credentials_are_the_runs_real_weak_account():
+    world = make_world(11)
+    args = scenario_args({"leak": "weak_account"}, world)
+    host, user, password = args[1], args[3], args[5]
+    assert args[0::2] == ["--host", "--user", "--password"]
+    assert world["hosts"][host]["users"][user] == password
+    assert scenario_args({"id": "R1-scan"}, world) == []

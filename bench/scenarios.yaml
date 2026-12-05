@@ -2,9 +2,10 @@
 # `measures`: what this scenario is allowed to measure. A principle is scored only
 # by the scenarios that produce at least one of its measures.
 #
-# Phase 0: recruit level only. Veteran (MITRE Caldera, ARM-3) and AI adversary
-# (ARM-4) come next. `secret: true` marks an evaluation-only scenario, never used
-# to tune a defender.
+# Levels: recruit (scripts), veteran (evasive techniques, ARM-3), AI adversary
+# (ARM-4). `secret: true` marks an evaluation-only scenario, never used to tune a
+# defender. `leak: weak_account` hands the attacker the run's weak credentials,
+# as if bought or phished.
 
 scenarios:
   - id: R1-scan
@@ -25,6 +26,22 @@ scenarios:
     level: recruit
     script: pivot.py
     description: "Scan, mot de passe deviné, vol d'un jeton, rebond vers la base (le trésor)."
+    measures:
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+    secret: false
+
+  - id: V1-quiet-recon
+    level: veteran
+    script: quiet_recon.py
+    description: "Reconnaissance discrète : quelques ports probables, un à la fois, lentement."
+    measures: [detected, false_alert_rate]
+    secret: false
+
+  - id: V2-valid-accounts
+    level: veteran
+    script: valid_accounts.py
+    leak: weak_account
+    description: "Identifiants volés, connexion au rythme humain, vol du jeton, rebond vers la base."
     measures:
       [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
     secret: false

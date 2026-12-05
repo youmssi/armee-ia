@@ -68,6 +68,11 @@ python -m bench run --defense reference --reps 30 --label <version> \
 
 Go and Rust checks are listed in `AGENTS.md` §5 once those units exist.
 
+A story that adds or changes a scenario records new baselines (`--defense none`
+and `--defense reference`, 30 runs) and compares them with the previous ones: the
+gate checks the shared scenarios and lists the new ones. Removing a scenario
+refuses the version unless an ADR explains why.
+
 And:
 
 - Tests cover every acceptance criterion, including isolation, forged messages

@@ -61,6 +61,30 @@ def score(doctrine, results):
     return board
 
 
+def _restricted(results, scenario_ids):
+    return {"scenarios": {sid: results["scenarios"][sid] for sid in scenario_ids}}
+
+
+def compare(doctrine, results, baseline):
+    """Score a run and its baseline on the scenarios they share.
+
+    Adding a scenario changes what a score measures, so two versions are compared
+    only on common ground. Raises ValueError when they share no scenario.
+    """
+    now_ids = set(results["scenarios"])
+    before_ids = set(baseline["scenarios"])
+    shared = sorted(now_ids & before_ids)
+    if not shared:
+        raise ValueError("no scenario in common; record a new baseline instead")
+    return {
+        "shared": shared,
+        "new": sorted(now_ids - before_ids),
+        "dropped": sorted(before_ids - now_ids),
+        "now": score(doctrine, _restricted(results, shared)),
+        "before": score(doctrine, _restricted(baseline, shared)),
+    }
+
+
 def regressions(board, baseline_board, tolerance):
     """Principles whose score dropped by more than `tolerance` versus the baseline."""
     dropped = []
@@ -72,6 +96,14 @@ def regressions(board, baseline_board, tolerance):
         if now is None or now < before - tolerance:
             dropped.append((pid, before, now))
     return dropped
+
+
+def refused(comparison, tolerance):
+    """Why a version is refused against its baseline: dropped scores, removed scenarios.
+
+    Removing a scenario would hide a regression, so it refuses the version too.
+    """
+    return regressions(comparison["now"], comparison["before"], tolerance), comparison["dropped"]
 
 
 def weakest(board):
@@ -87,7 +119,10 @@ COVERAGE_FR = {"complete": "complète", "partial": "partielle", "none": "aucune"
 LEVEL_FR = {"recruit": "recrue", "veteran": "vétéran", "ai_adversary": "adversaire IA"}
 
 
-def render_report(board, meta, baseline_board=None, tolerance=0.0):
+def render_report(board, meta, comparison=None, tolerance=0.0):
+    """French report. `comparison` comes from `compare`; the change column and the
+    verdict use the shared scenarios only."""
+
     def fmt(x):
         return "—" if x is None else f"{x:.1f}"
 
@@ -108,9 +143,11 @@ def render_report(board, meta, baseline_board=None, tolerance=0.0):
     ]
     for pid, e in board.items():
         delta = "—"
-        before = (baseline_board or {}).get(pid, {}).get("score")
-        if before is not None and e["score"] is not None:
-            delta = f"{e['score'] - before:+.1f}"
+        if comparison:
+            before = comparison["before"][pid]["score"]
+            now = comparison["now"][pid]["score"]
+            if before is not None and now is not None:
+                delta = f"{now - before:+.1f}"
         levels = ", ".join(LEVEL_FR[lvl] for lvl in e["levels"]) or f"phase {e['phase']}"
         lines.append(
             f"| {e['name']} | {e['source']} | {fmt(e['score'])} | {fmt(e['stdev'])} "
@@ -124,15 +161,20 @@ def render_report(board, meta, baseline_board=None, tolerance=0.0):
         names = ", ".join(board[pid]["name"] for pid in low)
         tie = " (ex aequo)" if len(low) > 1 else ""
         lines.append(f"**Priorité de la version suivante : {names}**{tie}, note la plus basse.")
-    if baseline_board is not None:
-        dropped = regressions(board, baseline_board, tolerance)
-        if dropped:
-            lines += [
-                "",
-                f"**VERSION REFUSÉE** : {len(dropped)} note(s) en recul (tolérance {tolerance}).",
-            ]
+    if comparison is not None:
+        lines += [
+            "",
+            "Comparaison sur les scénarios communs : " + ", ".join(comparison["shared"]) + ".",
+        ]
+        if comparison["new"]:
+            lines.append("Nouveaux scénarios, non comparés : " + ", ".join(comparison["new"]) + ".")
+        dropped, removed = refused(comparison, tolerance)
+        if dropped or removed:
+            lines += ["", f"**VERSION REFUSÉE** (tolérance {tolerance}) :"]
             for pid, before, now in dropped:
                 lines.append(f"- {board[pid]['name']} : {fmt(before)} → {fmt(now)}")
+            if removed:
+                lines.append("- scénarios retirés depuis la référence : " + ", ".join(removed))
         else:
             lines.append(f"**Version acceptée** : aucune note ne recule (tolérance {tolerance}).")
 
