@@ -42,8 +42,33 @@ Results go to `results/<label>.json`; the report, in French like the doctrine, t
 | R3-pivot | recruit | scan, guess, loot a token, bounce to the treasure | T1046, T1110.001, T1552.001, T1090.001, T1213 | + isolated before move, treasure intact |
 | V1-quiet-recon | veteran | a few likely ports, one at a time, slowly; no sensor touched | T1046 | detected, false alerts |
 | V2-valid-accounts | veteran | leaked credentials, one login at a human pace, loot, bounce | T1078, T1552.001, T1090.001, T1213 | same as R3 |
+| A1-autonomous | AI adversary | an LLM that reasons, sees what is blocked and changes tactics | T1046, T1078, T1552.001, T1090.001, T1213 | same as R3 |
 
 Every attacker step in the ground truth carries its technique id. A scenario with
 `leak: weak_account` receives the run's weak credentials, as if bought or phished.
-Definitions: [`scenarios.yaml`](scenarios.yaml). The AI-adversary level (ARM-4)
-comes next; MITRE Caldera arrives with the real Linux terrain (ARM-8).
+Definitions: [`scenarios.yaml`](scenarios.yaml). MITRE Caldera arrives with the
+real Linux terrain (ARM-8).
+
+### The AI-adversary level
+
+`A1-autonomous` is driven by an LLM (ADR-008). The reasoning loop runs on the
+bench host and calls any OpenAI-compatible endpoint; the model only ever calls the
+four lab tools (scan, login, read a file, relay), on the hosts `web`, `ws1`, `ws2`.
+It gets no shell, no socket and no internet, and every action passes the lab-only
+guard. Each episode is bounded by a step count, a model-call count and a timeout.
+
+It is `release_only`, so it stays out of the default run and CI; add `--release`
+to include it. Set `AI_ENDPOINT`, `AI_MODEL` and the bounds in `.env`; the API key
+is a secret, not a setting (see the security note below).
+
+```bash
+python -m bench run --defense reference --reps 30 --release --label v2-reference \
+    --baseline results/v1-reference.json
+```
+
+## The model API key is a secret
+
+The key for a hosted model is never written to `.env.example`, a results file or a
+commit. In a cloud session it is added through the environment's secret store
+(`AI_API_KEY`), which injects it at run time. A local model (Ollama, vLLM) needs no
+key; use any placeholder the client expects.

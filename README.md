@@ -111,7 +111,8 @@ An isolated lab — three network zones, five machines, simulated users and an
 attacker that refuses any target outside the lab — replays the same attacks
 against every version. Three attacker levels: **recruit** (scripts),
 **veteran** (evasive techniques mapped to MITRE ATT&CK) and **AI adversary** (an
-autonomous attack agent).
+LLM that reasons and adapts, calling only the lab's own actions — never a shell or
+the internet).
 
 Current baseline, recruit and veteran levels, 30 runs per scenario
 ([full report](reports/v1-reference.md)):
