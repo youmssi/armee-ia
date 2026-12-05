@@ -33,8 +33,12 @@ from bench.score import compare, refused, render_report, score
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "lab"
 RUNTIME = LAB / "runtime"
+REAL_LAB = LAB / "real"
+REAL_RUNTIME = REAL_LAB / "runtime-real"
+REAL_ATTACKER = REAL_LAB / "attacker"
 DOCTRINE = ROOT / "doctrine" / "principes.yaml"
 SCENARIOS = ROOT / "bench" / "scenarios.yaml"
+REAL_SCENARIOS = ROOT / "bench" / "scenarios-real.yaml"
 ENGINES = {"docker": ["docker", "compose"], "podman": ["podman", "compose"]}
 
 
@@ -49,8 +53,9 @@ def env_file():
     return local if local.exists() else ROOT / ".env.example"
 
 
-def wordlist(name):
-    lines = (LAB / "attacker" / name).read_text(encoding="utf-8").splitlines()
+def wordlist(name, directory=None):
+    directory = directory or (LAB / "attacker")
+    lines = (directory / name).read_text(encoding="utf-8").splitlines()
     return [w.strip() for w in lines if w.strip() and not w.startswith("#")]
 
 
@@ -60,12 +65,15 @@ BAIT_USER = "admin"
 BAIT_FILE = "backup_credentials.txt"
 
 
-def make_world(seed):
+def make_world(seed, wordlist_dir=None):
     """Secrets for one run. ws2 always has one weak account and the db token lying around.
 
     Every workstation also carries decoys: a bait account, a bait file and the
     fake token the file reveals. Legitimate users never touch any of them, so a
     contact is near-certain to be an intruder.
+
+    `wordlist_dir` chooses which guessing lists the weak account is drawn from, so a
+    run seeds a weak credential the matching terrain's attacker can actually find.
     """
     rng = random.Random(seed)
 
@@ -78,8 +86,8 @@ def make_world(seed):
     token = hexstr(24)
     decoy_token = hexstr(24)
     # The weak account is guessable but is never the bait name, so the two never clash.
-    weak_user = rng.choice([u for u in wordlist("users.txt") if u != BAIT_USER])
-    weak_password = rng.choice(wordlist("passwords.txt"))
+    weak_user = rng.choice([u for u in wordlist("users.txt", wordlist_dir) if u != BAIT_USER])
+    weak_password = rng.choice(wordlist("passwords.txt", wordlist_dir))
     decoys = {
         "decoy_users": [BAIT_USER],
         "decoy_files": {BAIT_FILE: f"db token: {decoy_token}"},
@@ -233,6 +241,178 @@ def build_model():
     return llm.make_model(llm.load_settings(require))
 
 
+# --------------------------------------------------------------------------- #
+# Real terrain (ARM-8, ADR-009): orchestrate real services instead of imitations.
+#
+# The flow mirrors the synthetic run, with two real differences: the services are
+# force-recreated each run (so PostgreSQL re-reads the run's token and the sshd homes
+# are clean), and a host-side telemetry reader (bench.realterrain) tails the real logs
+# into runtime-real/events — the same events the synthetic services write themselves.
+# Everything downstream (defender, metrics, score, doctrine) is unchanged.
+# --------------------------------------------------------------------------- #
+
+
+# The services whose real logs the reader turns into events, and the parser role each
+# uses (bench.realterrain.PARSERS). Built from the topology so it follows the terrain.
+def _real_log_hosts():
+    from lab.shared import topology
+
+    roles = {}
+    for name, host in topology.HOSTS.items():
+        role = host["role"]
+        if role in ("workstation", "decoy", "treasure", "web"):
+            roles[name] = role
+    return roles
+
+
+class RealLab:
+    """Drive lab/real/compose.yaml and the host-side telemetry reader."""
+
+    def __init__(self, engine):
+        self.engine = ENGINES[engine]
+        self.reader = None
+
+    def _env(self):
+        return {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
+
+    def compose(self, *args, profile=False, check=True, timeout=600):
+        base = [*self.engine, "--env-file", str(env_file()),
+                "-f", str(compose_file.REAL_COMPOSE_FILE)]  # fmt: skip
+        if profile:
+            base += ["--profile", "defense"]
+        return subprocess.run(
+            [*base, *args], cwd=REAL_LAB, env=self._env(),
+            check=check, timeout=timeout, capture_output=True, text=True,
+        )  # fmt: skip
+
+    def wait_db_ready(self, timeout_s=60.0):
+        deadline = time.time() + timeout_s
+        while time.time() < deadline:
+            probe = self.compose("exec", "-T", "db", "pg_isready", "-U", "vault", check=False)
+            if probe.returncode == 0:
+                return
+            time.sleep(1.0)
+        raise RuntimeError("the real treasure (PostgreSQL) did not become ready in time")
+
+    def start_reader(self):
+        from bench import realterrain
+
+        compose_cmd = [*self.engine, "--env-file", str(env_file()),
+                       "-f", str(compose_file.REAL_COMPOSE_FILE)]  # fmt: skip
+        self.reader = realterrain.LogReader(
+            hosts=_real_log_hosts(),
+            log_stream=realterrain.compose_log_stream(compose_cmd, env=self._env()),
+            events_dir=str(REAL_RUNTIME / "events"),
+        ).start()
+
+    def stop_reader(self):
+        if self.reader is not None:
+            self.reader.stop()
+            self.reader = None
+
+    def down(self):
+        self.stop_reader()
+        self.compose("down", "-t", "1", profile=True, check=False)
+
+
+def real_prepare_runtime():
+    for sub in ("events", "world", "control", "groundtruth"):
+        (REAL_RUNTIME / sub).mkdir(parents=True, exist_ok=True)
+    write_json(REAL_RUNTIME / "control" / "isolated.json", {})
+    write_json(REAL_RUNTIME / "world" / "world.json", {})
+    (REAL_RUNTIME / "world" / "db_token").write_text("placeholder", encoding="utf-8")
+
+
+def real_reset_run(lab, seed, defense):
+    if defense != "none":
+        lab.compose("stop", "-t", "1", "defender", profile=True, check=False)
+    lab.stop_reader()
+    for sub in ("events", "groundtruth"):
+        for path in (REAL_RUNTIME / sub).iterdir():
+            path.unlink()
+    world = make_world(seed, REAL_ATTACKER)
+    write_json(REAL_RUNTIME / "control" / "isolated.json", {})
+    write_json(REAL_RUNTIME / "world" / "world.json", world)
+    # PostgreSQL reads its password from this file on first init; a fresh container
+    # each run means a fresh token takes effect (the image is never rebuilt for it).
+    (REAL_RUNTIME / "world" / "db_token").write_text(world["db"]["token"], encoding="utf-8")
+    # Force-recreate the services (defender is profiled out) so the token and the sshd
+    # homes are rebuilt from this run's world.
+    lab.compose("up", "-d", "--force-recreate", "--remove-orphans")
+    lab.wait_db_ready()
+    lab.start_reader()
+    if defense != "none":
+        lab.compose("up", "-d", "defender", profile=True)
+    time.sleep(1.5)
+    return world
+
+
+def real_one_run(lab, scenario, seed, defense, settle_s):
+    world = real_reset_run(lab, seed, defense)
+    proc = lab.compose(
+        "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
+        "--seed", str(seed), *scenario_args(scenario, world), check=False, timeout=300,
+    )  # fmt: skip
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"{scenario['id']} seed {seed} failed (rc={proc.returncode}):\n"
+            f"{proc.stdout}\n{proc.stderr}"
+        )
+    time.sleep(settle_s)
+    lab.stop_reader()
+    return metrics.compute(
+        read_jsonl(REAL_RUNTIME / "events"), read_jsonl(REAL_RUNTIME / "groundtruth")
+    )
+
+
+def cmd_run_real(args):
+    doctrine = load_yaml(DOCTRINE)
+    scenarios = load_yaml(REAL_SCENARIOS)["scenarios"]
+    if args.scenario:
+        scenarios = [s for s in scenarios if s["id"] in args.scenario]
+
+    lab = RealLab(args.engine)
+    real_prepare_runtime()
+    print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)
+    compose_file.write_real()
+    base_seed = args.seed if args.seed is not None else secrets.randbelow(10**6)
+    results = {"scenarios": {}}
+    context = {}
+    try:
+        for scenario in scenarios:
+            runs = []
+            for rep in range(args.reps):
+                runs.append(real_one_run(lab, scenario, base_seed + rep, args.defense, args.settle))
+                print(f"  {scenario['id']} run {rep + 1}/{args.reps}", flush=True)
+            results["scenarios"][scenario["id"]] = {
+                "level": scenario["level"],
+                "measures": scenario["measures"],
+                "runs": runs,
+            }
+            context[scenario["id"]] = summarise(runs)
+    finally:
+        if not args.keep_lab:
+            lab.down()
+
+    meta = {
+        "label": args.label,
+        "terrain": "real",
+        "defense": args.defense,
+        "doctrine_version": doctrine["version"],
+        "reps": args.reps,
+        "seed": base_seed,
+        "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "context": context,
+    }
+    results["meta"] = meta
+    results["board"] = score(doctrine, results)
+
+    out = ROOT / "results" / f"{args.label}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return finish(doctrine, results, meta, args.baseline)
+
+
 def summarise(runs):
     isolations = [r["isolation_time_s"] for r in runs if r["isolation_time_s"] is not None]
     return {
@@ -244,6 +424,8 @@ def summarise(runs):
 
 
 def cmd_run(args):
+    if args.terrain == "real":
+        return cmd_run_real(args)
     doctrine = load_yaml(DOCTRINE)
     scenarios = load_yaml(SCENARIOS)["scenarios"]
     if args.scenario:
@@ -306,8 +488,11 @@ def cmd_score(args):
     return finish(doctrine, results, results["meta"], args.baseline)
 
 
-def cmd_compose(_args):
-    print(f"Wrote {compose_file.write().relative_to(ROOT)}")
+def cmd_compose(args):
+    if args.real:
+        print(f"Wrote {compose_file.write_real().relative_to(ROOT)}")
+    else:
+        print(f"Wrote {compose_file.write().relative_to(ROOT)}")
     return 0
 
 
@@ -339,6 +524,12 @@ def main(argv=None):
 
     run = sub.add_parser("run", help="replay the scenarios in the lab")
     run.add_argument("--defense", choices=["none", "reference"], default="reference")
+    run.add_argument(
+        "--terrain",
+        choices=["synthetic", "real"],
+        default="synthetic",
+        help="synthetic lab (CI gate) or the real-services terrain (ADR-009)",
+    )
     run.add_argument("--engine", choices=sorted(ENGINES), default="docker")
     run.add_argument("--reps", type=int, default=30)
     run.add_argument("--label", required=True)
@@ -355,7 +546,8 @@ def main(argv=None):
     sc.add_argument("--baseline")
     sc.set_defaults(func=cmd_score)
 
-    co = sub.add_parser("compose", help="regenerate lab/compose.yaml from the topology")
+    co = sub.add_parser("compose", help="regenerate the compose file from the topology")
+    co.add_argument("--real", action="store_true", help="the real terrain (lab/real/compose.yaml)")
     co.set_defaults(func=cmd_compose)
 
     args = parser.parse_args(argv)

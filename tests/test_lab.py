@@ -60,6 +60,35 @@ def test_every_lab_network_is_internal():
         assert net["internal"] is True
 
 
+# --- real terrain (ARM-8, ADR-009): generated from the same topology ------------------
+
+
+def test_committed_real_compose_file_matches_the_topology():
+    assert compose.REAL_COMPOSE_FILE.read_text(encoding="utf-8") == compose.render_real(), (
+        "lab/real/compose.yaml is stale: run `python -m bench compose --real`"
+    )
+
+
+def test_every_real_network_is_internal():
+    # The real terrain is as sealed as the synthetic one: nothing reaches the internet.
+    for net in compose.render_real_dict()["networks"].values():
+        assert net["internal"] is True
+
+
+def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
+    services = compose.render_real_dict()["services"]
+    expected = {name for name, h in topology.HOSTS.items() if h["role"] != "users"}
+    assert set(services) == expected | {"defender"}
+
+
+def test_real_treasure_runs_postgres_with_the_host_logged():
+    db = compose.render_real_dict()["services"]["db"]
+    assert db["image"] == compose.TREASURE_IMAGE
+    # The host must appear in every line, the format the telemetry reader parses.
+    assert any("log_line_prefix=%m [%p] %h " in part for part in db["command"])
+    assert db["environment"]["POSTGRES_PASSWORD_FILE"] == "/world/db_token"
+
+
 # --- reference defender ---------------------------------------------------------------
 
 SETTINGS = {

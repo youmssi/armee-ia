@@ -132,11 +132,14 @@ class LogReader:
         self._stop.set()
 
 
-def compose_log_stream(compose_cmd):
+def compose_log_stream(compose_cmd, env=None):
     """A `log_stream(host)` backed by `<engine> compose logs -f <host>`.
 
     `compose_cmd` is the engine invocation with the file and project already set,
-    e.g. ["docker", "compose", "-f", "lab/real/compose.yaml"].
+    e.g. ["docker", "compose", "-f", "lab/real/compose.yaml"]. `env` is the process
+    environment to run it with; compose interpolates every service in the file (the
+    defender's `${LAB_UID:?}` among them), so the caller passes the same environment
+    it brings the lab up with.
     """
 
     def stream(host):
@@ -145,6 +148,7 @@ def compose_log_stream(compose_cmd):
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
+            env=env,
         )
         yield from proc.stdout
 
