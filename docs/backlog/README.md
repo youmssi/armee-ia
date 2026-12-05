@@ -12,6 +12,7 @@ starts only when its dependencies are merged.
 | [ARM-4](ARM-4-ai-adversary.md) | AI-adversary level: an attacker that reasons and adapts | 0 | done |
 | [ARM-5](ARM-5-report-contract.md) | First contract: the standard report and its signed envelope | 1 | done |
 | [ARM-6](ARM-6-decoys.md) | Decoys: fake accounts, files and services | 1 | done |
-| [ARM-8](ARM-8-real-terrain.md) | Real Linux terrain and MITRE Caldera in the lab | 1 | in review |
+| [ARM-8](ARM-8-real-terrain.md) | Real Linux terrain and its host telemetry | 1 | in review |
+| ARM-8b | MITRE Caldera: a release-only adversary level on the real terrain | 1 | to write |
 | ARM-7 | Guard prototype (Rust, Linux), on the real terrain of ARM-8 | 1 | to write |
 | ARM-9 | Vanguard: assumed-breach hunt and eviction before deployment | 1 | to write |

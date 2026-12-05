@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-05
-- **Story:** ARM-8
+- **Story:** ARM-8b (the real terrain itself lands in ARM-8; Caldera follows on it)
 
 ## Context
 
