@@ -1,0 +1,15 @@
+# Generated code is produced by `buf generate proto`, never edited by hand.
+# Python stubs are committed (the signing library uses them); Go and Rust are
+# generated to prove the contract compiles for them too, and land in gen/ which
+# is git-ignored until the stories that build those units (hq, the guard).
+version: v2
+plugins:
+  - remote: buf.build/protocolbuffers/python:v28.3
+    out: ../gen/python
+  - remote: buf.build/protocolbuffers/pyi:v28.3
+    out: ../gen/python
+  - remote: buf.build/protocolbuffers/go:v1.35.2
+    out: ../gen/go
+    opt: paths=source_relative
+  - remote: buf.build/community/neoeinstein-prost:v0.4.0
+    out: ../gen/rust

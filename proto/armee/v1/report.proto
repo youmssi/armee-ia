@@ -1,0 +1,53 @@
+// The standard report: what every agent sends up the chain — "what, where, how
+// severe, what I already did". The first contract of the army (ADR-004).
+//
+// This is a published contract: it changes only additively (AGENTS.md rule 10).
+// Never renumber or reuse a field; never change a field's type; retire a field by
+// marking it `reserved`.
+syntax = "proto3";
+
+package armee.v1;
+
+option go_package = "github.com/youmssi/armee-ia/gen/go/armee/v1;armeev1";
+
+import "google/protobuf/timestamp.proto";
+
+// How grave the sender judges what it saw.
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_INFO = 1;      // worth recording, no threat
+  SEVERITY_SUSPECT = 2;   // unusual, not yet an attack
+  SEVERITY_SERIOUS = 3;   // likely an attack in progress
+  SEVERITY_CRITICAL = 4;  // the asset is being taken now
+}
+
+// What the sender already did on its own, before any order (edge reflexes).
+enum Reaction {
+  REACTION_UNSPECIFIED = 0;
+  REACTION_NONE = 1;            // only observed
+  REACTION_ISOLATED_HOST = 2;  // cut the machine off the network
+  REACTION_BLOCKED_SOURCE = 3; // refused one source address
+  REACTION_KILLED_SESSION = 4; // cut an open session
+}
+
+// Where the event was seen. Names are logical (the fleet resolves them), never
+// raw addresses baked into the contract.
+message Location {
+  string host = 1;             // the machine the sender watches, e.g. "ws2"
+  string zone = 2;             // network zone, e.g. "office"
+  string source = 3;          // the suspected origin, when known (an address or host)
+}
+
+// One observation from one agent.
+message Report {
+  string report_id = 1;              // unique per report (the sender mints it)
+  string sender_id = 2;              // the agent's enrolled identity
+  google.protobuf.Timestamp observed_at = 3;
+  Severity severity = 4;
+  Location location = 5;
+  string rule = 6;                   // what fired, e.g. "port_scan"
+  string summary = 7;                // one human line, for the console
+  Reaction reaction = 8;             // what the sender already did
+  string attack_technique = 9;       // MITRE ATT&CK id when known, e.g. "T1046"
+  map<string, string> details = 10;  // small, open key/values; never secrets
+}
