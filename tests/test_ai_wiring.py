@@ -4,9 +4,9 @@ import io
 import json
 
 import pytest
-from toolkit import ToolError
 
 from bench.ai import RemoteToolkit, run_ai_episode
+from toolkit import ToolError
 
 
 def test_remote_toolkit_forwards_a_call_and_reads_the_result():
