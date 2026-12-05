@@ -1,0 +1,31 @@
+// The signed envelope every message travels in. Its signature is the army's
+// defence against the number-one risk: an attacker impersonating a unit and
+// ordering the others to stand down (ADR-004).
+//
+// The signature covers the canonical bytes of an Inner message (payload plus the
+// anti-replay fields). A receiver rebuilds the Inner, checks the sequence and
+// timestamp, then verifies the signature against the sender's enrolled key.
+syntax = "proto3";
+
+package armee.v1;
+
+option go_package = "github.com/youmssi/armee-ia/gen/go/armee/v1;armeev1";
+
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+
+// The part that is signed. Serialized deterministically, then signed; the bytes
+// are carried verbatim in Envelope.inner so every receiver verifies the exact
+// bytes the sender signed.
+message Inner {
+  string sender_id = 1;                   // who claims to send this
+  uint64 sequence = 2;                    // per-sender, strictly increasing (anti-replay)
+  google.protobuf.Timestamp sent_at = 3;  // when it was sent (freshness window)
+  google.protobuf.Any payload = 4;        // the Report, an order, etc.
+}
+
+message Envelope {
+  bytes inner = 1;       // the serialized Inner, signed verbatim
+  bytes signature = 2;   // Ed25519 signature over `inner`
+  string key_id = 3;     // which of the sender's keys signed it (for rotation)
+}

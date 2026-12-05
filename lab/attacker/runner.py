@@ -10,9 +10,8 @@ result per line on stdout, so the host drives it over a pipe.
 import json
 import sys
 
-from toolkit import ToolError, Toolkit
-
 from kit import TARGETS, Session, record, tcp_open
+from toolkit import ToolError, Toolkit
 
 
 def open_session(host):

@@ -8,10 +8,10 @@ version = "0.1.0"
 description = "Isolated lab and doctrine test bench for Armée IA"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = ["pyyaml>=6.0.4"]
+dependencies = ["pyyaml>=6.0.4", "protobuf>=5.29", "cryptography>=44"]
 
 [project.optional-dependencies]
-dev = ["pytest>=9.2", "ruff>=0.17.6"]
+dev = ["pytest>=9.2", "ruff>=0.17.6", "grpcio-tools>=1.68"]
 
 [tool.setuptools]
 packages = ["bench", "lab", "lab.shared"]
@@ -19,7 +19,7 @@ packages = ["bench", "lab", "lab.shared"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["lab/runtime"]
+extend-exclude = ["lab/runtime", "gen"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W"]
@@ -27,8 +27,8 @@ select = ["E", "F", "I", "N", "W"]
 [tool.ruff.lint.isort]
 # Inside the containers these are top-level modules on PYTHONPATH.
 known-first-party = ["bench", "lab", "common", "kit", "topology", "settings", "recon",
-                     "bruteforce", "pivot"]
+                     "bruteforce", "pivot", "ai_agent", "toolkit", "armee", "armee_security"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "gen/python", "security/python"]

@@ -114,8 +114,18 @@ Lab rules: every address and port lives in `lab/shared/topology.json`; after
 changing it, run `python -m bench compose` and commit the regenerated
 `lab/compose.yaml`. Every setting lives in `.env.example`.
 
+When the contract in `proto/` changes, regenerate and check it:
+
+```bash
+buf lint proto
+buf generate proto          # commit gen/python; gen/go and gen/rust are ignored
+buf breaking proto --against '.git#branch=develop,subdir=proto'
+python -m pytest tests/test_security.py -q
+```
+
 Every PR also passes the repository hygiene checks in CI (title format,
-`Refs:` trailer, no authorship trace). Go (`hq`) and Rust (agents) checks are
+`Refs:` trailer, no authorship trace), and the `proto` job (lint, generate,
+stubs up to date, no breaking change). Go (`hq`) and Rust (agents) checks are
 added by the stories that create them:
 `gofmt`, `golangci-lint`, `go test ./...`; `cargo fmt --check`,
 `cargo clippy -- -D warnings`, `cargo test`. CI runs the same commands and blocks
