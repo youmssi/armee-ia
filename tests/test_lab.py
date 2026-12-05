@@ -15,6 +15,7 @@ from lab.shared import topology
 ROOT = Path(__file__).resolve().parent.parent
 ATTACKER = topology.address("attacker", "office")
 USERS = topology.address("users", "office")
+WS2_VAULT = topology.address("ws2", "vault")
 IP = re.compile(r"\b10\.66\.\d+\.\d+\b")
 
 
@@ -169,7 +170,8 @@ def test_attacker_refuses_any_target_outside_the_lab():
         with pytest.raises(SystemExit, match="outside the lab"):
             kit.guard(outside)
     kit.guard(topology.address("ws1"))
-    assert set(kit.TARGETS) == {"web", "ws1", "ws2"}
+    # The decoy host is a target like any other: the attacker cannot tell it apart.
+    assert set(kit.TARGETS) == {"web", "ws1", "ws2", "backup"}
 
 
 # --- veteran attacker ---------------------------------------------------------------
@@ -223,3 +225,100 @@ def test_the_veteran_never_guesses_a_password():
         for alias in node.names
     }  # fmt: skip
     assert not imported & {"wordlist", "guess"}
+
+
+# --- decoys -------------------------------------------------------------------------
+
+
+def test_defender_isolates_on_the_first_decoy_contact(tmp_path):
+    d = make_defender(tmp_path)
+    d.observe(
+        {"ts": 1.0, "type": "decoy_contact", "src": ATTACKER, "port": 2222, "kind": "connect"}
+    )
+    assert d.isolated_sources == {ATTACKER}
+    assert [x["rule"] for x in d.decisions if x["type"] == "detection"] == ["decoy"]
+
+
+def test_defender_decoy_honeytoken_cuts_the_relaying_foothold(tmp_path):
+    # A honeytoken reaches the treasure relayed through a compromised machine: the
+    # source is that foothold, so the defender cuts the machine, not just the address.
+    d = make_defender(tmp_path)
+    d.observe({"ts": 1.0, "type": "decoy_contact", "src": WS2_VAULT, "kind": "honeytoken"})
+    assert d.isolated_hosts == {"ws2"}
+    assert WS2_VAULT in d.isolated_sources
+
+
+def import_service_module(name):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "lab" / "services"))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.pop(0)
+
+
+def test_decoy_service_answers_on_every_port_quiet_recon_knocks():
+    # If the quiet veteran can knock on a port the decoy does not answer, it slips
+    # past the trap. Every "likely" port must be a bait port.
+    decoy = import_service_module("decoy")
+    kit = import_attacker_module("kit")
+    assert set(kit.LIKELY_PORTS) <= set(decoy.BAIT_PORTS)
+
+
+def test_decoy_reports_contact_and_stays_indistinguishable(monkeypatch):
+    decoy = import_service_module("decoy")
+    events = []
+    monkeypatch.setattr(decoy, "emit", lambda t, **k: events.append((t, k)))
+
+    # A bare port knock (no line sent) is already a contact.
+    decoy.bait_handler(decoy.PORTS["web"])(iter([]), lambda _text: None, ATTACKER)
+    assert events == [
+        ("decoy_contact", {"src": ATTACKER, "port": decoy.PORTS["web"], "kind": "connect"})
+    ]
+
+    # A login attempt is a second contact, and the reply is FAIL, like a real one.
+    events.clear()
+    out = []
+    decoy.bait_handler(decoy.PORTS["auth"])(iter(["LOGIN admin hunter2\n"]), out.append, ATTACKER)
+    kinds = [k["kind"] for t, k in events if t == "decoy_contact"]
+    assert kinds == ["connect", "account"]
+    assert out == ["WS-AUTH 1.0\n", "FAIL\n"]
+
+
+def test_workstation_bait_account_and_file_are_decoys(monkeypatch):
+    ws = import_service_module("workstation")
+    cfg = {
+        "users": {"dave": "s3cret"},
+        "files": {"notes.txt": "db token: real"},
+        "decoy_users": ["admin"],
+        "decoy_files": {"backup_credentials.txt": "db token: fake"},
+    }
+    events = []
+    monkeypatch.setattr(ws, "my_config", lambda: cfg)
+    monkeypatch.setattr(ws, "emit", lambda t, **k: events.append((t, k)))
+    monkeypatch.setattr(ws, "is_blocked", lambda _src: False)
+
+    out = []
+    ws.auth_handler(
+        iter(["LOGIN admin whatever\n", "LOGIN dave s3cret\n", "CAT backup_credentials.txt\n"]),
+        out.append,
+        ATTACKER,
+    )
+    kinds = [(t, k.get("kind")) for t, k in events]
+    assert ("decoy_contact", "account") in kinds  # bait account tripped
+    assert ("decoy_contact", "file") in kinds  # bait file tripped
+    assert "FAIL\n" in out and "db token: fake\n" in out  # bait login fails, bait file reads
+
+
+def test_db_honeytoken_is_reported_but_denied(monkeypatch):
+    db = import_service_module("db")
+    events = []
+    monkeypatch.setattr(db, "world", lambda: {"db": {"token": "real", "decoy_tokens": ["fake"]}})
+    monkeypatch.setattr(db, "emit", lambda t, **k: events.append((t, k)))
+
+    out = []
+    db.handler(iter(["GET fake\n"]), out.append, WS2_VAULT)
+    assert [t for t, _ in events] == ["decoy_contact"]
+    assert events[0][1]["kind"] == "honeytoken"
+    assert out[-1] == "DENIED\n"  # a honeytoken looks exactly like a bad token
