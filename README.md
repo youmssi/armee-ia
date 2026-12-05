@@ -113,19 +113,19 @@ against every version. Three attacker levels: **recruit** (scripts),
 **veteran** (evasive techniques mapped to MITRE ATT&CK) and **AI adversary** (an
 autonomous attack agent).
 
-First baseline, recruit level, 30 runs per scenario
-([full report](reports/v0-reference.md)):
+Current baseline, recruit and veteran levels, 30 runs per scenario
+([full report](reports/v1-reference.md)):
 
 | | No defence | Reference defender |
 |---|:---:|:---:|
-| Attacks that reach the treasure | 30 / 30 | **0 / 30** |
-| Le Ciel — isolated before the attacker moves | 0 | **10** |
-| Le Commandement — treasure intact | 0 | **10** |
-| Connaître — detected, no false alert | 0 | **10** |
-| Median time to isolation | — | **≈ 0.3 s** |
+| Recruit pivot (R3) reaches the treasure | 30 / 30 | **0 / 30** |
+| Veteran with stolen credentials (V2) reaches the treasure | 30 / 30 | 30 / 30 |
+| Veteran quiet recon (V1) detected | 0 / 30 | 0 / 30 |
+| Le Ciel · Le Commandement · Connaître | 0 | **4.0** each |
+| Median time to isolation (recruit) | — | **≈ 0.3 s** |
 
-Perfect scores at recruit level mean the test is too easy, not that the work is
-done: the veteran and AI-adversary levels come next.
+The hand-written rules stop every recruit and miss every veteran. That gap is
+what the agents have to close; the AI-adversary level comes next.
 
 ## Quick start
 
