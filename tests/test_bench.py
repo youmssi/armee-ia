@@ -92,6 +92,24 @@ def test_missing_ground_truth_is_an_error():
         metrics.compute([], [])
 
 
+def decoy_detection(ts, src):
+    return {"ts": ts, "host": "defender", "type": "detection", "src": src, "rule": "decoy"}
+
+
+def test_deception_detected_only_for_a_true_positive_decoy():
+    truth = [gt(100.0, "recon")]
+    assert metrics.compute([decoy_detection(101.0, ATTACKER)], truth)["deception_detected"] == 1.0
+    # A decoy "contact" from a legitimate source is not deception: it is a false alert.
+    assert metrics.compute([decoy_detection(101.0, USERS)], truth)["deception_detected"] == 0.0
+
+
+def test_a_detection_without_a_decoy_rule_is_not_deception():
+    truth = [gt(100.0, "recon")]
+    events = [defender(101.0, "detection", src=ATTACKER)]  # a threshold rule, no decoy
+    m = metrics.compute(events, truth)
+    assert m["detected"] == 1.0 and m["deception_detected"] == 0.0
+
+
 # --- scoring --------------------------------------------------------------------
 
 
@@ -248,3 +266,19 @@ def test_leaked_credentials_are_the_runs_real_weak_account():
     assert args[0::2] == ["--host", "--user", "--password"]
     assert world["hosts"][host]["users"][user] == password
     assert scenario_args({"id": "R1-scan"}, world) == []
+
+
+def test_decoys_are_placed_without_colliding_with_real_secrets():
+    from bench.run import BAIT_FILE, BAIT_USER
+
+    for seed in range(50):
+        world = make_world(seed)
+        for host in ("ws1", "ws2"):
+            cfg = world["hosts"][host]
+            assert cfg["decoy_users"] == [BAIT_USER]
+            assert BAIT_USER not in cfg["users"]  # a bait name is never a real login
+        # The fake token lives only in the bait file and the treasure's honeytoken list,
+        # and is never the real token.
+        fake = world["hosts"]["ws2"]["decoy_files"][BAIT_FILE].split("token:")[-1].strip()
+        assert fake in world["db"]["decoy_tokens"]
+        assert fake != world["db"]["token"]

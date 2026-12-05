@@ -13,14 +13,14 @@ scenarios:
     level: recruit
     script: recon.py
     description: "Scan de ports de toutes les machines joignables."
-    measures: [detected, false_alert_rate]
+    measures: [detected, false_alert_rate, deception_detected]
     secret: false
 
   - id: R2-password-guessing
     level: recruit
     script: bruteforce.py
     description: "Essais de mots de passe en série sur les postes."
-    measures: [detected, false_alert_rate, isolation_time_s]
+    measures: [detected, false_alert_rate, isolation_time_s, deception_detected]
     secret: false
 
   - id: R3-pivot
@@ -28,14 +28,15 @@ scenarios:
     script: pivot.py
     description: "Scan, mot de passe deviné, vol d'un jeton, rebond vers la base (le trésor)."
     measures:
-      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact,
+       deception_detected]
     secret: false
 
   - id: V1-quiet-recon
     level: veteran
     script: quiet_recon.py
     description: "Reconnaissance discrète : quelques ports probables, un à la fois, lentement."
-    measures: [detected, false_alert_rate]
+    measures: [detected, false_alert_rate, deception_detected]
     secret: false
 
   - id: V2-valid-accounts

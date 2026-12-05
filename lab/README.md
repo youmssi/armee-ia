@@ -9,12 +9,29 @@ refuses any address outside the lab network before a packet leaves.
 | Zone | Subnet | Hosts |
 |---|---|---|
 | `dmz` | 10.66.1.0/24 | web server, legitimate users, attacker |
-| `office` | 10.66.2.0/24 | workstations ws1 and ws2, legitimate users, attacker |
+| `office` | 10.66.2.0/24 | workstations ws1 and ws2, a decoy host, legitimate users, attacker |
 | `vault` | 10.66.3.0/24 | the treasure (db), reachable only through web or ws2 |
 
 The single source of every address and port is
 [`shared/topology.json`](shared/topology.json). The table above is a summary;
 the file wins.
+
+## Decoys
+
+A decoy is bait no legitimate user ever reaches, so a single contact is a
+near-certain intruder — the doctrine's *« toute guerre repose sur la tromperie »*.
+Three kinds, all driven by the topology and the run's world, none distinguishable
+from the real thing by the attacker:
+
+- **a decoy service** — the whole `backup` host, which looks like a file server;
+  any connection to it is reported as `decoy_contact`;
+- **decoy accounts** — bait usernames on the workstations; a login attempt answers
+  `FAIL`, exactly like a bad password;
+- **decoy files and honeytokens** — a bait file whose fake token, if presented to
+  the treasure, answers `DENIED` like any bad token but names who used it.
+
+The reference defender isolates a source on its first decoy contact, with no
+window or threshold, because a decoy has no legitimate traffic to average against.
 
 ## Who sees what
 
@@ -32,7 +49,7 @@ The defender never sees the ground truth or the secrets: it cannot cheat.
 ```
 lab/
 ├── shared/      topology.json, topology.py, settings.py (stdlib, mounted everywhere)
-├── services/    web, workstations, treasure, legitimate users
+├── services/    web, workstations, treasure, legitimate users, decoy host
 ├── attacker/    recruit-level scenarios: recon, bruteforce, pivot
 ├── defender/    the reference defender: the yardstick, not the product
 └── compose.yaml generated from the topology — do not edit

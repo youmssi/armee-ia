@@ -20,7 +20,11 @@ GROUNDTRUTH = "/groundtruth/attacker.jsonl"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # What the attacker can reach from where it is plugged in, and the treasure behind them.
-TARGETS = {name: address(name) for name in hosts_with_role("web") + hosts_with_role("workstation")}
+# It cannot tell a decoy host from a real one, so decoys are targets like any other.
+TARGETS = {
+    name: address(name)
+    for name in hosts_with_role("web") + hosts_with_role("workstation") + hosts_with_role("decoy")
+}
 TREASURE = address(hosts_with_role("treasure")[0])
 # The attacker's own guess at interesting ports, not the lab's real layout.
 COMMON_PORTS = [21, 22, 23, 25, 80, 110, 139, 443, 445, 2222, 3306, 3389, 5432, 8080]

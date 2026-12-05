@@ -12,7 +12,7 @@ an airport or a family.
 
 [![CI](https://github.com/youmssi/armee-ia/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/youmssi/armee-ia/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0f172a.svg)](LICENSE)
-[![Phase](https://img.shields.io/badge/phase-0%20%C2%B7%20lab%20%26%20bench-b08d57.svg)](docs/backlog/README.md)
+[![Phase](https://img.shields.io/badge/phase-1%20%C2%B7%20first%20agents-b08d57.svg)](docs/backlog/README.md)
 ![Rust](https://img.shields.io/badge/agents-Rust-0f172a.svg)
 ![Go](https://img.shields.io/badge/hq-Go-0f172a.svg)
 ![Python](https://img.shields.io/badge/general-Python%203.12-0f172a.svg)
@@ -115,18 +115,21 @@ LLM that reasons and adapts, calling only the lab's own actions — never a shel
 the internet).
 
 Current baseline, recruit and veteran levels, 30 runs per scenario
-([full report](reports/v1-reference.md)):
+([full report](reports/v2-reference.md)):
 
 | | No defence | Reference defender |
 |---|:---:|:---:|
 | Recruit pivot (R3) reaches the treasure | 30 / 30 | **0 / 30** |
+| Veteran quiet recon (V1) detected | 0 / 30 | **30 / 30** |
 | Veteran with stolen credentials (V2) reaches the treasure | 30 / 30 | 30 / 30 |
-| Veteran quiet recon (V1) detected | 0 / 30 | 0 / 30 |
-| Le Ciel · Le Commandement · Connaître | 0 | **4.0** each |
-| Median time to isolation (recruit) | — | **≈ 0.3 s** |
+| *« Toute guerre repose sur la tromperie »* (deception) | — | **9.9 / 10** |
+| Connaître l'ennemi · Le Ciel · Le Commandement | 0 | **7.0 · 4.0 · 4.0** |
+| Median time to isolation (recruit) | — | **≈ 0.2 s** |
 
-The hand-written rules stop every recruit and miss every veteran. That gap is
-what the agents have to close; the AI-adversary level comes next.
+Decoys close the gap the thresholds could not: the quiet veteran that no counter
+can catch now trips a bait host on its first knock. The stolen-credentials
+veteran (V2), which walks straight to a real file, still reaches the treasure —
+the gap the guard and the général must close next.
 
 ## Quick start
 
@@ -151,8 +154,8 @@ Podman. How the lab and the bench work: [`lab/`](lab/README.md),
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Isolated lab, test bench, first measured principles | in progress |
-| 1 | Report contract, decoys, guard prototype (Linux) | next |
+| 0 | Isolated lab, test bench, first measured principles | done |
+| 1 | Report contract, decoys, guard prototype (Linux) | in progress |
 | 2 | Headquarters (`hq`), enrolment, signed orders, API reference | planned |
 | 3 | Patrols and agentless devices | planned |
 | 4 | The général: network map, risk, deception strategy | planned |

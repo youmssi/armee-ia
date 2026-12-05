@@ -31,6 +31,7 @@ ROLES = {
     "web": {"dir": "services", "command": ["python", "web.py"]},
     "workstation": {"dir": "services", "command": ["python", "workstation.py"]},
     "treasure": {"dir": "services", "command": ["python", "db.py"]},
+    "decoy": {"dir": "services", "command": ["python", "decoy.py"]},
     "users": {
         "dir": "services",
         "command": ["python", "users.py"],

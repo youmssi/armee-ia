@@ -61,6 +61,9 @@ principles:
     name: "Toute guerre repose sur la tromperie"
     source: "Article I"
     phase: 1
+    coverage: partial   # les leurres seulement ; la ruse active viendra plus tard
+    measures:
+      - { measure: deception_detected, best: 1.0, worst: 0.0 }
   - id: vaincre_sans_combattre
     name: "Vaincre sans combattre"
     source: "Article III"
