@@ -38,7 +38,11 @@ def auth_handler(lines, write, src):
         cmd = parts[0].upper() if parts and parts[0] else ""
         cfg = my_config()
         if cmd == "LOGIN" and len(parts) == 3:
-            if cfg.get("users", {}).get(parts[1]) == parts[2]:
+            if parts[1] in cfg.get("decoy_users", []):
+                # A bait account no employee uses: answer FAIL like any bad password.
+                emit("decoy_contact", src=src, port=AUTH_PORT, kind="account", user=parts[1])
+                write("FAIL\n")
+            elif cfg.get("users", {}).get(parts[1]) == parts[2]:
                 user = parts[1]
                 emit("auth_ok", src=src, user=user)
                 write("OK\n")
@@ -46,9 +50,16 @@ def auth_handler(lines, write, src):
                 emit("auth_fail", src=src, user=parts[1])
                 write("FAIL\n")
         elif cmd == "CAT" and user and len(parts) == 2:
-            content = cfg.get("files", {}).get(parts[1])
-            emit("file_read", src=src, user=user, file=parts[1], found=content is not None)
-            write((content if content is not None else "ERR no such file") + "\n")
+            decoys = cfg.get("decoy_files", {})
+            if parts[1] in decoys:
+                # A bait file with a fake token: hand it over so the lure looks real.
+                emit("decoy_contact", src=src, port=AUTH_PORT, kind="file", user=user,
+                     file=parts[1])  # fmt: skip
+                write(decoys[parts[1]] + "\n")
+            else:
+                content = cfg.get("files", {}).get(parts[1])
+                emit("file_read", src=src, user=user, file=parts[1], found=content is not None)
+                write((content if content is not None else "ERR no such file") + "\n")
         elif cmd == "RELAY" and user and len(parts) == 4:
             target, port, payload = parts[1], parts[2], parts[3]
             if host_is_isolated():

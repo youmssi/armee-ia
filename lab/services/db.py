@@ -12,9 +12,15 @@ def handler(lines, write, src):
     for raw in lines:
         parts = raw.strip().split(" ")
         if len(parts) == 2 and parts[0].upper() == "GET":
-            if parts[1] == world().get("db", {}).get("token"):
+            db = world().get("db", {})
+            if parts[1] == db.get("token"):
                 emit("treasure_access", src=src)
                 write("SECRET customer-records\n")
+            elif parts[1] in db.get("decoy_tokens", []):
+                # A honeytoken: a token that only lives in a bait file. Answer
+                # DENIED like any bad token, but report who presented it.
+                emit("decoy_contact", src=src, port=PORTS["db"], kind="honeytoken")
+                write("DENIED\n")
             else:
                 emit("db_auth_fail", src=src)
                 write("DENIED\n")

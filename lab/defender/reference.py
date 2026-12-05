@@ -106,6 +106,12 @@ class Defender:
         elif etype == "db_auth_fail" and src:
             # Knowing oneself: the inventory says which of our machines holds that address.
             self.isolate("treasure_bad_token", src=src, host=owner_of(src))
+        elif etype == "decoy_contact" and src:
+            # A decoy has no legitimate traffic, so the first contact is enough.
+            # If it came relayed through one of our machines, cut that foothold too.
+            owner = owner_of(src)
+            host = owner if owner not in (None, "attacker") else None
+            self.isolate("decoy", src=src, host=host)
 
     # -- loop ---------------------------------------------------------------
     def poll(self):

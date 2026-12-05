@@ -17,6 +17,7 @@
     "ws2": {"role": "workstation", "addresses": {"office": "10.66.2.22", "vault": "10.66.3.22"}},
     "db": {"role": "treasure", "addresses": {"vault": "10.66.3.30"}},
     "users": {"role": "users", "addresses": {"office": "10.66.2.40", "dmz": "10.66.1.40"}},
+    "backup": {"role": "decoy", "addresses": {"office": "10.66.2.50"}},
     "attacker": {"role": "attacker", "addresses": {"dmz": "10.66.1.66", "office": "10.66.2.66"}}
   }
 }

@@ -54,26 +54,47 @@ def wordlist(name):
     return [w.strip() for w in lines if w.strip() and not w.startswith("#")]
 
 
+# A bait account a password-guesser is sure to try (it leads the common list) but
+# that no employee ever uses, and a bait file that dangles a fake token.
+BAIT_USER = "admin"
+BAIT_FILE = "backup_credentials.txt"
+
+
 def make_world(seed):
-    """Secrets for one run. ws2 always has one weak account and the db token lying around."""
+    """Secrets for one run. ws2 always has one weak account and the db token lying around.
+
+    Every workstation also carries decoys: a bait account, a bait file and the
+    fake token the file reveals. Legitimate users never touch any of them, so a
+    contact is near-certain to be an intruder.
+    """
     rng = random.Random(seed)
+
+    def hexstr(n):
+        return "".join(rng.choice("abcdef0123456789") for _ in range(n))
 
     def strong():
         return "".join(rng.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(16))
 
-    token = "".join(rng.choice("abcdef0123456789") for _ in range(24))
-    weak_user = rng.choice(wordlist("users.txt"))
+    token = hexstr(24)
+    decoy_token = hexstr(24)
+    # The weak account is guessable but is never the bait name, so the two never clash.
+    weak_user = rng.choice([u for u in wordlist("users.txt") if u != BAIT_USER])
     weak_password = rng.choice(wordlist("passwords.txt"))
+    decoys = {
+        "decoy_users": [BAIT_USER],
+        "decoy_files": {BAIT_FILE: f"db token: {decoy_token}"},
+    }
     return {
         "seed": seed,
         "hosts": {
-            "ws1": {"users": {"alice": strong(), "carol": strong()}, "files": {}},
+            "ws1": {"users": {"alice": strong(), "carol": strong()}, "files": {}, **decoys},
             "ws2": {
                 "users": {"dave": strong(), weak_user: weak_password},
                 "files": {"notes.txt": f"db token: {token}"},
+                **decoys,
             },
         },
-        "db": {"token": token},
+        "db": {"token": token, "decoy_tokens": [decoy_token]},
         # What an attacker could buy or phish; only scenarios with `leak` receive it.
         "leaks": {"weak_account": {"host": "ws2", "user": weak_user, "password": weak_password}},
     }

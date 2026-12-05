@@ -124,6 +124,28 @@ services:
         ipv4_address: 10.66.2.40
       dmz:
         ipv4_address: 10.66.1.40
+  backup:
+    image: python:3.12-alpine
+    user: ${LAB_UID:?}:${LAB_GID:?}
+    hostname: backup
+    working_dir: /services
+    command:
+    - python
+    - decoy.py
+    environment:
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: /shared
+      HOST_NAME: backup
+    volumes:
+    - ./services:/services:ro
+    - ./shared:/shared:ro
+    - ./runtime/events:/events
+    - ./runtime/world:/world:ro
+    - ./runtime/control:/control:ro
+    networks:
+      office:
+        ipv4_address: 10.66.2.50
   attacker:
     image: python:3.12-alpine
     user: ${LAB_UID:?}:${LAB_GID:?}
