@@ -98,16 +98,35 @@ def test_defender_fails_fast_on_a_missing_setting():
         ref.Rules.from_env({**SETTINGS, "DEFENDER_POLL_S": "fast"})
 
 
-def test_env_example_declares_every_setting_the_lab_requires():
-    declared = {
+def declared_settings():
+    return {
         line.split("=", 1)[0]
         for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
         if line and not line.startswith("#")
     }
+
+
+def test_env_example_declares_every_container_setting_the_lab_requires():
+    declared = declared_settings()
     required = set(compose.DEFENDER_SETTINGS)
     for role in compose.ROLES.values():
         required |= set(role.get("settings", ()))
-    assert required == declared
+    assert required <= declared
+
+
+def test_env_example_lists_the_ai_settings_but_never_the_key():
+    declared = declared_settings()
+    assert {
+        "AI_ENDPOINT",
+        "AI_MODEL",
+        "AI_TEMPERATURE",
+        "AI_MAX_STEPS",
+        "AI_MAX_MODEL_CALLS",
+        "AI_TIMEOUT_S",
+    } <= declared
+    # The API key is a secret: it comes from the environment's secret store, never
+    # from a committed file.
+    assert "AI_API_KEY" not in declared
 
 
 def test_defender_isolates_password_guessing_but_not_a_typo(tmp_path):

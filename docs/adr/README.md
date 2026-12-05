@@ -13,3 +13,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [005](005-postgresql-first.md) | PostgreSQL first; Neo4j and ClickHouse only on measured need | accepted |
 | [006](006-documentation-language.md) | Engineering docs in English, doctrine in French | accepted |
 | [007](007-documentation-site.md) | Documentation site with Fumadocs, API reference with Scalar | accepted |
+| [008](008-ai-adversary-brain.md) | The AI adversary reasons through an OpenAI-compatible endpoint | accepted |

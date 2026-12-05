@@ -222,7 +222,10 @@ def test_scenarios_only_declare_measures_the_metrics_produce():
     produced = set(metrics.compute([], [gt(0.0, "recon")]))
     for s in scenarios["scenarios"]:
         assert set(s["measures"]) <= produced, s["id"]
-        assert (ROOT / "lab" / "attacker" / s["script"]).exists(), s["id"]
+        if "script" in s:
+            assert (ROOT / "lab" / "attacker" / s["script"]).exists(), s["id"]
+        else:
+            assert s.get("driver") == "ai", s["id"]
 
 
 # --- world generation -------------------------------------------------------------

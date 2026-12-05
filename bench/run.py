@@ -12,6 +12,7 @@ a version is never shipped if one of its scores goes backwards.
 """
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import os
@@ -99,17 +100,40 @@ class Lab:
             "defense",
         ]
 
+    def _env(self):
+        return {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
+
     def __call__(self, *args, check=True, timeout=300):
-        env = {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
         return subprocess.run(
             [*self.base, *args],
             cwd=LAB,
-            env=env,
+            env=self._env(),
             check=check,
             timeout=timeout,
             capture_output=True,
             text=True,
         )
+
+    @contextlib.contextmanager
+    def pipe(self, *args):
+        """A long-lived exec with piped stdin/stdout, for the AI runner."""
+        proc = subprocess.Popen(
+            [*self.base, *args],
+            cwd=LAB,
+            env=self._env(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            yield proc
+        finally:
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.close()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
 
 
 def write_json(path, data):
@@ -153,16 +177,39 @@ def reset_run(lab, seed, defense):
     return world
 
 
-def one_run(lab, scenario, seed, defense, settle_s):
+def one_run(lab, scenario, seed, defense, settle_s, model=None):
     world = reset_run(lab, seed, defense)
-    proc = lab(
-        "exec", "-T", "attacker", "python", f"/attacker/{scenario['script']}",
-        "--seed", str(seed), *scenario_args(scenario, world), check=False, timeout=180,
-    )  # fmt: skip
-    if proc.returncode != 0:
-        raise RuntimeError(f"{scenario['id']} seed {seed} failed:\n{proc.stderr}")
+    if scenario.get("driver") == "ai":
+        from bench.ai import run_ai_episode
+
+        run_ai_episode(lab, model, ai_limits())
+    else:
+        proc = lab(
+            "exec", "-T", "attacker", "python", f"/attacker/{scenario['script']}",
+            "--seed", str(seed), *scenario_args(scenario, world), check=False, timeout=180,
+        )  # fmt: skip
+        if proc.returncode != 0:
+            raise RuntimeError(f"{scenario['id']} seed {seed} failed:\n{proc.stderr}")
     time.sleep(settle_s)
     return metrics.compute(read_jsonl(RUNTIME / "events"), read_jsonl(RUNTIME / "groundtruth"))
+
+
+def ai_limits():
+    from lab.shared.settings import require
+
+    return {
+        "max_steps": require("AI_MAX_STEPS", int),
+        "max_model_calls": require("AI_MAX_MODEL_CALLS", int),
+        "timeout_s": require("AI_TIMEOUT_S", float),
+    }
+
+
+def build_model():
+    """Build the LLM client from the environment. Fails fast if a setting is missing."""
+    from bench import llm
+    from lab.shared.settings import require
+
+    return llm.make_model(llm.load_settings(require))
 
 
 def summarise(runs):
@@ -180,7 +227,11 @@ def cmd_run(args):
     scenarios = load_yaml(SCENARIOS)["scenarios"]
     if args.scenario:
         scenarios = [s for s in scenarios if s["id"] in args.scenario]
+    elif not args.release:
+        # Release-only scenarios (the AI adversary) stay out of the default and CI runs.
+        scenarios = [s for s in scenarios if not s.get("release_only")]
 
+    model = build_model() if any(s.get("driver") == "ai" for s in scenarios) else None
     lab = Lab(args.engine)
     prepare_runtime()
     print(f"Starting the lab ({args.engine}, settings from {env_file().name})…", flush=True)
@@ -196,7 +247,9 @@ def cmd_run(args):
         for scenario in scenarios:
             runs = []
             for rep in range(args.reps):
-                runs.append(one_run(lab, scenario, base_seed + rep, args.defense, args.settle))
+                runs.append(
+                    one_run(lab, scenario, base_seed + rep, args.defense, args.settle, model)
+                )
                 print(f"  {scenario['id']} run {rep + 1}/{args.reps}", flush=True)
             results["scenarios"][scenario["id"]] = {
                 "level": scenario["level"],
@@ -273,6 +326,7 @@ def main(argv=None):
     run.add_argument("--settle", type=float, default=2.0, help="seconds to wait after the attack")
     run.add_argument("--baseline", help="results of the previous version")
     run.add_argument("--keep-lab", action="store_true", help="leave the lab running")
+    run.add_argument("--release", action="store_true", help="include release-only (AI) scenarios")
     run.set_defaults(func=cmd_run)
 
     sc = sub.add_parser("score", help="re-score a results file")
