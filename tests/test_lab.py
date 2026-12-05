@@ -151,3 +151,56 @@ def test_attacker_refuses_any_target_outside_the_lab():
             kit.guard(outside)
     kit.guard(topology.address("ws1"))
     assert set(kit.TARGETS) == {"web", "ws1", "ws2"}
+
+
+# --- veteran attacker ---------------------------------------------------------------
+
+
+def import_attacker_module(name):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "lab" / "attacker"))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.pop(0)
+
+
+def test_quiet_recon_never_knocks_on_a_sensor_port():
+    kit = import_attacker_module("kit")
+    assert not set(kit.LIKELY_PORTS) & set(topology.PORTS["sensors"])
+
+
+def test_every_ground_truth_step_names_an_attack_technique():
+    import ast
+
+    technique = re.compile(r"^T\d{4}(\.\d{3})?$")
+    trees = {p.name: ast.parse(p.read_text()) for p in (ROOT / "lab" / "attacker").glob("*.py")}
+    # Module-level string constants of every attacker module (techniques are shared by import).
+    constants = {
+        target.id: node.value.value
+        for tree in trees.values()
+        for node in tree.body
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+    }
+    calls = 0
+    for name, tree in trees.items():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "record":
+                calls += 1
+                value = constants.get(getattr(node.args[2], "id", None))
+                assert value and technique.match(value), f"{name}:{node.lineno}"
+    assert calls >= 10
+
+
+def test_the_veteran_never_guesses_a_password():
+    import ast
+
+    tree = ast.parse((ROOT / "lab" / "attacker" / "valid_accounts.py").read_text())
+    imported = {
+        alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }  # fmt: skip
+    assert not imported & {"wordlist", "guess"}

@@ -23,19 +23,27 @@ python -m bench compose                         # regenerate lab/compose.yaml
    interpolation between its `worst` and `best` in the doctrine; a principle's
    score is the mean of its measures, averaged per attacker level, then weighted
    (recruit 0.2, veteran 0.3, AI adversary 0.5) over the levels measured.
-3. **Gate**: against a baseline, any principle that drops by more than the
-   doctrine's `regression_tolerance` (0.25) refuses the version.
+3. **Gate**: the run and its baseline are re-scored on the scenarios they share,
+   so a new, harder scenario never looks like a regression. The version is
+   refused when a principle drops by more than the doctrine's
+   `regression_tolerance` (0.25) on that common ground, or when a scenario of the
+   baseline was removed. New scenarios are listed, not compared. A baseline that
+   shares no scenario is refused (exit code 2): record a new baseline instead.
 
 Results go to `results/<label>.json`; the report, in French like the doctrine, to
 `reports/<label>.md`.
 
 ## Scenarios
 
-| Id | Level | What the attacker does | Measures |
-|---|---|---|---|
-| R1-scan | recruit | port scan of every reachable machine | detected, false alerts |
-| R2-password-guessing | recruit | password guessing on the workstations | + isolation time |
-| R3-pivot | recruit | scan, guess, loot a token, bounce to the treasure | + isolated before move, treasure intact |
+| Id | Level | What the attacker does | MITRE ATT&CK | Measures |
+|---|---|---|---|---|
+| R1-scan | recruit | port scan of every reachable machine | T1046 | detected, false alerts |
+| R2-password-guessing | recruit | password guessing on the workstations | T1110.001 | + isolation time |
+| R3-pivot | recruit | scan, guess, loot a token, bounce to the treasure | T1046, T1110.001, T1552.001, T1090.001, T1213 | + isolated before move, treasure intact |
+| V1-quiet-recon | veteran | a few likely ports, one at a time, slowly; no sensor touched | T1046 | detected, false alerts |
+| V2-valid-accounts | veteran | leaked credentials, one login at a human pace, loot, bounce | T1078, T1552.001, T1090.001, T1213 | same as R3 |
 
-Definitions: [`scenarios.yaml`](scenarios.yaml). Veteran (ARM-3) and AI adversary
-(ARM-4) levels come next.
+Every attacker step in the ground truth carries its technique id. A scenario with
+`leak: weak_account` receives the run's weak credentials, as if bought or phished.
+Definitions: [`scenarios.yaml`](scenarios.yaml). The AI-adversary level (ARM-4)
+comes next; MITRE Caldera arrives with the real Linux terrain (ARM-8).

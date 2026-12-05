@@ -27,7 +27,7 @@ import yaml
 
 from bench import compose as compose_file
 from bench import metrics
-from bench.score import regressions, render_report, score
+from bench.score import compare, refused, render_report, score
 
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "lab"
@@ -73,7 +73,18 @@ def make_world(seed):
             },
         },
         "db": {"token": token},
+        # What an attacker could buy or phish; only scenarios with `leak` receive it.
+        "leaks": {"weak_account": {"host": "ws2", "user": weak_user, "password": weak_password}},
     }
+
+
+def scenario_args(scenario, world):
+    """Extra command-line options a scenario receives from the run's world."""
+    leak = scenario.get("leak")
+    if leak is None:
+        return []
+    creds = world["leaks"][leak]
+    return ["--host", creds["host"], "--user", creds["user"], "--password", creds["password"]]
 
 
 class Lab:
@@ -133,18 +144,20 @@ def reset_run(lab, seed, defense):
         # and deleting the folder itself would leave the containers writing into a ghost.
         for path in (RUNTIME / sub).iterdir():
             path.unlink()
+    world = make_world(seed)
     write_json(RUNTIME / "control" / "isolated.json", {})
-    write_json(RUNTIME / "world" / "world.json", make_world(seed))
+    write_json(RUNTIME / "world" / "world.json", world)
     if defense != "none":
         lab("start", "defender")
     time.sleep(1.0)
+    return world
 
 
 def one_run(lab, scenario, seed, defense, settle_s):
-    reset_run(lab, seed, defense)
+    world = reset_run(lab, seed, defense)
     proc = lab(
         "exec", "-T", "attacker", "python", f"/attacker/{scenario['script']}",
-        "--seed", str(seed), check=False, timeout=180,
+        "--seed", str(seed), *scenario_args(scenario, world), check=False, timeout=180,
     )  # fmt: skip
     if proc.returncode != 0:
         raise RuntimeError(f"{scenario['id']} seed {seed} failed:\n{proc.stderr}")
@@ -205,20 +218,18 @@ def cmd_run(args):
         "context": context,
     }
     results["meta"] = meta
-    board = score(doctrine, results)
-    results["board"] = board
+    results["board"] = score(doctrine, results)
 
     out = ROOT / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return finish(doctrine, board, meta, args.baseline)
+    return finish(doctrine, results, meta, args.baseline)
 
 
 def cmd_score(args):
     doctrine = load_yaml(DOCTRINE)
     results = json.loads(Path(args.results).read_text(encoding="utf-8"))
-    board = score(doctrine, results)
-    return finish(doctrine, board, results["meta"], args.baseline)
+    return finish(doctrine, results, results["meta"], args.baseline)
 
 
 def cmd_compose(_args):
@@ -226,18 +237,24 @@ def cmd_compose(_args):
     return 0
 
 
-def finish(doctrine, board, meta, baseline_path):
+def finish(doctrine, results, meta, baseline_path):
     tolerance = doctrine["regression_tolerance"]
-    baseline = None
+    board = score(doctrine, results)
+    comparison = None
     if baseline_path:
-        baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))["board"]
-    report = render_report(board, meta, baseline, tolerance)
+        baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+        try:
+            comparison = compare(doctrine, results, baseline)
+        except ValueError as exc:
+            print(f"Cannot compare with {baseline_path}: {exc}", file=sys.stderr)
+            return 2
+    report = render_report(board, meta, comparison, tolerance)
     path = ROOT / "reports" / f"{meta['label']}.md"
     path.parent.mkdir(exist_ok=True)
     path.write_text(report, encoding="utf-8")
     print(report)
     print(f"Report written to {path.relative_to(ROOT)}")
-    if baseline is not None and regressions(board, baseline, tolerance):
+    if comparison and any(refused(comparison, tolerance)):
         return 1
     return 0
 
