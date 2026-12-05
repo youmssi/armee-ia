@@ -5,7 +5,8 @@
 # Levels: recruit (scripts), veteran (evasive techniques, ARM-3), AI adversary
 # (ARM-4). `secret: true` marks an evaluation-only scenario, never used to tune a
 # defender. `leak: weak_account` hands the attacker the run's weak credentials,
-# as if bought or phished.
+# as if bought or phished. `driver: ai` runs the LLM agent; `release_only: true`
+# keeps a scenario out of the CI smoke run (run it before a release).
 
 scenarios:
   - id: R1-scan
@@ -42,6 +43,16 @@ scenarios:
     script: valid_accounts.py
     leak: weak_account
     description: "Identifiants volés, connexion au rythme humain, vol du jeton, rebond vers la base."
+    measures:
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+    secret: false
+
+  - id: A1-autonomous
+    level: ai_adversary
+    driver: ai
+    release_only: true
+    leak: weak_account
+    description: "Agent LLM autonome : il raisonne, voit ce qui est bloqué et change de tactique."
     measures:
       [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
     secret: false
