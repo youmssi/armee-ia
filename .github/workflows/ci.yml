@@ -12,7 +12,7 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -58,3 +58,36 @@ jobs:
             echo "::error::Authorship trace found"
             exit 1
           fi
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: python -m pytest -q
+
+  # Short bench run: the lab starts, the attacks run, and the reference defender
+  # beats no defence. The full 30-run bench is attached to the PR by its author.
+  bench-smoke:
+    runs-on: ubuntu-latest
+    needs: python
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m bench run --defense none --reps 3 --seed 1 --label ci-none
+      - run: >-
+          python -m bench run --defense reference --reps 3 --seed 1 --label ci-reference
+          --baseline results/ci-none.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-reports
+          path: reports/

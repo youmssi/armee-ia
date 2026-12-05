@@ -57,6 +57,7 @@ language, a contract change, a provider) gets an ADR in `docs/adr/` (template:
 Every check below passes locally; CI runs the same ones and blocks the merge.
 
 ```bash
+pip install -e ".[dev]"  # once
 ruff format .            # then commit the result
 ruff check .
 python -m pytest -q

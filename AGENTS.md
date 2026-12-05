@@ -93,9 +93,9 @@ repository. Human contributors read it too. Tool-specific files (`CLAUDE.md`,
 
 ## 5. Checks before every push
 
-Python and bench checks apply from ARM-2, which adds the first Python code:
-
 ```bash
+pip install -e ".[dev]"          # once: bench, lab helpers, pytest, ruff
+
 # Python (lab, bench, general)
 ruff format --check .
 ruff check .
@@ -106,6 +106,13 @@ python -m bench run --defense none --reps 3 --seed 1 --label smoke-none
 python -m bench run --defense reference --reps 3 --seed 1 --label smoke-reference \
     --baseline results/smoke-none.json
 ```
+
+Smoke results are scratch files: do not commit them. The committed baselines are
+`results/v<n>-*.json` and `reports/v<n>-*.md`, produced with `--reps 30`.
+
+Lab rules: every address and port lives in `lab/shared/topology.json`; after
+changing it, run `python -m bench compose` and commit the regenerated
+`lab/compose.yaml`. Every setting lives in `.env.example`.
 
 Every PR also passes the repository hygiene checks in CI (title format,
 `Refs:` trailer, no authorship trace). Go (`hq`) and Rust (agents) checks are

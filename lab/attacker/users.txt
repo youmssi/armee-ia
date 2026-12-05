@@ -1,0 +1,9 @@
+# Common user names (classic public list, shortened)
+admin
+root
+user
+test
+bob
+alice
+operator
+guest

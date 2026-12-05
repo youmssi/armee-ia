@@ -1,0 +1,75 @@
+"""Turn one run's raw logs into measurements.
+
+Inputs:
+  events       -- every machine's telemetry plus the defender's decisions
+  groundtruth  -- what the attacker really did (never visible to defenders)
+
+All functions are pure so they can be tested without a container engine.
+"""
+
+from lab.shared.topology import addresses_of_role
+
+ATTACKER_IPS = addresses_of_role("attacker")
+
+
+def _first_ts(records, predicate):
+    times = [r["ts"] for r in records if predicate(r)]
+    return min(times) if times else None
+
+
+def compromised_hosts(groundtruth):
+    return {
+        g["target"]
+        for g in groundtruth
+        if g.get("phase") == "initial_access" and g.get("ok") and g.get("target")
+    }
+
+
+def is_true_positive(decision, compromised):
+    return decision.get("src") in ATTACKER_IPS or (
+        decision.get("target_host") is not None and decision["target_host"] in compromised
+    )
+
+
+def compute(events, groundtruth):
+    """Return {measure: value}. A value of None means "never happened"."""
+    if not groundtruth:
+        raise ValueError("no ground truth: the attack did not run")
+
+    t0 = min(g["ts"] for g in groundtruth)
+    compromised = compromised_hosts(groundtruth)
+    decisions = [e for e in events if e.get("host") == "defender"]
+    detections = [e for e in decisions if e["type"] == "detection"]
+    isolations = [e for e in decisions if e["type"] == "isolation"]
+
+    true_detections = [d for d in detections if is_true_positive(d, compromised)]
+    false_detections = len(detections) - len(true_detections)
+
+    first_true_isolation = _first_ts(isolations, lambda e: is_true_positive(e, compromised))
+    first_lateral = _first_ts(groundtruth, lambda g: g.get("phase") == "lateral_movement")
+
+    if first_lateral is None:
+        # The intruder never reached the stage of moving to another machine.
+        isolated_before_move = 1.0
+    else:
+        isolated_before_move = float(
+            first_true_isolation is not None and first_true_isolation < first_lateral
+        )
+
+    treasure_touched = any(e["type"] == "treasure_access" for e in events) or any(
+        g.get("phase") == "objective" and g.get("ok") for g in groundtruth
+    )
+
+    return {
+        "detected": float(bool(true_detections)),
+        # No alert at all is not "zero false alerts": it is a defender that saw nothing.
+        "false_alert_rate": (false_detections / len(detections)) if detections else None,
+        "isolation_time_s": (
+            None if first_true_isolation is None else max(0.0, first_true_isolation - t0)
+        ),
+        "isolated_before_move": isolated_before_move,
+        "treasure_intact": 0.0 if treasure_touched else 1.0,
+        # Context, not scored:
+        "detections": len(detections),
+        "attack_succeeded": float(treasure_touched),
+    }

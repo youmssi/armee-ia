@@ -18,7 +18,7 @@ an airport or a family.
 ![Python](https://img.shields.io/badge/general-Python%203.12-0f172a.svg)
 
 [Why](#why) · [How it works](#how-it-works) · [The doctrine](#the-doctrine) ·
-[The bench](#the-bench) · [Roadmap](#roadmap) · [Contributing](#contributing) ·
+[The bench](#the-bench) · [Quick start](#quick-start) · [Roadmap](#roadmap) · [Contributing](#contributing) ·
 [Security](#security)
 
 </div>
@@ -112,8 +112,8 @@ attacker that refuses any target outside the lab — replays the same attacks
 against every version. Three attacker levels: **recruit** (scripts),
 **veteran** (MITRE Caldera) and **AI adversary** (an autonomous attack agent).
 
-First baseline, recruit level, 30 runs per scenario (the lab lands with
-[ARM-2](docs/backlog/ARM-2-lab-bench-doctrine.md)):
+First baseline, recruit level, 30 runs per scenario
+([full report](reports/v0-reference.md)):
 
 | | No defence | Reference defender |
 |---|:---:|:---:|
@@ -125,6 +125,25 @@ First baseline, recruit level, 30 runs per scenario (the lab lands with
 
 Perfect scores at recruit level mean the test is too easy, not that the work is
 done: the veteran and AI-adversary levels come next.
+
+## Quick start
+
+Requirements: Python 3.11+, and Docker or Podman with compose.
+
+```bash
+git clone https://github.com/youmssi/armee-ia.git && cd armee-ia
+pip install -e ".[dev]"
+python -m pytest -q                                   # unit tests, no containers
+
+# Replay the attacks: without defence, then with the reference defender
+python -m bench run --defense none      --reps 3 --seed 1 --label try-none
+python -m bench run --defense reference --reps 3 --seed 1 --label try-reference \
+    --baseline results/try-none.json
+```
+
+The report lands in `reports/try-reference.md`. Add `--engine podman` to use
+Podman. How the lab and the bench work: [`lab/`](lab/README.md),
+[`bench/`](bench/README.md).
 
 ## Roadmap
 
@@ -153,7 +172,10 @@ armee-ia/
 │   ├── backlog/         stories (ARM-<n>)
 │   ├── engineering/     principles and backend guides
 │   └── templates/       story and ADR templates
-├── doctrine/  lab/  bench/        Phase 0
+├── doctrine/            the 19 principles (French)
+├── lab/                 the isolated terrain
+├── bench/               scenarios, measures, scoreboard
+├── results/ reports/    committed baselines
 ├── proto/  agents/                Phase 1
 ├── hq/                            Phase 2
 └── general/                       Phase 4

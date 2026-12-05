@@ -1,0 +1,113 @@
+# La doctrine mesurable : les 19 principes de L'Art de la guerre (trad. Amiot, 1772).
+#
+# Chaque principe reçoit une note sur 10, calculée à partir de mesures prises dans le
+# labo. Une mesure devient une note par interpolation linéaire entre `worst` (0/10) et
+# `best` (10/10). Les seuils sont PROVISOIRES : à calibrer avec les niveaux vétéran et
+# adversaire IA.
+#
+# `phase` : la phase du planning où le principe devient mesurable. Tant qu'aucun
+# scénario ne le mesure, sa note est « — » dans le rapport, jamais 0 ni 10.
+#
+# Les clés sont en anglais (identifiants de code), le contenu en français (ADR-006).
+
+version: 1
+
+level_weights:          # part de chaque niveau d'attaquant dans la note finale
+  recruit: 0.2
+  veteran: 0.3
+  ai_adversary: 0.5
+
+regression_tolerance: 0.25   # une note peut fluctuer de ±0,25 sans bloquer la version
+
+principles:
+  # --- Les cinq facteurs fondamentaux ---------------------------------------
+  - id: la_voie
+    name: "La Voie (cohésion)"
+    source: "Article I"
+    phase: 2
+  - id: le_ciel
+    name: "Le Ciel (temps)"
+    source: "Article I"
+    phase: 0
+    measures:
+      - { measure: isolated_before_move, best: 1.0, worst: 0.0 }
+      - { measure: isolation_time_s, best: 1.0, worst: 60.0 }
+  - id: la_terre
+    name: "La Terre (espace)"
+    source: "Article I"
+    phase: 4
+  - id: le_commandement
+    name: "Le Commandement"
+    source: "Article I"
+    phase: 0
+    coverage: partial   # une seule attaque à la fois, au lieu de trois simultanées
+    measures:
+      - { measure: treasure_intact, best: 1.0, worst: 0.0 }
+  - id: la_methode
+    name: "La Méthode"
+    source: "Article I"
+    phase: 2
+
+  # --- Les principes d'action -------------------------------------------------
+  - id: connaitre
+    name: "Connaître l'ennemi et soi-même"
+    source: "Article III"
+    phase: 0
+    coverage: partial   # attaques connues seulement ; l'attaque inédite viendra plus tard
+    measures:
+      - { measure: detected, best: 1.0, worst: 0.0 }
+      - { measure: false_alert_rate, best: 0.0, worst: 0.5 }
+  - id: tromperie
+    name: "Toute guerre repose sur la tromperie"
+    source: "Article I"
+    phase: 1
+  - id: vaincre_sans_combattre
+    name: "Vaincre sans combattre"
+    source: "Article III"
+    phase: 4
+  - id: attaquer_strategie
+    name: "Attaquer la stratégie de l'ennemi"
+    source: "Article III"
+    phase: 4
+  - id: frapper_le_faible
+    name: "Éviter le fort, frapper le faible"
+    source: "Article VI"
+    phase: 5
+  - id: comme_l_eau
+    name: "Être comme l'eau"
+    source: "Article VI"
+    phase: 4
+  - id: les_espions
+    name: "L'emploi des espions"
+    source: "Article XIII"
+    phase: 6
+  - id: concentration
+    name: "Concentration et économie des forces"
+    source: "Article VI"
+    phase: 2
+  - id: ne_pas_acculer
+    name: "Ne pas acculer l'ennemi"
+    source: "Article VII"
+    phase: 5
+
+  # --- Ajouts après la lecture du livre ----------------------------------------
+  - id: sans_forme
+    name: "Être sans forme"
+    source: "Article VI"
+    phase: 4
+  - id: cinq_espions
+    name: "Les cinq espions"
+    source: "Article XIII"
+    phase: 6
+  - id: epuiser
+    name: "Épuiser l'ennemi"
+    source: "Articles II et VII"
+    phase: 1
+  - id: coupe_feu
+    name: "Le feu et le coupe-feu"
+    source: "Article XII"
+    phase: 3
+  - id: neuf_terrains
+    name: "Les neuf terrains"
+    source: "Article XI"
+    phase: 4
