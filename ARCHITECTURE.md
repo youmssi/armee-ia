@@ -93,8 +93,10 @@ Module rules (see `docs/engineering/backend.md`):
 
 - **Agents ↔ `hq`:** Protobuf messages in `proto/`, generated for Rust, Go and
   Python, carried over NATS with mTLS and signed with Ed25519 (ADR-004). The
-  standard report ("what, where, severity, action already taken") is the first
-  contract.
+  standard report ("what, where, severity, action already taken") and its signed
+  envelope are the first contract (`proto/armee/v1/`); the signing library is in
+  `security/` (Python today). NATS transport arrives with a producer and a
+  consumer.
 - **Clients ↔ `hq`:** REST under a versioned base path, OpenAPI generated from
   `hq` and published; `armee-ia-clients` generates its types from it.
 
