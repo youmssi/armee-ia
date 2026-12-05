@@ -361,8 +361,10 @@ def real_reset_run(lab, seed, defense):
     # each run means a fresh token takes effect (the image is never rebuilt for it).
     (REAL_RUNTIME / "world" / "db_token").write_text(world["db"]["token"], encoding="utf-8")
     # Force-recreate the services (defender is profiled out) so the token and the sshd
-    # homes are rebuilt from this run's world.
-    lab.compose("up", "-d", "--force-recreate", "--remove-orphans")
+    # homes are rebuilt from this run's world. --renew-anon-volumes is essential: without
+    # it compose keeps PostgreSQL's anonymous data volume across the recreate, so the
+    # treasure would keep the first run's password and reject every later run's token.
+    lab.compose("up", "-d", "--force-recreate", "--renew-anon-volumes", "--remove-orphans")
     lab.wait_services_ready()
     lab.start_reader()
     if defense != "none":
