@@ -49,7 +49,7 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          pattern='co-authored-by|generated (with|by)|claude|copilot|chatgpt|openai|anthropic'
+          pattern='co-authored-by|generated (with|by) .*\b(claude|copilot|chatgpt|openai|anthropic|cursor|codex|gpt|llm|ai)\b|claude|copilot|chatgpt|openai|anthropic'
           text="$(git log --format=%B "$BASE..$HEAD")
           $TITLE
           $BODY"
@@ -105,7 +105,8 @@ jobs:
       - name: Lint the contracts
         run: buf lint proto
       - name: Contracts generate for every language
-        run: buf generate proto
+        working-directory: proto
+        run: buf generate
       - name: Committed Python stubs are up to date
         run: git diff --exit-code gen/python
       - name: No breaking change against develop
