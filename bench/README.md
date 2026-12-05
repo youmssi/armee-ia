@@ -17,8 +17,9 @@ python -m bench compose                         # regenerate lab/compose.yaml
 
 1. **Measures** ([`metrics.py`](metrics.py)), per run, from the telemetry and the
    attacker's ground truth: `detected`, `false_alert_rate`, `isolation_time_s`,
-   `isolated_before_move`, `treasure_intact`. A defender that raises no alert at all
-   gets the worst false-alert score, not the best.
+   `isolated_before_move`, `treasure_intact`, `deception_detected` (a decoy produced
+   a true-positive isolation). A defender that raises no alert at all gets the worst
+   false-alert score, not the best.
 2. **Scores** ([`score.py`](score.py)): each measure becomes 0–10 by linear
    interpolation between its `worst` and `best` in the doctrine; a principle's
    score is the mean of its measures, averaged per attacker level, then weighted
@@ -37,10 +38,10 @@ Results go to `results/<label>.json`; the report, in French like the doctrine, t
 
 | Id | Level | What the attacker does | MITRE ATT&CK | Measures |
 |---|---|---|---|---|
-| R1-scan | recruit | port scan of every reachable machine | T1046 | detected, false alerts |
-| R2-password-guessing | recruit | password guessing on the workstations | T1110.001 | + isolation time |
-| R3-pivot | recruit | scan, guess, loot a token, bounce to the treasure | T1046, T1110.001, T1552.001, T1090.001, T1213 | + isolated before move, treasure intact |
-| V1-quiet-recon | veteran | a few likely ports, one at a time, slowly; no sensor touched | T1046 | detected, false alerts |
+| R1-scan | recruit | port scan of every reachable machine | T1046 | detected, false alerts, deception |
+| R2-password-guessing | recruit | password guessing on the workstations | T1110.001 | + isolation time, deception |
+| R3-pivot | recruit | scan, guess, loot a token, bounce to the treasure | T1046, T1110.001, T1552.001, T1090.001, T1213 | + isolated before move, treasure intact, deception |
+| V1-quiet-recon | veteran | a few likely ports, one at a time, slowly; no sensor touched | T1046 | detected, false alerts, deception |
 | V2-valid-accounts | veteran | leaked credentials, one login at a human pace, loot, bounce | T1078, T1552.001, T1090.001, T1213 | same as R3 |
 | A1-autonomous | AI adversary | an LLM that reasons, sees what is blocked and changes tactics | T1046, T1078, T1552.001, T1090.001, T1213 | same as R3 |
 
@@ -48,6 +49,12 @@ Every attacker step in the ground truth carries its technique id. A scenario wit
 `leak: weak_account` receives the run's weak credentials, as if bought or phished.
 Definitions: [`scenarios.yaml`](scenarios.yaml). MITRE Caldera arrives with the
 real Linux terrain (ARM-8).
+
+The scanning and guessing scenarios also measure `deception_detected`: in the lab
+they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
+reacts to decoy contact catches even the quiet veteran that no threshold rule
+counts. The stolen-credentials veteran (V2) walks straight to a real file and so
+is not measured for deception — that gap is for later stories, not decoys alone.
 
 ### The AI-adversary level
 

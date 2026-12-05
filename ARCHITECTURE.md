@@ -104,7 +104,10 @@ Module rules (see `docs/engineering/backend.md`):
 
 `lab/`, `bench/` and `doctrine/` are not side projects: CI uses them to refuse any
 version whose doctrine score drops. Every new unit must run in the lab before it
-ships.
+ships. The lab also carries the first **decoys** as terrain — a bait host, bait
+accounts, bait files and honeytokens — which make the principle *« toute guerre
+repose sur la tromperie »* measurable; the standalone `decoys` unit (Rust) that
+runs in production is a later phase.
 
 ## Target repository layout
 

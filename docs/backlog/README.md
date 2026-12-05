@@ -8,9 +8,9 @@ starts only when its dependencies are merged.
 |---|---|---|---|
 | [ARM-1](ARM-1-playbook-foundation.md) | Repository foundation: workflow, architecture, ADRs | 0 | done |
 | [ARM-2](ARM-2-lab-bench-doctrine.md) | Isolated lab, test bench and the first measured principles | 0 | done |
-| [ARM-3](ARM-3-veteran-attacker.md) | Veteran attacker: evasive techniques that rules alone miss | 0 | in review |
+| [ARM-3](ARM-3-veteran-attacker.md) | Veteran attacker: evasive techniques that rules alone miss | 0 | done |
 | [ARM-4](ARM-4-ai-adversary.md) | AI-adversary level: an attacker that reasons and adapts | 0 | done |
-| [ARM-5](ARM-5-report-contract.md) | First contract: the standard report and its signed envelope | 1 | in review |
-| ARM-6 | Decoys: fake accounts, files and services | 1 | to write |
+| [ARM-5](ARM-5-report-contract.md) | First contract: the standard report and its signed envelope | 1 | done |
+| [ARM-6](ARM-6-decoys.md) | Decoys: fake accounts, files and services | 1 | in review |
 | ARM-8 | Real Linux terrain and MITRE Caldera in the lab | 1 | to write |
 | ARM-7 | Guard prototype (Rust, Linux), on the real terrain of ARM-8 | 1 | to write |

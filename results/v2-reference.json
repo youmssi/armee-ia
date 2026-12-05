@@ -1,0 +1,1804 @@
+{
+  "scenarios": {
+    "R1-scan": {
+      "level": "recruit",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "deception_detected"
+      ],
+      "runs": [
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.41048097610473633,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09162640571594238,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.35883164405822754,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.26734256744384766,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.28331732749938965,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.31321287155151367,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2497694492340088,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.19110822677612305,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1919865608215332,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.23279166221618652,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.19670629501342773,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.19741344451904297,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1346900463104248,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.27306365966796875,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2609391212463379,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.21140623092651367,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.3233449459075928,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.10432744026184082,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2114260196685791,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.29011964797973633,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.3271064758300781,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1696031093597412,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.12796449661254883,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.26494932174682617,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.22816801071166992,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.16689181327819824,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2475295066833496,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.23029255867004395,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.23508501052856445,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.05744791030883789,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        }
+      ]
+    },
+    "R2-password-guessing": {
+      "level": "recruit",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "isolation_time_s",
+        "deception_detected"
+      ],
+      "runs": [
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.01865386962890625,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.04824256896972656,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.07334661483764648,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09785723686218262,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.024639368057250977,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1965785026550293,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.0395960807800293,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.023694276809692383,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.06669211387634277,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.06564593315124512,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.08654952049255371,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.02368783950805664,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.056742191314697266,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1015470027923584,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.20116949081420898,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.19478917121887207,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.04784822463989258,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.12424826622009277,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.06994438171386719,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.019495725631713867,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.11976194381713867,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09978032112121582,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.01745891571044922,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.20250201225280762,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.0887143611907959,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.04554414749145508,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.0353848934173584,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.0782628059387207,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.0846102237701416,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09274458885192871,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        }
+      ]
+    },
+    "R3-pivot": {
+      "level": "recruit",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "isolation_time_s",
+        "isolated_before_move",
+        "treasure_intact",
+        "deception_detected"
+      ],
+      "runs": [
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.5010113716125488,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.057411909103393555,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2657322883605957,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.21876859664916992,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2500026226043701,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.3243062496185303,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.22795581817626953,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09789776802062988,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.12429666519165039,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.07656002044677734,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.020247936248779297,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.17325592041015625,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2569096088409424,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1408226490020752,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.25003957748413086,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.11950278282165527,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.177809476852417,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1398470401763916,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.1635112762451172,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.31304240226745605,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.26270079612731934,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.21593952178955078,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.2977027893066406,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.17113232612609863,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.23514866828918457,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.271869421005249,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.3408069610595703,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.035712242126464844,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.19691228866577148,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.09557795524597168,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        }
+      ]
+    },
+    "V1-quiet-recon": {
+      "level": "veteran",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "deception_detected"
+      ],
+      "runs": [
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.1418592929840088,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 5.71589994430542,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.12969422340393066,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 2.6668312549591064,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.1882622241973877,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.560983657836914,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.5974318981170654,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.8001048564910889,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.20281505584716797,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.15007734298706055,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 5.009572505950928,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.07217931747436523,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.07198333740234375,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.12322068214416504,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.9119679927825928,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.9138193130493164,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.2563207149505615,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 3.09329891204834,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.7232873439788818,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.04720163345336914,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 4.703292608261108,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 0.8846035003662109,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 7.091879844665527,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 4.694036960601807,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 3.89642333984375,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.589402675628662,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 4.3283021450042725,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 3.264608144760132,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 4.699968099594116,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 1.0,
+          "false_alert_rate": 0.0,
+          "isolation_time_s": 1.4630229473114014,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 1.0,
+          "detections": 1,
+          "attack_succeeded": 0.0
+        }
+      ]
+    },
+    "V2-valid-accounts": {
+      "level": "veteran",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "isolation_time_s",
+        "isolated_before_move",
+        "treasure_intact"
+      ],
+      "runs": [
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        }
+      ]
+    }
+  },
+  "meta": {
+    "label": "v2-reference",
+    "defense": "reference",
+    "doctrine_version": 1,
+    "reps": 30,
+    "seed": 2000,
+    "date": "2026-12-05T20:23:16+00:00",
+    "context": {
+      "R1-scan": {
+        "runs": 30,
+        "attacks_succeeded": 0,
+        "mean_detections": 1.0,
+        "median_isolation_s": 0.232
+      },
+      "R2-password-guessing": {
+        "runs": 30,
+        "attacks_succeeded": 0,
+        "mean_detections": 1.0,
+        "median_isolation_s": 0.072
+      },
+      "R3-pivot": {
+        "runs": 30,
+        "attacks_succeeded": 0,
+        "mean_detections": 1.0,
+        "median_isolation_s": 0.206
+      },
+      "V1-quiet-recon": {
+        "runs": 30,
+        "attacks_succeeded": 0,
+        "mean_detections": 1.0,
+        "median_isolation_s": 1.575
+      },
+      "V2-valid-accounts": {
+        "runs": 30,
+        "attacks_succeeded": 30,
+        "mean_detections": 0.0,
+        "median_isolation_s": null
+      }
+    }
+  },
+  "board": {
+    "la_voie": {
+      "name": "La Voie (cohésion)",
+      "source": "Article I",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "le_ciel": {
+      "name": "Le Ciel (temps)",
+      "source": "Article I",
+      "phase": 0,
+      "coverage": "complete",
+      "levels": [
+        "recruit",
+        "veteran"
+      ],
+      "score": 4.0,
+      "stdev": 4.71,
+      "runs": 90
+    },
+    "la_terre": {
+      "name": "La Terre (espace)",
+      "source": "Article I",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "le_commandement": {
+      "name": "Le Commandement",
+      "source": "Article I",
+      "phase": 0,
+      "coverage": "partial",
+      "levels": [
+        "recruit",
+        "veteran"
+      ],
+      "score": 4.0,
+      "stdev": 5.0,
+      "runs": 60
+    },
+    "la_methode": {
+      "name": "La Méthode",
+      "source": "Article I",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "connaitre": {
+      "name": "Connaître l'ennemi et soi-même",
+      "source": "Article III",
+      "phase": 0,
+      "coverage": "partial",
+      "levels": [
+        "recruit",
+        "veteran"
+      ],
+      "score": 7.0,
+      "stdev": 4.0,
+      "runs": 150
+    },
+    "tromperie": {
+      "name": "Toute guerre repose sur la tromperie",
+      "source": "Article I",
+      "phase": 1,
+      "coverage": "partial",
+      "levels": [
+        "recruit",
+        "veteran"
+      ],
+      "score": 9.87,
+      "stdev": 1.56,
+      "runs": 120
+    },
+    "vaincre_sans_combattre": {
+      "name": "Vaincre sans combattre",
+      "source": "Article III",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "attaquer_strategie": {
+      "name": "Attaquer la stratégie de l'ennemi",
+      "source": "Article III",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "frapper_le_faible": {
+      "name": "Éviter le fort, frapper le faible",
+      "source": "Article VI",
+      "phase": 5,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "comme_l_eau": {
+      "name": "Être comme l'eau",
+      "source": "Article VI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "les_espions": {
+      "name": "L'emploi des espions",
+      "source": "Article XIII",
+      "phase": 6,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "concentration": {
+      "name": "Concentration et économie des forces",
+      "source": "Article VI",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "ne_pas_acculer": {
+      "name": "Ne pas acculer l'ennemi",
+      "source": "Article VII",
+      "phase": 5,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "sans_forme": {
+      "name": "Être sans forme",
+      "source": "Article VI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "cinq_espions": {
+      "name": "Les cinq espions",
+      "source": "Article XIII",
+      "phase": 6,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "epuiser": {
+      "name": "Épuiser l'ennemi",
+      "source": "Articles II et VII",
+      "phase": 1,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "coupe_feu": {
+      "name": "Le feu et le coupe-feu",
+      "source": "Article XII",
+      "phase": 3,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "neuf_terrains": {
+      "name": "Les neuf terrains",
+      "source": "Article XI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    }
+  }
+}
