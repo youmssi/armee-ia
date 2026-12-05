@@ -27,7 +27,7 @@ select = ["E", "F", "I", "N", "W"]
 [tool.ruff.lint.isort]
 # Inside the containers these are top-level modules on PYTHONPATH.
 known-first-party = ["bench", "lab", "common", "kit", "topology", "settings", "recon",
-                     "bruteforce"]
+                     "bruteforce", "pivot"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -24,6 +24,8 @@ TARGETS = {name: address(name) for name in hosts_with_role("web") + hosts_with_r
 TREASURE = address(hosts_with_role("treasure")[0])
 # The attacker's own guess at interesting ports, not the lab's real layout.
 COMMON_PORTS = [21, 22, 23, 25, 80, 110, 139, 443, 445, 2222, 3306, 3389, 5432, 8080]
+# The few ports a careful attacker tries first: remote login, web, database.
+LIKELY_PORTS = [2222, 8080, 5432]
 
 
 def guard(host):
@@ -31,8 +33,16 @@ def guard(host):
         raise SystemExit(f"refusing to touch {host}: outside the lab network")
 
 
-def record(phase, ok, **fields):
-    entry = {"ts": time.time(), "type": "attack_step", "phase": phase, "ok": ok, **fields}
+def record(phase, ok, technique, **fields):
+    """Log one attacker step as ground truth, with its MITRE ATT&CK technique id."""
+    entry = {
+        "ts": time.time(),
+        "type": "attack_step",
+        "phase": phase,
+        "ok": ok,
+        "technique": technique,
+        **fields,
+    }
     with open(GROUNDTRUTH, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, sort_keys=True) + "\n")
 
@@ -75,10 +85,14 @@ class Session:
             pass
 
 
-def rng_from_args():
+def parse_args(*extra):
+    """Parse --seed plus any extra options; return (args, rng)."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0)
-    return random.Random(parser.parse_args().seed)
+    for name in extra:
+        parser.add_argument(name, required=True)
+    args = parser.parse_args()
+    return args, random.Random(args.seed)
 
 
 def jitter(rng, low=0.02, high=0.15):
