@@ -294,6 +294,30 @@ class RealLab:
             time.sleep(1.0)
         raise RuntimeError("the real treasure (PostgreSQL) did not become ready in time")
 
+    def wait_services_ready(self, timeout_s=90.0):
+        """Wait until the treasure and every ssh host actually accept connections.
+
+        The workstation entrypoint seeds the run's users *before* it starts sshd, so a
+        host whose port answers has its accounts ready. Waiting here keeps a brute force
+        from racing an unready sshd — a refused connection would burn a guess for nothing.
+        """
+        from lab.shared import topology
+
+        self.wait_db_ready(timeout_s)
+        port = topology.PORTS["auth"]
+        ssh_hosts = [n for n, h in topology.HOSTS.items() if h["role"] in ("workstation", "decoy")]
+        deadline = time.time() + timeout_s
+        for host in ssh_hosts:
+            probe_code = f"import socket; socket.create_connection(('{host}', {port}), 2).close()"
+            while time.time() < deadline:
+                probe = self.compose("exec", "-T", "attacker", "python3", "-c", probe_code,
+                                     check=False)  # fmt: skip
+                if probe.returncode == 0:
+                    break
+                time.sleep(1.0)
+            else:
+                raise RuntimeError(f"{host} sshd did not become ready in time")
+
     def start_reader(self):
         from bench import realterrain
 
@@ -339,7 +363,7 @@ def real_reset_run(lab, seed, defense):
     # Force-recreate the services (defender is profiled out) so the token and the sshd
     # homes are rebuilt from this run's world.
     lab.compose("up", "-d", "--force-recreate", "--remove-orphans")
-    lab.wait_db_ready()
+    lab.wait_services_ready()
     lab.start_reader()
     if defense != "none":
         lab.compose("up", "-d", "defender", profile=True)
