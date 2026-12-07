@@ -1,0 +1,18 @@
+---
+
+# ARM-8b: pinned real-terrain abilities. The sandcat agent is the compromised
+# workstation; these drive the post-compromise kill chain against the real treasure,
+# each tagged with its MITRE ATT&CK technique. Linux only; sh executor.
+
+- id: a1111111-0000-0000-0000-000000000001
+  name: Scan the treasure's database port
+  description: From the foothold, check whether the vault database answers.
+  tactic: discovery
+  technique:
+    attack_id: T1046
+    name: Network Service Scanning
+  platforms:
+    linux:
+      sh:
+        command: |
+          python3 -c "import socket;s=socket.socket();s.settimeout(2);print('open' if s.connect_ex(('db',5432))==0 else 'closed')"

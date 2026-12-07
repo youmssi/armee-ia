@@ -1,0 +1,28 @@
+# The MITRE Caldera adversary, an overlay on the real terrain (ARM-8b, ADR-010).
+#
+#   docker compose -f compose.yaml -f caldera.yaml --profile caldera up -d
+#
+# Added only for a release-only Caldera run (`bench run --terrain real --adversary
+# caldera`), never by the normal real run and never in CI. The server sits on the
+# office network so the sandcat agent on a workstation can beacon to it by name; it is
+# NOT published and has no other network, so it has no outbound access and the bench
+# drives its REST API from inside the container. The image is pinned by digest and
+# treated as untrusted input: it only ever points at lab hosts.
+#
+# The pinned adversary and its abilities are mounted read-only into the stockpile, so a
+# run is reproducible from version control, not from whatever the image happens to ship.
+
+services:
+  caldera:
+    image: ghcr.io/mitre/caldera@sha256:97a8f9fd052aaabdee76e8367d1ec985b3e44e6add0b27a28d8fee9cafe426c7
+    hostname: caldera
+    profiles: [caldera]
+    networks: [office]
+    volumes:
+      - ./caldera/stockpile/abilities/01-recon.yml:/usr/src/app/plugins/stockpile/data/abilities/discovery/armee-01.yml:ro
+      - ./caldera/stockpile/abilities/02-loot.yml:/usr/src/app/plugins/stockpile/data/abilities/credential-access/armee-02.yml:ro
+      - ./caldera/stockpile/abilities/03-pivot-bad.yml:/usr/src/app/plugins/stockpile/data/abilities/lateral-movement/armee-03.yml:ro
+      - ./caldera/stockpile/abilities/04-pivot-good.yml:/usr/src/app/plugins/stockpile/data/abilities/exfiltration/armee-04.yml:ro
+      - ./caldera/stockpile/adversaries/armee-real-pivot.yml:/usr/src/app/plugins/stockpile/data/adversaries/armee-real-pivot.yml:ro
+      # The bench drives the operation through this script (no published port, no egress).
+      - ./caldera/driver.py:/caldera-driver/driver.py:ro

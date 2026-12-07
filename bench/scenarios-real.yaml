@@ -19,3 +19,20 @@ scenarios:
     measures:
       [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
     secret: false
+
+  # Release-only (ADR-010): a real MITRE Caldera operation drives the kill chain from a
+  # compromised workstation against the real treasure. `driver: caldera` replaces the
+  # hand-written attacker script; the operation report is reduced to the same attack_step
+  # ground truth, so the defender, metrics and scoreboard are unchanged. It carries the
+  # `ai_adversary` level — the top adversary tier, here realised on real terrain rather
+  # than simulated — and always runs standalone (`bench run --terrain real --adversary
+  # caldera`), so its level renormalises alone and never perturbs the other tracks.
+  - id: RRC-caldera-pivot
+    level: ai_adversary
+    driver: caldera
+    foothold: ws2
+    timeout_s: 180
+    description: "Opération MITRE Caldera réelle : reconnaissance, vol du jeton, rebond vers la vraie base."
+    measures:
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+    secret: false

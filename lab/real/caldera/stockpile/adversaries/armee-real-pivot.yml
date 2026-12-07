@@ -1,0 +1,14 @@
+---
+
+# ARM-8b: the pinned adversary for the real terrain. A post-compromise kill chain that
+# loots a credential and reaches the real treasure — the moves the reference defender
+# reads on the real PostgreSQL log. Pinned so a Caldera run is reproducible.
+
+id: aaaa0000-0000-0000-0000-00000000cald
+name: Real-terrain pivot
+description: Discover the database, loot a token from disk, reach the treasure with a wrong then the real credential.
+atomic_ordering:
+  - a1111111-0000-0000-0000-000000000001  # Scan the treasure's database port (T1046)
+  - a1111111-0000-0000-0000-000000000002  # Loot the database token (T1552.001)
+  - a1111111-0000-0000-0000-000000000003  # Reach the treasure with a wrong credential (T1021)
+  - a1111111-0000-0000-0000-000000000004  # Read the treasure with the looted token (T1041)
