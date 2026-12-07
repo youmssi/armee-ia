@@ -1,0 +1,17 @@
+---
+
+- id: a1111111-0000-0000-0000-000000000002
+  name: Loot the database token from a home directory
+  description: Read the credential left in a user's files and keep it as a fact.
+  tactic: credential-access
+  technique:
+    attack_id: T1552.001
+    name: "Unsecured Credentials: Credentials In Files"
+  platforms:
+    linux:
+      sh:
+        command: |
+          cat /home/*/notes.txt 2>/dev/null | sed -n 's/.*token: *//p' | head -1
+        parsers:
+          plugins.stockpile.app.parsers.basic:
+            - source: treasure.token

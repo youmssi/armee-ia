@@ -11,8 +11,8 @@ python -m bench compose                         # regenerate lab/compose.yaml
 ```
 
 `run` options: `--defense none|reference`, `--terrain synthetic|real`,
-`--engine docker|podman`, `--scenario` (repeatable), `--seed`, `--settle`,
-`--keep-lab`.
+`--adversary builtin|caldera`, `--engine docker|podman`, `--scenario` (repeatable),
+`--seed`, `--settle`, `--keep-lab`.
 
 `--terrain real` runs the [real terrain](../lab/real/README.md) — the same topology
 on real OpenSSH, PostgreSQL and nginx — instead of the synthetic lab. It is the
@@ -20,6 +20,12 @@ release benchmark, out of CI; the scenarios live in
 [`scenarios-real.yaml`](scenarios-real.yaml) and the logs become the same events, so
 everything from `metrics.py` onward is unchanged. Regenerate its compose with
 `python -m bench compose --real`.
+
+`--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
+track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent
+on a workstation, and its report is reduced by [`caldera.py`](caldera.py) to the same
+`attack_step` ground truth, so the defender and scoreboard are unchanged. It runs
+standalone under the `ai_adversary` level and never starts in CI.
 
 ## From logs to a score
 
@@ -56,8 +62,9 @@ Results go to `results/<label>.json`; the report, in French like the doctrine, t
 Every attacker step in the ground truth carries its technique id. A scenario with
 `leak: weak_account` receives the run's weak credentials, as if bought or phished.
 Definitions: [`scenarios.yaml`](scenarios.yaml); the real terrain's are in
-[`scenarios-real.yaml`](scenarios-real.yaml). MITRE Caldera, as a release-only
-adversary level on the real terrain, is the follow-up to ARM-8 (ADR-010).
+[`scenarios-real.yaml`](scenarios-real.yaml). The real terrain also carries a
+release-only **MITRE Caldera** adversary (ADR-010), run with `--adversary caldera`;
+see the real terrain's README.
 
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that

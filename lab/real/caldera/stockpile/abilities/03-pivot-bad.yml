@@ -1,0 +1,14 @@
+---
+
+- id: a1111111-0000-0000-0000-000000000003
+  name: Reach the treasure with a wrong credential
+  description: A first database login with a bad token, the real authentication failure a guard watches for.
+  tactic: lateral-movement
+  technique:
+    attack_id: T1021
+    name: Remote Services
+  platforms:
+    linux:
+      sh:
+        command: |
+          PGPASSWORD=invalid-token psql -h db -U vault -d vault -w -c 'select 1' 2>&1 | head -1; true

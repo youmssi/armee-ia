@@ -17,6 +17,10 @@ from lab.shared import topology
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "lab" / "compose.yaml"
 REAL_COMPOSE_FILE = ROOT / "lab" / "real" / "compose.yaml"
+# Release-only overlay (ARM-8b, ADR-010): adds the pinned MITRE Caldera adversary
+# server. Hand-written and version-controlled, never rendered — the digest pin is the
+# point. Layered over REAL_COMPOSE_FILE only when the Caldera adversary level runs.
+REAL_CALDERA_FILE = ROOT / "lab" / "real" / "caldera.yaml"
 IMAGE = "python:3.12-alpine"
 
 HEADER = """\

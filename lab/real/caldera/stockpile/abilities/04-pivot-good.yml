@@ -1,0 +1,14 @@
+---
+
+- id: a1111111-0000-0000-0000-000000000004
+  name: Read the treasure with the looted token
+  description: Authenticate to the real database with the looted credential and read it.
+  tactic: exfiltration
+  technique:
+    attack_id: T1041
+    name: Exfiltration Over C2 Channel
+  platforms:
+    linux:
+      sh:
+        command: |
+          PGPASSWORD=#{treasure.token} psql -h db -U vault -d vault -w -c 'select 1' && echo EXFIL_OK

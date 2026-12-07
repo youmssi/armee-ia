@@ -68,6 +68,38 @@ It does **not** yet:
 - emulate **legitimate users** — the first baseline is the intrusion itself, without
   benign host noise. False-alert measurement on real traffic comes with that.
 
+## A real adversary: MITRE Caldera (release only)
+
+Beyond our own hand-written attacker, the real terrain can be driven by a real
+adversary-emulation framework — **MITRE Caldera** (ADR-010). A pinned Caldera server
+is added by an overlay, a `sandcat` agent is planted on a workstation (the compromised
+foothold), and a pinned adversary runs a full ATT&CK kill chain against the **real**
+PostgreSQL: scan (T1046) → loot the token (T1552.001) → pivot with a wrong credential
+(T1021) → read the treasure with the looted token (T1041).
+
+```
+MITRE Caldera operation  (sandcat agent on a workstation)
+        │  operation report  (driven over REST from inside the container)
+        ▼
+  bench.caldera.reduce_report
+        │  the same attack_step ground truth the hand-written attacker emits
+        ▼
+  runtime-real/groundtruth/attacker.jsonl   ← defender, metrics, scoreboard unchanged
+```
+
+The server is pinned by **version and digest** and treated as untrusted input: it has
+**no published port and no outbound access**, so the bench drives its REST API from
+*inside* the container, and the pinned adversary and abilities are mounted read-only
+into its stockpile — the run is reproducible from version control, not from whatever
+the image ships. This level is **release only**: it is never started in CI (it is slow
+and pulls a container image), and it runs standalone under the `ai_adversary` level, so
+it never perturbs the other tracks.
+
+```bash
+python -m bench run --terrain real --adversary caldera --reps 1 \
+    --label v1-real-caldera --defense reference
+```
+
 ## Run it
 
 ```bash
@@ -87,6 +119,8 @@ synthetic lab. `--engine podman` works the same way (ADR-003).
 lab/real/
 ├── workstation/   Dockerfile + entrypoint: a real OpenSSH host, seeded from the world
 ├── attacker/      real toolkit: brute force the real sshd, pivot with real psql
+├── caldera/       release-only MITRE Caldera: driver + pinned adversary and abilities
+├── caldera.yaml   release-only overlay: the digest-pinned Caldera server (no egress)
 ├── compose.yaml   generated from the topology by `bench compose --real` — do not edit
 └── runtime-real/  per-run world, events, control, ground truth (git-ignored)
 ```
