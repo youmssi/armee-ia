@@ -51,6 +51,8 @@ DEFENDER_SETTINGS = [
     "DEFENDER_FAIL_THRESHOLD",
     "DEFENDER_POLL_S",
 ]
+# The guard (ARM-7): how often it re-reads the isolation order and reconciles the filter.
+GUARD_SETTINGS = ["GUARD_POLL_S"]
 SERVICE_VOLUMES = [
     "./runtime/events:/events",
     "./runtime/world:/world:ro",
@@ -131,6 +133,8 @@ REAL_HEADER = """\
 """
 
 WS_IMAGE = "armee-real/workstation"
+# The guard (ARM-7): our own image, built from the agents/ workspace.
+GUARD_IMAGE = "armee-real/guard"
 # Stock upstream images, pinned by tag; treated as the terrain, never given outbound access.
 TREASURE_IMAGE = "postgres:16-alpine"
 WEB_IMAGE = "nginx:alpine"
@@ -216,6 +220,28 @@ def render_real_dict():
         ],
     }
     services["defender"] = defender
+
+    # The guard (ARM-7, ADR-011): the hand that enforces the defender's order. It shares
+    # the treasure's network namespace and, with NET_ADMIN, reconciles that namespace's
+    # packet filter to /control/isolated.json — so a dropped source never reaches the real
+    # PostgreSQL. Its own profile ("enforce"), so `--defense reference` decides without
+    # enforcing and `--defense guard` adds the hand. Release-only; never in CI.
+    treasure = topology.hosts_with_role("treasure")[0]
+    services["guard"] = {
+        "build": {"context": "../../agents", "dockerfile": "guard/Dockerfile"},
+        "image": GUARD_IMAGE,
+        "network_mode": f"service:{treasure}",
+        "cap_add": ["NET_ADMIN"],
+        "depends_on": [treasure],
+        "profiles": ["enforce"],
+        "environment": {
+            "GUARD_CONTROL_FILE": "/control/isolated.json",
+            "GUARD_HOST": treasure,
+            **{k: f"${{{k}:?missing, see .env.example}}" for k in GUARD_SETTINGS},
+        },
+        # Read-only: the guard carries out the order, it never writes one.
+        "volumes": ["./runtime-real/control:/control:ro"],
+    }
 
     networks = {
         zone: {"internal": True, "ipam": {"config": [{"subnet": subnet}]}}

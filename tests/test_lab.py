@@ -78,7 +78,22 @@ def test_every_real_network_is_internal():
 def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
     services = compose.render_real_dict()["services"]
     expected = {name for name, h in topology.HOSTS.items() if h["role"] != "users"}
-    assert set(services) == expected | {"defender"}
+    assert set(services) == expected | {"defender", "guard"}
+
+
+def test_real_guard_is_an_enforce_sidecar_on_the_treasure():
+    # ARM-7, ADR-011: the guard shares the treasure's network namespace, has NET_ADMIN to
+    # reconcile that namespace's packet filter, reads only the order, and lives behind its
+    # own profile so `--defense reference` decides without enforcing.
+    services = compose.render_real_dict()["services"]
+    treasure = topology.hosts_with_role("treasure")[0]
+    guard = services["guard"]
+    assert guard["network_mode"] == f"service:{treasure}"
+    assert guard["cap_add"] == ["NET_ADMIN"]
+    assert guard["profiles"] == ["enforce"]
+    assert guard["environment"]["GUARD_HOST"] == treasure
+    # The guard carries out the order; it never reads /world or /groundtruth, nor writes.
+    assert guard["volumes"] == ["./runtime-real/control:/control:ro"]
 
 
 def test_real_treasure_runs_postgres_with_the_host_logged():
