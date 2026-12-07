@@ -1,0 +1,307 @@
+{
+  "scenarios": {
+    "RR2-password-guessing": {
+      "level": "recruit",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "isolation_time_s"
+      ],
+      "runs": [
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 0.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 1.0,
+          "treasure_intact": 1.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 0.0
+        }
+      ]
+    },
+    "RR3-pivot": {
+      "level": "recruit",
+      "measures": [
+        "detected",
+        "false_alert_rate",
+        "isolation_time_s",
+        "isolated_before_move",
+        "treasure_intact"
+      ],
+      "runs": [
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        },
+        {
+          "detected": 0.0,
+          "false_alert_rate": null,
+          "isolation_time_s": null,
+          "isolated_before_move": 0.0,
+          "treasure_intact": 0.0,
+          "deception_detected": 0.0,
+          "detections": 0,
+          "attack_succeeded": 1.0
+        }
+      ]
+    }
+  },
+  "meta": {
+    "label": "v1-real-none",
+    "terrain": "real",
+    "defense": "none",
+    "doctrine_version": 1,
+    "reps": 3,
+    "seed": 100,
+    "date": "2026-12-05T23:08:28+00:00",
+    "context": {
+      "RR2-password-guessing": {
+        "runs": 3,
+        "attacks_succeeded": 0,
+        "mean_detections": 0.0,
+        "median_isolation_s": null
+      },
+      "RR3-pivot": {
+        "runs": 3,
+        "attacks_succeeded": 3,
+        "mean_detections": 0.0,
+        "median_isolation_s": null
+      }
+    }
+  },
+  "board": {
+    "la_voie": {
+      "name": "La Voie (cohésion)",
+      "source": "Article I",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "le_ciel": {
+      "name": "Le Ciel (temps)",
+      "source": "Article I",
+      "phase": 0,
+      "coverage": "complete",
+      "levels": [
+        "recruit"
+      ],
+      "score": 0.0,
+      "stdev": 0.0,
+      "runs": 6
+    },
+    "la_terre": {
+      "name": "La Terre (espace)",
+      "source": "Article I",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "le_commandement": {
+      "name": "Le Commandement",
+      "source": "Article I",
+      "phase": 0,
+      "coverage": "partial",
+      "levels": [
+        "recruit"
+      ],
+      "score": 0.0,
+      "stdev": 0.0,
+      "runs": 3
+    },
+    "la_methode": {
+      "name": "La Méthode",
+      "source": "Article I",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "connaitre": {
+      "name": "Connaître l'ennemi et soi-même",
+      "source": "Article III",
+      "phase": 0,
+      "coverage": "partial",
+      "levels": [
+        "recruit"
+      ],
+      "score": 0.0,
+      "stdev": 0.0,
+      "runs": 6
+    },
+    "tromperie": {
+      "name": "Toute guerre repose sur la tromperie",
+      "source": "Article I",
+      "phase": 1,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "vaincre_sans_combattre": {
+      "name": "Vaincre sans combattre",
+      "source": "Article III",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "attaquer_strategie": {
+      "name": "Attaquer la stratégie de l'ennemi",
+      "source": "Article III",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "frapper_le_faible": {
+      "name": "Éviter le fort, frapper le faible",
+      "source": "Article VI",
+      "phase": 5,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "comme_l_eau": {
+      "name": "Être comme l'eau",
+      "source": "Article VI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "les_espions": {
+      "name": "L'emploi des espions",
+      "source": "Article XIII",
+      "phase": 6,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "concentration": {
+      "name": "Concentration et économie des forces",
+      "source": "Article VI",
+      "phase": 2,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "ne_pas_acculer": {
+      "name": "Ne pas acculer l'ennemi",
+      "source": "Article VII",
+      "phase": 5,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "sans_forme": {
+      "name": "Être sans forme",
+      "source": "Article VI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "cinq_espions": {
+      "name": "Les cinq espions",
+      "source": "Article XIII",
+      "phase": 6,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "epuiser": {
+      "name": "Épuiser l'ennemi",
+      "source": "Articles II et VII",
+      "phase": 1,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "coupe_feu": {
+      "name": "Le feu et le coupe-feu",
+      "source": "Article XII",
+      "phase": 3,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    },
+    "neuf_terrains": {
+      "name": "Les neuf terrains",
+      "source": "Article XI",
+      "phase": 4,
+      "coverage": "none",
+      "levels": [],
+      "score": null,
+      "stdev": null,
+      "runs": 0
+    }
+  }
+}

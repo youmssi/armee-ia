@@ -1,0 +1,6 @@
+# Short guessing list for the real terrain (release benchmark, out of CI).
+# The run's weak account is drawn from this list so the brute force can find it.
+operator
+support
+admin
+deploy

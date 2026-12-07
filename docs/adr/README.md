@@ -14,3 +14,5 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [006](006-documentation-language.md) | Engineering docs in English, doctrine in French | accepted |
 | [007](007-documentation-site.md) | Documentation site with Fumadocs, API reference with Scalar | accepted |
 | [008](008-ai-adversary-brain.md) | The AI adversary reasons through an OpenAI-compatible endpoint | accepted |
+| [009](009-real-linux-terrain.md) | A real Linux terrain beside the synthetic lab | accepted |
+| [010](010-caldera-adversary-emulation.md) | MITRE Caldera drives the real-terrain adversary | accepted |

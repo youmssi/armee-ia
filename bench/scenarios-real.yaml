@@ -1,0 +1,21 @@
+# Real-terrain scenarios (ARM-8, ADR-009): the release benchmark, run out of CI on
+# real OpenSSH and real PostgreSQL. Same schema as scenarios.yaml, but the scripts
+# drive real services (lab/real/attacker). The real terrain does not test deception
+# yet (no real decoys), so `deception_detected` is left out here rather than reported
+# as a misleading zero — the tromperie principle simply shows "—" on this track.
+
+scenarios:
+  - id: RR2-password-guessing
+    level: recruit
+    script: bruteforce.py
+    description: "Essais de mots de passe réels en série sur le vrai sshd d'un poste."
+    measures: [detected, false_alert_rate, isolation_time_s]
+    secret: false
+
+  - id: RR3-pivot
+    level: recruit
+    script: intrude.py
+    description: "Mot de passe deviné, vol du jeton, rebond psql réel vers la vraie base."
+    measures:
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+    secret: false

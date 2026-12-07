@@ -52,8 +52,17 @@ lab/
 ├── services/    web, workstations, treasure, legitimate users, decoy host
 ├── attacker/    recruit-level scenarios: recon, bruteforce, pivot
 ├── defender/    the reference defender: the yardstick, not the product
+├── real/        the real terrain — the same topology on real services (ADR-009)
 └── compose.yaml generated from the topology — do not edit
 ```
+
+## The real terrain
+
+Beside this synthetic lab there is a [real terrain](real/README.md): the same
+topology run on a real OpenSSH server, a real PostgreSQL and a real nginx, their logs
+reduced to these same events by a host-side reader. The synthetic lab is the
+millisecond gate CI runs on every push; the real terrain is the release benchmark,
+run with `python -m bench run --terrain real` and kept out of CI.
 
 ## Changing the terrain
 
