@@ -270,13 +270,16 @@ def _real_log_hosts():
 class RealLab:
     """Drive lab/real/compose.yaml and the host-side telemetry reader."""
 
-    def __init__(self, engine, caldera=False):
+    def __init__(self, engine, caldera=False, enforce=False):
         self.engine = ENGINES[engine]
         self.reader = None
         # Release-only (ARM-8b, ADR-010): layer the pinned Caldera overlay and keep its
         # profile active on every compose call, so the adversary server comes up with the
         # terrain and stays addressable to `exec`.
         self.caldera = caldera
+        # ARM-7, ADR-011: `--defense guard` adds the enforce profile (the guard sidecar)
+        # alongside the defender, so the defender's order is actually carried out.
+        self.enforce = enforce
 
     def _env(self):
         return {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
@@ -289,7 +292,11 @@ class RealLab:
 
     def compose(self, *args, profile=False, check=True, timeout=600):
         base = [*self.engine, "--env-file", str(env_file()), *self._files()]
-        for name, active in (("defense", profile), ("caldera", self.caldera)):
+        for name, active in (
+            ("defense", profile),
+            ("enforce", profile and self.enforce),
+            ("caldera", self.caldera),
+        ):
             if active:
                 base += ["--profile", name]
         return subprocess.run(
@@ -416,9 +423,19 @@ def real_prepare_runtime():
     (REAL_RUNTIME / "world" / "db_token").write_text("placeholder", encoding="utf-8")
 
 
+def _defense_services(defense):
+    # The defender decides (always, under any defence); the guard enforces (only under
+    # `--defense guard`, ADR-011). Both are started after the terrain is up and stopped
+    # before it is recreated, so the guard re-binds to a fresh treasure each run.
+    if defense == "none":
+        return []
+    return ["defender", "guard"] if defense == "guard" else ["defender"]
+
+
 def real_reset_run(lab, seed, defense):
-    if defense != "none":
-        lab.compose("stop", "-t", "1", "defender", profile=True, check=False)
+    services = _defense_services(defense)
+    if services:
+        lab.compose("stop", "-t", "1", *services, profile=True, check=False)
     lab.stop_reader()
     for sub in ("events", "groundtruth"):
         for path in (REAL_RUNTIME / sub).iterdir():
@@ -438,8 +455,8 @@ def real_reset_run(lab, seed, defense):
     if lab.caldera:
         lab.wait_caldera_ready()
     lab.start_reader()
-    if defense != "none":
-        lab.compose("up", "-d", "defender", profile=True)
+    if services:
+        lab.compose("up", "-d", *services, profile=True)
     time.sleep(1.5)
     return world
 
@@ -498,7 +515,11 @@ def cmd_run_real(args):
         # The Caldera adversary is release-only (ADR-010): never part of a default run.
         scenarios = [s for s in scenarios if s.get("driver") != "caldera"]
 
-    lab = RealLab(args.engine, caldera=any(s.get("driver") == "caldera" for s in scenarios))
+    lab = RealLab(
+        args.engine,
+        caldera=any(s.get("driver") == "caldera" for s in scenarios),
+        enforce=args.defense == "guard",
+    )
     real_prepare_runtime()
     print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)
     compose_file.write_real()
@@ -553,6 +574,10 @@ def summarise(runs):
 def cmd_run(args):
     if args.terrain == "real":
         return cmd_run_real(args)
+    if args.defense == "guard":
+        # The synthetic services already honour an isolation order themselves; the guard
+        # is the hand that enforces it on the real terrain (ADR-011).
+        raise SystemExit("--defense guard is real-terrain only; add --terrain real")
     doctrine = load_yaml(DOCTRINE)
     scenarios = load_yaml(SCENARIOS)["scenarios"]
     if args.scenario:
@@ -650,7 +675,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="replay the scenarios in the lab")
-    run.add_argument("--defense", choices=["none", "reference"], default="reference")
+    run.add_argument("--defense", choices=["none", "reference", "guard"], default="reference")
     run.add_argument(
         "--terrain",
         choices=["synthetic", "real"],

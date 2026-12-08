@@ -118,6 +118,24 @@ services:
     - ../shared:/shared:ro
     - ./runtime-real/events:/events
     - ./runtime-real/control:/control
+  guard:
+    build:
+      context: ../../agents
+      dockerfile: guard/Dockerfile
+    image: armee-real/guard
+    network_mode: service:db
+    cap_add:
+    - NET_ADMIN
+    depends_on:
+    - db
+    profiles:
+    - enforce
+    environment:
+      GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_HOST: db
+      GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
+    volumes:
+    - ./runtime-real/control:/control:ro
 networks:
   dmz:
     internal: true

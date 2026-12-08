@@ -92,6 +92,22 @@ jobs:
           name: bench-reports
           path: reports/
 
+  # The agents (Rust). The guard (ARM-7) is the first; its logic is unit-tested here,
+  # while its real-terrain enforcement is release-only and runs out of CI.
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agents
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
   proto:
     runs-on: ubuntu-latest
     steps:

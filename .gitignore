@@ -33,3 +33,6 @@ reports/ci-*
 gen/go/
 gen/rust/
 lab/real/runtime-real/
+
+# Rust build output (the agents workspace). Cargo.lock is committed for the binaries.
+agents/target/

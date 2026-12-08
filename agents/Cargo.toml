@@ -1,0 +1,5 @@
+# The army's agents (Rust). The guard is the first; patrols and decoy agents join
+# as their stories land. One workspace so the Rust CI checks run once over all of them.
+[workspace]
+resolver = "2"
+members = ["guard"]

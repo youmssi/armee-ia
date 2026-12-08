@@ -59,14 +59,39 @@ defender detects and times the intrusion from those real logs.
 
 It does **not** yet:
 
-- **enforce** isolation — the defender decides and the bench times the decision, but
-  nothing on the real terrain blocks the source yet. Enforcement is the guard's reflex
-  (ARM-7). So `treasure_intact` reads 0 here even when the intruder is detected early:
-  the honest picture is detection without a hand to act on it, for now.
 - test **deception** — the real terrain has no real decoys yet, so the tromperie
   principle shows `—` on this track rather than a misleading zero.
 - emulate **legitimate users** — the first baseline is the intrusion itself, without
   benign host noise. False-alert measurement on real traffic comes with that.
+
+## The guard enforces the order (release only)
+
+The reference defender *decides* — it writes an isolation order to `/control` — but
+the real OpenSSH and PostgreSQL do not read that file, so on the real terrain the order
+has no teeth. The **guard** (ARM-7, [ADR-011](../../docs/adr/011-guard-enforcement-model.md))
+is the hand that carries it out. It is a small Rust agent ([`agents/guard`](../../agents/guard))
+that runs as a sidecar sharing the treasure's network namespace and, with `NET_ADMIN`,
+reconciles that namespace's `nftables` ruleset to the order — dropping inbound from
+every isolated source.
+
+```
+defender  →  /control/isolated.json  →  guard  →  nftables in the treasure's netns
+ (decides)        (the order)          (the hand)   (a dropped source never reaches
+                                                     the real PostgreSQL)
+```
+
+So on the bad-then-good database pivot, the bad token is detected, the guard drops the
+compromised source, and the follow-up connection is refused before PostgreSQL sees it:
+the attacker's objective fails and `treasure_intact` reads 1. Brain and hand stay
+separate — the defender decides and the bench times it; the guard enforces and the
+bench measures the outcome. Enforcement is release-only (it needs `NET_ADMIN` and a
+shared namespace) and never runs in CI.
+
+```bash
+# The same intrusion, decided without enforcement vs. decided and enforced:
+python -m bench run --terrain real --adversary caldera --defense reference --reps 1 --label v1-ref
+python -m bench run --terrain real --adversary caldera --defense guard --reps 1 --label v1-guard
+```
 
 ## A real adversary: MITRE Caldera (release only)
 
