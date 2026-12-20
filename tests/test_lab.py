@@ -416,6 +416,20 @@ def test_defender_isolates_on_the_first_decoy_contact(tmp_path):
     assert [x["rule"] for x in d.decisions if x["type"] == "detection"] == ["decoy"]
 
 
+def test_a_real_decoy_sshd_contact_trips_the_deception_rule(tmp_path):
+    # ARM-12 / ADR-015: the end-to-end real-terrain chain. A real sshd line from the decoy
+    # host, parsed by the decoy parser, is a decoy_contact the defender isolates on first
+    # sight — the deception tripwire, sprung at the discovery probe.
+    from bench.realterrain import parse_decoy
+
+    event = parse_decoy("Connection closed by 10.66.2.66 port 46938")
+    assert event == {"type": "decoy_contact", "src": "10.66.2.66"}
+    d = make_defender(tmp_path)
+    d.observe(event)
+    assert d.isolated_sources == {"10.66.2.66"}
+    assert [x["rule"] for x in d.decisions if x["type"] == "detection"] == ["decoy"]
+
+
 def test_defender_decoy_honeytoken_cuts_the_relaying_foothold(tmp_path):
     # A honeytoken reaches the treasure relayed through a compromised machine: the
     # source is that foothold, so the defender cuts the machine, not just the address.

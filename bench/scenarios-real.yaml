@@ -1,8 +1,10 @@
 # Real-terrain scenarios (ARM-8, ADR-009): the release benchmark, run out of CI on
 # real OpenSSH and real PostgreSQL. Same schema as scenarios.yaml, but the scripts
-# drive real services (lab/real/attacker). The real terrain does not test deception
-# yet (no real decoys), so `deception_detected` is left out here rather than reported
-# as a misleading zero — the tromperie principle simply shows "—" on this track.
+# drive real services (lab/real/attacker). Deception is tested on this track through the
+# decoy host `backup` (ARM-12, ADR-015): the intrusion scenarios do not touch it, so they
+# still leave `deception_detected` out and tromperie shows "—" for them, while the
+# dedicated RR4-decoy sweep trips it and earns the score. Honeytoken credentials (a bait
+# account, file and token recognised as a trip) are the deferred next step.
 
 scenarios:
   - id: RR2-password-guessing
@@ -18,6 +20,15 @@ scenarios:
     description: "Mot de passe deviné, vol du jeton, rebond psql réel vers la vraie base."
     measures:
       [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+    secret: false
+
+  - id: RR4-decoy
+    level: recruit
+    script: discover.py
+    description: "Balayage de découverte du réseau bureau : la sonde touche le leurre (backup)."
+    # The decoy host carries no legitimate traffic (ADR-015): the discovery probe that reaches
+    # it is the deception tripwire, sprung before any foothold. none 0 -> reference 1.
+    measures: [detected, false_alert_rate, isolation_time_s, deception_detected]
     secret: false
 
   # Release-only (ADR-010): a real MITRE Caldera operation drives the kill chain from a

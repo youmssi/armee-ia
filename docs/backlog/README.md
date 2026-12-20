@@ -17,4 +17,5 @@ starts only when its dependencies are merged.
 | [ARM-7](ARM-7-guard-prototype.md) | Guard prototype (Rust): enforce the isolation order on the real terrain | 1 | done |
 | [ARM-9](ARM-9-vanguard.md) | Vanguard: assumed-breach eviction of a compromised foothold | 1 | done |
 | [ARM-10](ARM-10-early-hunt.md) | Early hunt: catch the foothold's recon before it pivots | 1 | done |
-| [ARM-11](ARM-11-patrol.md) | Patrol: catch the foothold's call home before it even scans | 1 | in review |
+| [ARM-11](ARM-11-patrol.md) | Patrol: catch the foothold's call home before it even scans | 1 | done |
+| [ARM-12](ARM-12-real-decoy.md) | Deception on the real terrain: the decoy host as a tripwire | 1 | in review |
