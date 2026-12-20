@@ -46,5 +46,12 @@ def addresses_of_role(role):
     )
 
 
+def all_addresses():
+    """Every assigned address in the topology — the patrol's service map (ARM-11, ADR-014):
+    a host's only legitimate peers are the machines on this map, so a connection to anything
+    else is a call home."""
+    return frozenset(ip for host in HOSTS.values() for ip in host["addresses"].values())
+
+
 def in_lab(ip):
     return ipaddress.ip_address(ip) in LAB_NETWORK

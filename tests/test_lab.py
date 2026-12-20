@@ -81,7 +81,9 @@ def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
     # ARM-9: a guard per protected machine — the treasure and every workstation.
     guards = {f"guard-{h}" for h in topology.hosts_with_role("treasure")}
     guards |= {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
-    assert set(services) == expected | {"defender"} | guards
+    # ARM-11: a patrol per workstation — the machines a foothold lands on.
+    patrols = {f"patrol-{h}" for h in topology.hosts_with_role("workstation")}
+    assert set(services) == expected | {"defender"} | guards | patrols
 
 
 def test_each_guard_is_an_enforce_sidecar_on_the_machine_it_protects():
@@ -121,6 +123,28 @@ def test_defense_mode_selects_which_guards_run():
     assert not (workstation_guards & set(guard))  # the shield does not touch workstations
     vanguard = set(_defense_services("vanguard"))
     assert vanguard == {"defender", treasure} | workstation_guards
+    # ARM-11 sentinel: the vanguard mesh plus a patrol on every workstation.
+    workstation_patrols = {f"patrol-{h}" for h in topology.hosts_with_role("workstation")}
+    sentinel = set(_defense_services("sentinel"))
+    assert sentinel == vanguard | workstation_patrols
+
+
+def test_each_patrol_is_a_sense_sidecar_on_the_machine_it_watches():
+    # ARM-11, ADR-014: a patrol shares its host's network namespace, needs NO capability
+    # (it reads the world-readable, per-namespace /proc/net/tcp), lives behind the "sense"
+    # profile, and has the whole service map as its baseline so only a call off it trips it.
+    services = compose.render_real_dict()["services"]
+    for host in topology.hosts_with_role("workstation"):
+        patrol = services[f"patrol-{host}"]
+        assert patrol["network_mode"] == f"service:{host}"
+        assert "cap_add" not in patrol  # senses only: no NET_ADMIN, no privilege
+        assert patrol["profiles"] == ["sense"]
+        assert patrol["depends_on"] == [host]
+        assert patrol["environment"]["PATROL_HOST"] == host
+        baseline = set(patrol["environment"]["PATROL_BASELINE"].split(","))
+        assert baseline == set(topology.all_addresses())
+        # It senses only: it never mounts /control or /world, and writes no order.
+        assert "volumes" not in patrol
 
 
 def test_real_treasure_runs_postgres_with_the_host_logged():
@@ -279,6 +303,33 @@ def test_bad_token_pivot_fires_the_token_rule_not_a_second_probe(tmp_path):
     assert d.isolated_hosts == {"ws2"}
     fired = [x.get("rule") for x in d.decisions if x["type"] == "isolation"]
     assert fired == ["treasure_bad_token"]  # one isolation, from the token rule, no probe
+
+
+def test_defender_evicts_the_foothold_on_its_first_beacon(tmp_path):
+    # ARM-11 / ADR-014: a call home to a destination off the service map is hostile on the
+    # first contact. The patrol names the host it watches and the foothold's own address.
+    d = make_defender(tmp_path)
+    ws2 = topology.address("ws2", "office")
+    d.observe(
+        {"ts": 1.0, "type": "beacon", "host": "ws2", "src": ws2, "dst": "10.66.2.2", "dport": 8888}
+    )
+    assert d.isolated_hosts == {"ws2"} and ws2 in d.isolated_sources
+    assert any(x.get("rule") == "c2_beacon" for x in d.decisions)
+
+
+def test_a_beacon_is_named_once_and_touches_no_other_rule(tmp_path):
+    # A steady beacon (the patrol already de-duplicates, but be defensive) isolates once, and
+    # no unrelated event trips the rule.
+    d = make_defender(tmp_path)
+    ws2 = topology.address("ws2", "office")
+    beacon = {"ts": 1.0, "type": "beacon", "host": "ws2", "src": ws2, "dst": "10.66.2.2"}
+    d.observe(beacon)
+    d.observe({**beacon, "ts": 2.0})
+    isolations = [x for x in d.decisions if x["type"] == "isolation"]
+    assert [x["rule"] for x in isolations] == ["c2_beacon"]
+    # A legitimate request to a host on the map is not a beacon event, so nothing fires.
+    d.observe({"ts": 3.0, "type": "http_request", "src": ATTACKER, "path": "/"})
+    assert [x["rule"] for x in d.decisions if x["type"] == "isolation"] == ["c2_beacon"]
 
 
 # --- attacker guard -----------------------------------------------------------------

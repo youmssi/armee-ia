@@ -134,8 +134,11 @@ REAL_HEADER = """\
 """
 
 WS_IMAGE = "armee-real/workstation"
-# The guard (ARM-7): our own image, built from the agents/ workspace.
+# The guard (ARM-7) and the patrol (ARM-11): our own images, built from the agents/ workspace.
 GUARD_IMAGE = "armee-real/guard"
+PATROL_IMAGE = "armee-real/patrol"
+# The patrol (ARM-11): how often it re-reads the namespace's connections.
+PATROL_SETTINGS = ["PATROL_POLL_S"]
 # Stock upstream images, pinned by tag; treated as the terrain, never given outbound access.
 TREASURE_IMAGE = "postgres:16-alpine"
 WEB_IMAGE = "nginx:alpine"
@@ -213,6 +216,29 @@ def _guard_service(host):
     }
 
 
+def _patrol_service(host):
+    """A patrol sidecar for one machine (ARM-11, ADR-014).
+
+    It shares `host`'s network namespace and reads that namespace's own `/proc/net/tcp` —
+    world-readable and per-namespace, so it needs no capability, unlike the guard. It senses
+    only: it reports a call home to a destination off the service map (`PATROL_BASELINE`, the
+    assigned lab addresses) and never reads or writes the isolation order. Behind the `sense`
+    profile, so only `--defense sentinel` builds and starts it.
+    """
+    return {
+        "build": {"context": "../../agents", "dockerfile": "patrol/Dockerfile"},
+        "image": PATROL_IMAGE,
+        "network_mode": f"service:{host}",
+        "depends_on": [host],
+        "profiles": ["sense"],
+        "environment": {
+            "PATROL_HOST": host,
+            "PATROL_BASELINE": ",".join(sorted(topology.all_addresses())),
+            **{k: f"${{{k}:?missing, see .env.example}}" for k in PATROL_SETTINGS},
+        },
+    }
+
+
 def render_real_dict():
     # The legitimate-user emulator ("users") has no real counterpart yet; the first
     # real baseline measures the intrusion itself, without benign host noise.
@@ -257,6 +283,13 @@ def render_real_dict():
     # under `--defense vanguard`. Release-only (needs NET_ADMIN); never in CI.
     for host in topology.hosts_with_role("treasure") + topology.hosts_with_role("workstation"):
         services[f"guard-{host}"] = _guard_service(host)
+
+    # The patrols (ARM-11, ADR-014): the eyes that read a host's call home. One sidecar per
+    # workstation — the machines a foothold lands on — sharing that host's namespace to watch
+    # its outbound connections. Behind the "sense" profile, so only `--defense sentinel`
+    # builds and starts them (alongside the vanguard mesh); release-only, never in CI.
+    for host in topology.hosts_with_role("workstation"):
+        services[f"patrol-{host}"] = _patrol_service(host)
 
     networks = {
         zone: {"internal": True, "ipam": {"config": [{"subnet": subnet}]}}

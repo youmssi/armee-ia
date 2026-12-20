@@ -256,7 +256,9 @@ def build_model():
 
 # The services whose real logs the reader turns into events, and the parser role each
 # uses (bench.realterrain.PARSERS). Built from the topology so it follows the terrain.
-def _real_log_hosts():
+# When `sense` is on (ARM-11, `--defense sentinel`), each workstation's patrol sidecar is
+# tailed too: its line is parsed with the "patrol" role and names the host it watches.
+def _real_log_hosts(sense=False):
     from lab.shared import topology
 
     roles = {}
@@ -264,13 +266,16 @@ def _real_log_hosts():
         role = host["role"]
         if role in ("workstation", "decoy", "treasure", "web"):
             roles[name] = role
+    if sense:
+        for host in topology.hosts_with_role("workstation"):
+            roles[f"patrol-{host}"] = "patrol"
     return roles
 
 
 class RealLab:
     """Drive lab/real/compose.yaml and the host-side telemetry reader."""
 
-    def __init__(self, engine, caldera=False, enforce=False):
+    def __init__(self, engine, caldera=False, enforce=False, sense=False):
         self.engine = ENGINES[engine]
         self.reader = None
         # Release-only (ARM-8b, ADR-010): layer the pinned Caldera overlay and keep its
@@ -281,6 +286,10 @@ class RealLab:
         # enforce profile (the guard sidecars) alongside the defender, so the defender's
         # order is actually carried out. Which guards start is chosen by _defense_services.
         self.enforce = enforce
+        # ARM-11, ADR-014: `--defense sentinel` also adds the sense profile (the patrol
+        # sidecars), so each watched host's call home is read and the foothold is named at
+        # its first beacon, before it scans.
+        self.sense = sense
 
     def _env(self):
         return {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
@@ -296,6 +305,7 @@ class RealLab:
         for name, active in (
             ("defense", profile),
             ("enforce", profile and self.enforce),
+            ("sense", profile and self.sense),
             ("caldera", self.caldera),
         ):
             if active:
@@ -405,6 +415,11 @@ class RealLab:
         The workstation is the compromised foothold (Caldera's post-compromise model): it
         pulls the agent binary from the server over the internal office network — never the
         internet — and runs it detached so the operation's abilities execute there.
+
+        Returns True if the agent registered, False if the army evicted the foothold before
+        it could: under the sentinel defence a patrol catches the implant's very first call
+        home, and the guard cuts it off during the pull or registration. That eviction is the
+        defence winning, not a deployment failure, so the caller records the planting itself.
         """
         download = (
             "import urllib.request as u; "
@@ -417,15 +432,18 @@ class RealLab:
             f"/tmp/sc -server http://caldera:8888 -group {group} -v > /tmp/sc.log 2>&1"
         )
         self.compose("exec", "-d", "-T", target, "sh", "-c", run)
-        # Give the agent time to register before an operation looks for it.
+        # Give the agent time to register before an operation looks for it — unless the army
+        # evicts the foothold at its first call home (sentinel), in which case it never will.
         deadline = time.time() + 60.0
         while time.time() < deadline:
+            if target in self.isolated_hosts():
+                return False
             probe = self.compose(
                 "exec", "-T", "caldera", "python3", "/caldera-driver/driver.py", "--count",
                 check=False,
             )  # fmt: skip
             if probe.returncode == 0 and probe.stdout.strip().isdigit() and int(probe.stdout) > 0:
-                return
+                return True
             time.sleep(2.0)
         raise RuntimeError(f"the sandcat agent on {target} did not register with Caldera in time")
 
@@ -447,7 +465,7 @@ class RealLab:
 
         compose_cmd = [*self.engine, "--env-file", str(env_file()), *self._files()]  # fmt: skip
         self.reader = realterrain.LogReader(
-            hosts=_real_log_hosts(),
+            hosts=_real_log_hosts(sense=self.sense),
             log_stream=realterrain.compose_log_stream(compose_cmd, env=self._env()),
             events_dir=str(REAL_RUNTIME / "events"),
         ).start()
@@ -471,11 +489,13 @@ def real_prepare_runtime():
 
 
 def _defense_services(defense):
-    # The defender decides (always, under any defence); the guards enforce. `guard` starts
-    # the treasure shield alone (ARM-7, ADR-011); `vanguard` starts a guard on every machine,
-    # so a named foothold is evicted at its own interface (ARM-9, ADR-012). All are started
-    # after the terrain is up and stopped before it is recreated, so each guard re-binds to a
-    # fresh host each run.
+    # The defender decides (always, under any defence); the guards enforce and the patrols
+    # sense. `guard` starts the treasure shield alone (ARM-7, ADR-011); `vanguard` starts a
+    # guard on every machine, so a named foothold is evicted at its own interface (ARM-9,
+    # ADR-012); `sentinel` adds a patrol on every workstation, so the foothold is named at
+    # its first call home, before it scans (ARM-11, ADR-014). All are started after the
+    # terrain is up and stopped before it is recreated, so each sidecar re-binds to a fresh
+    # host each run.
     if defense == "none":
         return []
     if defense == "reference":
@@ -483,9 +503,12 @@ def _defense_services(defense):
     from lab.shared import topology
 
     guards = [f"guard-{h}" for h in topology.hosts_with_role("treasure")]
-    if defense == "vanguard":
+    if defense in ("vanguard", "sentinel"):
         guards += [f"guard-{h}" for h in topology.hosts_with_role("workstation")]
-    return ["defender", *guards]
+    patrols = []
+    if defense == "sentinel":
+        patrols = [f"patrol-{h}" for h in topology.hosts_with_role("workstation")]
+    return ["defender", *guards, *patrols]
 
 
 def real_reset_run(lab, seed, defense):
@@ -510,9 +533,14 @@ def real_reset_run(lab, seed, defense):
     lab.wait_services_ready()
     if lab.caldera:
         lab.wait_caldera_ready()
-    lab.start_reader()
+    # Start the defence (defender, guards, and — under sentinel — the patrol sidecars)
+    # before the reader, so the reader can tail the patrols: a patrol is a profiled service,
+    # and `compose logs -f patrol-<h>` finds nothing until the container exists. `logs -f`
+    # replays each service's history before it follows, so the reader starting a moment
+    # later still captures every line, and the attack has not begun yet.
     if services:
         lab.compose("up", "-d", *services, profile=True)
+    lab.start_reader()
     time.sleep(1.5)
     return world
 
@@ -527,11 +555,32 @@ def real_caldera_run(lab, scenario, seed):
     from bench import caldera as caldera_reduce
 
     adversary = scenario.get("adversary", CALDERA_ADVERSARY)
-    lab.deploy_sandcat(target=scenario.get("foothold", "ws2"))
-    report = lab.run_caldera_operation(adversary, timeout_s=scenario.get("timeout_s", 180))
-    steps = caldera_reduce.reduce_report(report)
-    if not steps:
-        raise RuntimeError(f"{scenario['id']} seed {seed}: the Caldera operation emitted no steps")
+    foothold = scenario.get("foothold", "ws2")
+    planted = time.time()
+    registered = lab.deploy_sandcat(target=foothold)
+    if not registered or foothold in lab.isolated_hosts():
+        # The army caught the implant's call home and evicted the foothold before the
+        # operation could run. The attacker still knows it planted the agent, so that
+        # planting is the ground truth — an initial_access on the foothold at plant time,
+        # exactly what `reduce_report` emits for a registered agent. No abilities ran.
+        steps = [
+            {
+                "ts": planted,
+                "type": "attack_step",
+                "phase": "initial_access",
+                "ok": True,
+                "technique": caldera_reduce.FOOTHOLD_TECHNIQUE,
+                "action": "agent_beacon",
+                "target": foothold,
+            }
+        ]
+    else:
+        report = lab.run_caldera_operation(adversary, timeout_s=scenario.get("timeout_s", 180))
+        steps = caldera_reduce.reduce_report(report)
+        if not steps:
+            raise RuntimeError(
+                f"{scenario['id']} seed {seed}: the Caldera operation emitted no steps"
+            )
     path = REAL_RUNTIME / "groundtruth" / "attacker.jsonl"
     with path.open("w", encoding="utf-8") as fh:
         for step in steps:
@@ -596,7 +645,8 @@ def cmd_run_real(args):
     lab = RealLab(
         args.engine,
         caldera=any(s.get("driver") == "caldera" for s in scenarios),
-        enforce=args.defense in ("guard", "vanguard"),
+        enforce=args.defense in ("guard", "vanguard", "sentinel"),
+        sense=args.defense == "sentinel",
     )
     real_prepare_runtime()
     print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)
@@ -754,7 +804,9 @@ def main(argv=None):
 
     run = sub.add_parser("run", help="replay the scenarios in the lab")
     run.add_argument(
-        "--defense", choices=["none", "reference", "guard", "vanguard"], default="reference"
+        "--defense",
+        choices=["none", "reference", "guard", "vanguard", "sentinel"],
+        default="reference",
     )
     run.add_argument(
         "--terrain",

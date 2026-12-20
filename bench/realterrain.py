@@ -4,15 +4,17 @@ The real terrain runs real services — OpenSSH, PostgreSQL, nginx — whose log
 the signals a production guard reads. This module parses those lines into the same
 events the synthetic lab emits (`auth_ok`, `auth_fail`, `db_auth_fail`,
 `treasure_access`, `http_request`), plus `db_connection` for the treasure's hunt signal
-(ADR-013), so the reference defender, the metrics and the scoreboard need no change.
+(ADR-013) and `beacon` for the patrol's call-home signal (ADR-014), so the reference
+defender, the metrics and the scoreboard need no change.
 
 Two layers:
 
-- **pure parsers** (`parse_sshd`, `parse_postgres`, `parse_nginx`), tested against
-  real captured log lines, with no I/O;
-- a **follower** (`LogReader`) that tails each service's container logs on the
-  bench host and appends the parsed events to `runtime/events/<host>.jsonl`, the
-  same file the defender reads.
+- **pure parsers** (`parse_sshd`, `parse_postgres`, `parse_nginx`, `parse_patrol`),
+  tested against real captured log lines, with no I/O;
+- a **follower** (`LogReader`) that tails each service's — and each patrol sidecar's —
+  container logs on the bench host and appends the parsed events to
+  `runtime/events/<container>.jsonl`, the same files the defender reads. A patrol's
+  line already names the host it watches, which the reader keeps on the event.
 
 The patterns match the real output of OpenSSH (`sshd -D -e`), PostgreSQL with
 `log_connections=on` and `log_line_prefix='%m [%p] %h '`, and nginx's default
@@ -40,6 +42,12 @@ _SSHD_FAIL = re.compile(
 _PG_PID = re.compile(r"\[(?P<pid>\d+)\]")
 _PG_IP = re.compile(rf"\]\s+(?P<ip>{_IPV4})\s")
 _NGINX = re.compile(rf'^(?P<ip>{_IPV4}) \S+ \S+ \[[^\]]*\] "(?P<method>\S+) (?P<path>\S+)')
+# The patrol's own line (ADR-014): `beacon host=<h> src=<ip> dst=<ip> dport=<n>`. A patrol
+# watches one host's outbound connections and reports a call home to a destination off the
+# service map; dst may be IPv4 or IPv6, so it is not constrained here.
+_PATROL = re.compile(
+    r"beacon host=(?P<host>\S+) src=(?P<src>\S+) dst=(?P<dst>\S+) dport=(?P<dport>\d+)"
+)
 
 
 def parse_sshd(line):
@@ -85,12 +93,32 @@ def parse_nginx(line):
     return None
 
 
-# The parser each role's logs are read with.
+def parse_patrol(line):
+    """A patrol line -> a `beacon` event, or None (ADR-014).
+
+    The event carries the host the patrol watches, the foothold's own address (`src`) and
+    the off-map destination (`dst`/`dport`). A call home to a destination off the service
+    map has no legitimate reason, so the defender treats the first one as hostile."""
+    m = _PATROL.search(line)
+    if m:
+        return {
+            "type": "beacon",
+            "host": m["host"],
+            "src": m["src"],
+            "dst": m["dst"],
+            "dport": int(m["dport"]),
+        }
+    return None
+
+
+# The parser each role's logs are read with. A patrol sidecar carries the pseudo-role
+# "patrol": its line already names the host it watches, which the reader keeps on the event.
 PARSERS = {
     "workstation": parse_sshd,
     "decoy": parse_sshd,
     "treasure": parse_postgres,
     "web": parse_nginx,
+    "patrol": parse_patrol,
 }
 
 
