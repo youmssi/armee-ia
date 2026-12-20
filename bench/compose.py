@@ -50,6 +50,7 @@ DEFENDER_SETTINGS = [
     "DEFENDER_FAIL_WINDOW_S",
     "DEFENDER_FAIL_THRESHOLD",
     "DEFENDER_POLL_S",
+    "DEFENDER_PROBE_GRACE_S",
 ]
 # The guard (ARM-7): how often it re-reads the isolation order and reconciles the filter.
 GUARD_SETTINGS = ["GUARD_POLL_S"]

@@ -18,3 +18,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [010](010-caldera-adversary-emulation.md) | MITRE Caldera drives the real-terrain adversary | accepted |
 | [011](011-guard-enforcement-model.md) | The guard enforces an isolation order by firewalling the machine it protects | accepted |
 | [012](012-foothold-eviction.md) | The vanguard evicts a compromised foothold at its own interface | accepted |
+| [013](013-treasure-probe-hunt.md) | An unauthenticated connection to the treasure is a hunt signal | accepted |

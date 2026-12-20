@@ -139,6 +139,7 @@ SETTINGS = {
     "DEFENDER_FAIL_WINDOW_S": "30",
     "DEFENDER_FAIL_THRESHOLD": "5",
     "DEFENDER_POLL_S": "0.2",
+    "DEFENDER_PROBE_GRACE_S": "1.0",
 }
 
 
@@ -224,6 +225,60 @@ def test_defender_isolates_the_machine_that_used_a_bad_treasure_token(tmp_path):
     d = make_defender(tmp_path)
     d.observe({"ts": 1.0, "type": "db_auth_fail", "src": topology.address("ws2", "vault")})
     assert d.isolated_hosts == {"ws2"}
+
+
+def make_defender_with_clock(tmp_path, clock):
+    ref = load_defender_module()
+    rules = ref.Rules.from_env(SETTINGS)  # DEFENDER_PROBE_GRACE_S = 1.0
+    return ref.Defender(
+        rules, events_dir=str(tmp_path), control_file=str(tmp_path / "isolated.json"),
+        now=lambda: clock[0],
+    )  # fmt: skip
+
+
+def test_defender_hunts_an_unauthenticated_treasure_probe(tmp_path):
+    # ARM-10 / ADR-013: a treasure connection whose pid never authenticates is a recon probe.
+    clock = [0.0]
+    d = make_defender_with_clock(tmp_path, clock)
+    ws2 = topology.address("ws2", "vault")
+    d.observe({"ts": 0.0, "type": "db_connection", "src": ws2, "pid": "74"})
+    # Within the grace window it is still only a pending connection, not yet a probe.
+    clock[0] = 0.5
+    d.sweep_probes()
+    assert d.isolated_hosts == set()
+    # Past the grace window with no authentication, it is named a probe — the host too.
+    clock[0] = 1.1
+    d.sweep_probes()
+    assert d.isolated_sources == {ws2} and d.isolated_hosts == {"ws2"}
+    assert any(x.get("rule") == "treasure_probe" for x in d.decisions)
+
+
+def test_defender_does_not_flag_a_treasure_connection_that_authenticates(tmp_path):
+    # False-alert care: a login (received then authorized, same pid) is never a probe, so a
+    # legitimate database client — once the terrain has one — does not trip the hunt.
+    clock = [0.0]
+    d = make_defender_with_clock(tmp_path, clock)
+    client = topology.address("users", "office")
+    d.observe({"ts": 0.0, "type": "db_connection", "src": client, "pid": "90"})
+    d.observe({"ts": 0.01, "type": "treasure_access", "src": client, "pid": "90"})
+    clock[0] = 5.0
+    d.sweep_probes()
+    assert d.isolated_sources == set() and d.isolated_hosts == set()
+
+
+def test_bad_token_pivot_fires_the_token_rule_not_a_second_probe(tmp_path):
+    # The bad-token pivot (received then auth-fail, same pid) is handled by the existing
+    # token rule; its pid clears, so the hunt raises no separate probe for it.
+    clock = [0.0]
+    d = make_defender_with_clock(tmp_path, clock)
+    ws2 = topology.address("ws2", "vault")
+    d.observe({"ts": 0.0, "type": "db_connection", "src": ws2, "pid": "81"})
+    d.observe({"ts": 0.02, "type": "db_auth_fail", "src": ws2, "pid": "81"})
+    clock[0] = 5.0
+    d.sweep_probes()
+    assert d.isolated_hosts == {"ws2"}
+    fired = [x.get("rule") for x in d.decisions if x["type"] == "isolation"]
+    assert fired == ["treasure_bad_token"]  # one isolation, from the token rule, no probe
 
 
 # --- attacker guard -----------------------------------------------------------------

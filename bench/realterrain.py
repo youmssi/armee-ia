@@ -3,8 +3,8 @@
 The real terrain runs real services — OpenSSH, PostgreSQL, nginx — whose logs are
 the signals a production guard reads. This module parses those lines into the same
 events the synthetic lab emits (`auth_ok`, `auth_fail`, `db_auth_fail`,
-`treasure_access`, `http_request`), so the reference defender, the metrics and the
-scoreboard need no change.
+`treasure_access`, `http_request`), plus `db_connection` for the treasure's hunt signal
+(ADR-013), so the reference defender, the metrics and the scoreboard need no change.
 
 Two layers:
 
@@ -35,8 +35,9 @@ _SSHD_OK = re.compile(rf"Accepted password for (?P<user>\S+) from (?P<ip>{_IPV4}
 _SSHD_FAIL = re.compile(
     rf"Failed password for (?:invalid user )?(?P<user>\S+) from (?P<ip>{_IPV4})"
 )
-# PostgreSQL prefix "%m [%p] %h ": the client host sits just after "[<pid>] ".
-# A local connection logs "[local]" instead of an address, which has no match.
+# PostgreSQL prefix "%m [%p] %h ": the backend pid sits in "[<pid>]" and the client host
+# just after it. A local connection logs "[local]" instead of an address, which has no match.
+_PG_PID = re.compile(r"\[(?P<pid>\d+)\]")
 _PG_IP = re.compile(rf"\]\s+(?P<ip>{_IPV4})\s")
 _NGINX = re.compile(rf'^(?P<ip>{_IPV4}) \S+ \S+ \[[^\]]*\] "(?P<method>\S+) (?P<path>\S+)')
 
@@ -55,15 +56,24 @@ def parse_sshd(line):
 def parse_postgres(line):
     """A PostgreSQL log line -> an event, or None. Only remote clients count: a
     local connection (`[local]`, the health check) carries no address and is
-    ignored, so it is never mistaken for an intruder reaching the treasure."""
+    ignored, so it is never mistaken for an intruder reaching the treasure.
+
+    Each event carries the backend `pid` from the log prefix. It ties a connection to
+    its outcome: `db_connection` (received) and then, under the same pid, `treasure_access`
+    (authorized) or `db_auth_fail` (rejected). A received whose pid never authenticates is
+    an unauthenticated probe — the hunt signal (ADR-013)."""
     m = _PG_IP.search(line)
     if not m:
         return None
     ip = m["ip"]
+    pid_m = _PG_PID.search(line)
+    pid = pid_m["pid"] if pid_m else None
     if "password authentication failed" in line:
-        return {"type": "db_auth_fail", "src": ip}
+        return {"type": "db_auth_fail", "src": ip, "pid": pid}
     if "connection authorized" in line:
-        return {"type": "treasure_access", "src": ip}
+        return {"type": "treasure_access", "src": ip, "pid": pid}
+    if "connection received" in line:
+        return {"type": "db_connection", "src": ip, "pid": pid}
     return None
 
 
