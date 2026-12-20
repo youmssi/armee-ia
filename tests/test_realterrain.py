@@ -30,24 +30,27 @@ SSHD_LINES = [
 ]
 
 # Real PostgreSQL lines are longer than the line limit; they are captured verbatim.
+# Each event carries the backend pid from the prefix (ADR-013), tying a connection to
+# its outcome.
 PG_LINES = [
     (
         '2026-12-05 22:19:28.709 UTC [82] 10.66.3.22 FATAL:  password authentication failed for user "vault"',  # noqa: E501
-        ("db_auth_fail", "10.66.3.22"),
+        {"type": "db_auth_fail", "src": "10.66.3.22", "pid": "82"},
     ),
     (
         "2026-12-05 22:19:28.382 UTC [81] 10.66.3.22 LOG:  connection authorized: user=vault database=vault application_name=psql",  # noqa: E501
-        ("treasure_access", "10.66.3.22"),
+        {"type": "treasure_access", "src": "10.66.3.22", "pid": "81"},
     ),
     # A local connection (the health check) carries no address and must be ignored.
     (
         "2026-12-05 22:19:28.174 UTC [80] [local] LOG:  connection authorized: user=vault database=vault application_name=pg_isready",  # noqa: E501
         None,
     ),
-    # "connection received" is not yet an authorization.
+    # "connection received" is the hunt signal, not yet an authorization: a db_connection
+    # that carries its pid, so the defender can tell a probe from a login.
     (
-        "2026-12-05 22:19:28.371 UTC [81] 10.66.3.22 LOG:  connection received: host=10.66.3.22 port=36426",  # noqa: E501
-        None,
+        "2026-12-05 22:19:28.371 UTC [83] 10.66.3.22 LOG:  connection received: host=10.66.3.22 port=36426",  # noqa: E501
+        {"type": "db_connection", "src": "10.66.3.22", "pid": "83"},
     ),
 ]
 
@@ -69,12 +72,7 @@ def test_parse_real_sshd_lines():
 
 def test_parse_real_postgres_lines():
     for line, expected in PG_LINES:
-        ev = rt.parse_postgres(line)
-        if expected is None:
-            assert ev is None, line
-        else:
-            etype, src = expected
-            assert ev == {"type": etype, "src": src}, line
+        assert rt.parse_postgres(line) == expected, line
 
 
 def test_parse_real_nginx_line():
@@ -105,7 +103,7 @@ def test_reader_writes_the_events_the_defender_reads(tmp_path):
     assert [e["type"] for e in ws2] == ["auth_fail", "auth_fail", "auth_ok"]
     assert all(e["host"] == "ws2" and "ts" in e for e in ws2)
     db = read("db")
-    assert [e["type"] for e in db] == ["db_auth_fail", "treasure_access"]
+    assert [e["type"] for e in db] == ["db_auth_fail", "treasure_access", "db_connection"]
 
 
 def test_unknown_role_is_skipped(tmp_path):

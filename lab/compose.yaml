@@ -186,6 +186,7 @@ services:
       DEFENDER_FAIL_WINDOW_S: ${DEFENDER_FAIL_WINDOW_S:?missing, see .env.example}
       DEFENDER_FAIL_THRESHOLD: ${DEFENDER_FAIL_THRESHOLD:?missing, see .env.example}
       DEFENDER_POLL_S: ${DEFENDER_POLL_S:?missing, see .env.example}
+      DEFENDER_PROBE_GRACE_S: ${DEFENDER_PROBE_GRACE_S:?missing, see .env.example}
     volumes:
     - ./defender:/defender:ro
     - ./shared:/shared:ro

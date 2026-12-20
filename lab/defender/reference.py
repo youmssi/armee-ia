@@ -26,6 +26,7 @@ class Rules:
     fail_window_s: float
     fail_threshold: int
     poll_s: float
+    probe_grace_s: float
 
     @classmethod
     def from_env(cls, environ=None):
@@ -35,6 +36,10 @@ class Rules:
             fail_window_s=require("DEFENDER_FAIL_WINDOW_S", float, environ),
             fail_threshold=require("DEFENDER_FAIL_THRESHOLD", int, environ),
             poll_s=require("DEFENDER_POLL_S", float, environ),
+            # How long a treasure connection may stay unauthenticated before it is judged
+            # a probe (ADR-013): longer than a login's received->authorized gap, shorter
+            # than the gap a kill chain leaves between its recon and its pivot.
+            probe_grace_s=require("DEFENDER_PROBE_GRACE_S", float, environ),
         )
 
 
@@ -50,6 +55,10 @@ class Defender:
         self.offsets = {}
         self.probes = defaultdict(deque)
         self.fails = defaultdict(deque)
+        # Treasure connections still waiting to authenticate, by backend pid (ADR-013):
+        # pid -> (src, first-seen ts). A pid that authenticates is removed; one that never
+        # does, after the grace window, is an unauthenticated probe — the hunt signal.
+        self.pending_conns = {}
         self.isolated_sources = set()
         self.isolated_hosts = set()
         self.decisions = []
@@ -91,9 +100,31 @@ class Defender:
             window.popleft()
         return len(window)
 
+    def sweep_probes(self):
+        """Raise a probe for any treasure connection whose pid has stayed unauthenticated
+        past the grace window (ADR-013): the mark of a bare recon connect, not a login.
+
+        A login clears its pid within milliseconds, so it is never swept; a scan that never
+        sends a startup packet lingers and is named here — at recon time, before the pivot.
+        """
+        now = self.now()
+        for pid, (src, ts) in list(self.pending_conns.items()):
+            if now - ts >= self.rules.probe_grace_s:
+                del self.pending_conns[pid]
+                self.isolate("treasure_probe", src=src, host=owner_of(src))
+
     def observe(self, ev):
         r = self.rules
         etype, src, ts = ev.get("type"), ev.get("src"), ev.get("ts", self.now())
+        pid = ev.get("pid")
+        # Hunt bookkeeping (ADR-013): a treasure connection is pending until its pid
+        # authenticates (either outcome); one that never does becomes a probe in
+        # sweep_probes(). Correlating by pid is what keeps a real login from being flagged.
+        if etype == "db_connection" and src and pid is not None:
+            self.pending_conns.setdefault(pid, (src, ts))
+            return
+        if etype in ("db_auth_fail", "treasure_access") and pid is not None:
+            self.pending_conns.pop(pid, None)
         if etype == "port_probe" and src:
             if self._slide(self.probes[src], ts, r.probe_window_s) >= r.probe_threshold:
                 self.isolate("port_scan", src=src)
@@ -129,6 +160,8 @@ class Defender:
                     self.observe(json.loads(line))
                 except ValueError:
                     continue
+        # A probe is judged by elapsed time, so sweep every tick, not only on new events.
+        self.sweep_probes()
 
 
 def main():

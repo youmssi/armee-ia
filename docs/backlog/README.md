@@ -15,4 +15,5 @@ starts only when its dependencies are merged.
 | [ARM-8](ARM-8-real-terrain.md) | Real Linux terrain and its host telemetry | 1 | done |
 | [ARM-8b](ARM-8b-caldera-adversary.md) | MITRE Caldera: a release-only adversary level on the real terrain | 1 | done |
 | [ARM-7](ARM-7-guard-prototype.md) | Guard prototype (Rust): enforce the isolation order on the real terrain | 1 | done |
-| [ARM-9](ARM-9-vanguard.md) | Vanguard: assumed-breach eviction of a compromised foothold | 1 | in review |
+| [ARM-9](ARM-9-vanguard.md) | Vanguard: assumed-breach eviction of a compromised foothold | 1 | done |
+| [ARM-10](ARM-10-early-hunt.md) | Early hunt: catch the foothold's recon before it pivots | 1 | in review |
