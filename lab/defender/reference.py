@@ -143,6 +143,13 @@ class Defender:
             owner = owner_of(src)
             host = owner if owner not in (None, "attacker") else None
             self.isolate("decoy", src=src, host=host)
+        elif etype == "beacon" and (src or ev.get("host")):
+            # A call home to a destination off the service map has no legitimate reason
+            # (ADR-014), so the first beacon names the compromised foothold — the same call
+            # a decoy touch makes. The patrol names the host it watches; isolate that host
+            # and its address, so the vanguard mesh evicts the foothold at its first contact,
+            # before it even scans.
+            self.isolate("c2_beacon", src=src, host=ev.get("host") or owner_of(src))
 
     # -- loop ---------------------------------------------------------------
     def poll(self):

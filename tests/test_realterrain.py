@@ -59,6 +59,16 @@ NGINX_LINE = (
     ("http_request", "10.66.2.66", "/"),
 )
 
+# A patrol sidecar's line (ADR-014): the foothold ws2 calling home to the C2's runtime
+# address, off the service map. The startup banner on stderr is not a beacon.
+PATROL_LINES = [
+    (
+        "beacon host=ws2 src=10.66.2.22 dst=10.66.2.2 dport=8888",
+        {"type": "beacon", "host": "ws2", "src": "10.66.2.22", "dst": "10.66.2.2", "dport": 8888},
+    ),
+    ("patrol: watching ws2's outbound connections", None),
+]
+
 
 def test_parse_real_sshd_lines():
     for line, expected in SSHD_LINES:
@@ -78,6 +88,29 @@ def test_parse_real_postgres_lines():
 def test_parse_real_nginx_line():
     line, (etype, src, path) = NGINX_LINE
     assert rt.parse_nginx(line) == {"type": etype, "src": src, "path": path}
+
+
+def test_parse_patrol_lines():
+    for line, expected in PATROL_LINES:
+        assert rt.parse_patrol(line) == expected, line
+
+
+def test_reader_attributes_a_patrol_line_to_the_host_it_watches(tmp_path):
+    # The patrol sidecar is its own container ("patrol-ws2"), but its line names the host it
+    # watches, so the event the defender reads is attributed to ws2, not to the sidecar.
+    reader = rt.LogReader(
+        hosts={"patrol-ws2": "patrol"},
+        log_stream=lambda host: iter([line for line, _ in PATROL_LINES]),
+        events_dir=str(tmp_path),
+        now=lambda: 1.0,
+    )
+    reader._follow("patrol-ws2", rt.PARSERS["patrol"])
+
+    events = [json.loads(x) for x in (tmp_path / "patrol-ws2.jsonl").read_text().splitlines()]
+    assert len(events) == 1
+    assert events[0]["type"] == "beacon"
+    assert events[0]["host"] == "ws2"  # the watched host, not the sidecar container
+    assert events[0]["src"] == "10.66.2.22" and events[0]["dst"] == "10.66.2.2"
 
 
 def test_reader_writes_the_events_the_defender_reads(tmp_path):

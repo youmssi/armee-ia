@@ -1,0 +1,17 @@
+[package]
+name = "patrol"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "A patrol agent: it watches a machine's outbound connections and reports a call home to a destination off the service map."
+
+[dependencies]
+anyhow = "1"
+
+[lib]
+name = "patrol"
+path = "src/lib.rs"
+
+[[bin]]
+name = "patrol"
+path = "src/main.rs"

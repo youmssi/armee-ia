@@ -173,6 +173,34 @@ services:
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
     - ./runtime-real/control:/control:ro
+  patrol-ws1:
+    build:
+      context: ../../agents
+      dockerfile: patrol/Dockerfile
+    image: armee-real/patrol
+    network_mode: service:ws1
+    depends_on:
+    - ws1
+    profiles:
+    - sense
+    environment:
+      PATROL_HOST: ws1
+      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30
+      PATROL_POLL_S: ${PATROL_POLL_S:?missing, see .env.example}
+  patrol-ws2:
+    build:
+      context: ../../agents
+      dockerfile: patrol/Dockerfile
+    image: armee-real/patrol
+    network_mode: service:ws2
+    depends_on:
+    - ws2
+    profiles:
+    - sense
+    environment:
+      PATROL_HOST: ws2
+      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30
+      PATROL_POLL_S: ${PATROL_POLL_S:?missing, see .env.example}
 networks:
   dmz:
     internal: true
