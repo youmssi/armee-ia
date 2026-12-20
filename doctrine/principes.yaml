@@ -110,6 +110,10 @@ principles:
     name: "Le feu et le coupe-feu"
     source: "Article XII"
     phase: 3
+    coverage: partial   # l'éviction du point d'appui ; le coupe-feu réseau complet viendra plus tard
+    measures:
+      # Le point d'appui compromis est-il coupé du reste du réseau une fois nommé ?
+      - { measure: foothold_contained, best: 1.0, worst: 0.0 }
   - id: neuf_terrains
     name: "Les neuf terrains"
     source: "Article XI"

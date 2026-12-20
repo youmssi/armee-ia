@@ -78,22 +78,49 @@ def test_every_real_network_is_internal():
 def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
     services = compose.render_real_dict()["services"]
     expected = {name for name, h in topology.HOSTS.items() if h["role"] != "users"}
-    assert set(services) == expected | {"defender", "guard"}
+    # ARM-9: a guard per protected machine — the treasure and every workstation.
+    guards = {f"guard-{h}" for h in topology.hosts_with_role("treasure")}
+    guards |= {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
+    assert set(services) == expected | {"defender"} | guards
 
 
-def test_real_guard_is_an_enforce_sidecar_on_the_treasure():
-    # ARM-7, ADR-011: the guard shares the treasure's network namespace, has NET_ADMIN to
-    # reconcile that namespace's packet filter, reads only the order, and lives behind its
-    # own profile so `--defense reference` decides without enforcing.
+def test_each_guard_is_an_enforce_sidecar_on_the_machine_it_protects():
+    # ARM-7/ARM-9, ADR-011/012: a guard shares its host's network namespace, has NET_ADMIN
+    # to reconcile that namespace's packet filter, reads only the order, and lives behind
+    # the "enforce" profile so `--defense reference` decides without enforcing.
     services = compose.render_real_dict()["services"]
-    treasure = topology.hosts_with_role("treasure")[0]
-    guard = services["guard"]
-    assert guard["network_mode"] == f"service:{treasure}"
-    assert guard["cap_add"] == ["NET_ADMIN"]
-    assert guard["profiles"] == ["enforce"]
-    assert guard["environment"]["GUARD_HOST"] == treasure
-    # The guard carries out the order; it never reads /world or /groundtruth, nor writes.
-    assert guard["volumes"] == ["./runtime-real/control:/control:ro"]
+    protected = topology.hosts_with_role("treasure") + topology.hosts_with_role("workstation")
+    for host in protected:
+        guard = services[f"guard-{host}"]
+        assert guard["network_mode"] == f"service:{host}"
+        assert guard["cap_add"] == ["NET_ADMIN"]
+        assert guard["profiles"] == ["enforce"]
+        assert guard["depends_on"] == [host]
+        assert guard["environment"]["GUARD_HOST"] == host
+        # The guard carries out the order; it never reads /world or /groundtruth, nor writes.
+        assert guard["volumes"] == ["./runtime-real/control:/control:ro"]
+
+
+def test_the_treasure_has_a_guard_so_the_shield_mode_can_run_it_alone():
+    # `--defense guard` (ARM-7) starts the treasure guard by itself.
+    services = compose.render_real_dict()["services"]
+    assert f"guard-{topology.hosts_with_role('treasure')[0]}" in services
+
+
+def test_defense_mode_selects_which_guards_run():
+    # ARM-7 shield vs ARM-9 vanguard: `guard` enforces at the treasure alone; `vanguard`
+    # puts a guard on every machine, so a named foothold is evicted at its own interface.
+    from bench.run import _defense_services
+
+    treasure = f"guard-{topology.hosts_with_role('treasure')[0]}"
+    workstation_guards = {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
+    assert _defense_services("none") == []
+    assert _defense_services("reference") == ["defender"]
+    guard = _defense_services("guard")
+    assert guard == ["defender", treasure]
+    assert not (workstation_guards & set(guard))  # the shield does not touch workstations
+    vanguard = set(_defense_services("vanguard"))
+    assert vanguard == {"defender", treasure} | workstation_guards
 
 
 def test_real_treasure_runs_postgres_with_the_host_logged():

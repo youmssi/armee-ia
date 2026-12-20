@@ -33,6 +33,9 @@ scenarios:
     foothold: ws2
     timeout_s: 180
     description: "Opération MITRE Caldera réelle : reconnaissance, vol du jeton, rebond vers la vraie base."
+    # `foothold_contained` (ARM-9) demande une sonde de confinement en fin de course : depuis
+    # le point d'appui, la base et le serveur web sont-ils encore joignables ? none/reference
+    # 0,0 → bouclier du trésor (guard) 0,5 → vanguard 1,0 (le point d'appui est évincé).
     measures:
-      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact]
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact, foothold_contained]
     secret: false

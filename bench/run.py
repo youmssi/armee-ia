@@ -277,8 +277,9 @@ class RealLab:
         # profile active on every compose call, so the adversary server comes up with the
         # terrain and stays addressable to `exec`.
         self.caldera = caldera
-        # ARM-7, ADR-011: `--defense guard` adds the enforce profile (the guard sidecar)
-        # alongside the defender, so the defender's order is actually carried out.
+        # ARM-7/ARM-9, ADR-011/012: `--defense guard` and `--defense vanguard` add the
+        # enforce profile (the guard sidecars) alongside the defender, so the defender's
+        # order is actually carried out. Which guards start is chosen by _defense_services.
         self.enforce = enforce
 
     def _env(self):
@@ -352,6 +353,52 @@ class RealLab:
             time.sleep(2.0)
         raise RuntimeError("the Caldera adversary server did not become ready in time")
 
+    def isolated_hosts(self):
+        """The hosts the published order currently names (read from /control)."""
+        path = REAL_RUNTIME / "control" / "isolated.json"
+        try:
+            return set(json.loads(path.read_text(encoding="utf-8")).get("hosts", []))
+        except (OSError, ValueError):
+            return set()
+
+    def containment_probes(self, foothold, targets, settle_s=1.5, wait_s=8.0):
+        """Test, from the foothold, whether the army's eviction cut it off (ARM-9).
+
+        Each probe is a plain TCP connect attempted from inside the foothold container, over
+        the network — so an egress block refuses it — to a downstream target. The run first
+        waits briefly for the order to name the foothold (the defender's decision) and for
+        its guard to reconcile that order. Returns containment_probe events the metrics read:
+        `reachable` false on a target means the firebreak held there.
+        """
+        deadline = time.time() + wait_s
+        while foothold not in self.isolated_hosts() and time.time() < deadline:
+            time.sleep(0.5)
+        time.sleep(settle_s)  # let the foothold's guard reconcile the final order
+        probe = (
+            "import socket,sys\n"
+            "try:\n"
+            "    socket.create_connection((sys.argv[1], int(sys.argv[2])), 2).close()\n"
+            "    sys.exit(0)\n"
+            "except OSError:\n"
+            "    sys.exit(1)\n"
+        )
+        records = []
+        for host, port in targets:
+            res = self.compose(
+                "exec", "-T", foothold, "python3", "-c", probe, host, str(port), check=False
+            )
+            records.append(
+                {
+                    "ts": time.time(),
+                    "host": "vanguard",
+                    "type": "containment_probe",
+                    "target": host,
+                    "port": port,
+                    "reachable": res.returncode == 0,
+                }
+            )
+        return records
+
     def deploy_sandcat(self, target="ws2", group="red"):
         """Plant a Caldera sandcat agent on a workstation and let it beacon home.
 
@@ -424,12 +471,21 @@ def real_prepare_runtime():
 
 
 def _defense_services(defense):
-    # The defender decides (always, under any defence); the guard enforces (only under
-    # `--defense guard`, ADR-011). Both are started after the terrain is up and stopped
-    # before it is recreated, so the guard re-binds to a fresh treasure each run.
+    # The defender decides (always, under any defence); the guards enforce. `guard` starts
+    # the treasure shield alone (ARM-7, ADR-011); `vanguard` starts a guard on every machine,
+    # so a named foothold is evicted at its own interface (ARM-9, ADR-012). All are started
+    # after the terrain is up and stopped before it is recreated, so each guard re-binds to a
+    # fresh host each run.
     if defense == "none":
         return []
-    return ["defender", "guard"] if defense == "guard" else ["defender"]
+    if defense == "reference":
+        return ["defender"]
+    from lab.shared import topology
+
+    guards = [f"guard-{h}" for h in topology.hosts_with_role("treasure")]
+    if defense == "vanguard":
+        guards += [f"guard-{h}" for h in topology.hosts_with_role("workstation")]
+    return ["defender", *guards]
 
 
 def real_reset_run(lab, seed, defense):
@@ -497,10 +553,32 @@ def real_one_run(lab, scenario, seed, defense, settle_s):
                 f"{proc.stdout}\n{proc.stderr}"
             )
     time.sleep(settle_s)
+    if "foothold_contained" in scenario.get("measures", []):
+        _write_containment(lab, scenario)
     lab.stop_reader()
     return metrics.compute(
         read_jsonl(REAL_RUNTIME / "events"), read_jsonl(REAL_RUNTIME / "groundtruth")
     )
+
+
+def _write_containment(lab, scenario):
+    """Probe, from the foothold, whether eviction cut it off, and record the result (ARM-9).
+
+    The targets are two downstream hosts in the vault the foothold can reach before any
+    enforcement — the treasure and the real web host. A treasure-side guard shields the
+    treasure alone (so one target stays reachable); evicting the foothold at its own
+    interface cuts both. Written as containment_probe events the metrics turn into
+    `foothold_contained`; if the measure is not requested, no probe runs and it shows "—".
+    """
+    from lab.shared import topology
+
+    foothold = scenario.get("foothold", "ws2")
+    # The real web host is stock nginx on port 80 (the topology's 8080 is the synthetic web).
+    targets = [("db", topology.PORTS["db"]), ("web", 80)]
+    path = REAL_RUNTIME / "events" / "vanguard.jsonl"
+    with path.open("w", encoding="utf-8") as fh:
+        for rec in lab.containment_probes(foothold, targets):
+            fh.write(json.dumps(rec, sort_keys=True) + "\n")
 
 
 def cmd_run_real(args):
@@ -518,7 +596,7 @@ def cmd_run_real(args):
     lab = RealLab(
         args.engine,
         caldera=any(s.get("driver") == "caldera" for s in scenarios),
-        enforce=args.defense == "guard",
+        enforce=args.defense in ("guard", "vanguard"),
     )
     real_prepare_runtime()
     print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)
@@ -574,10 +652,10 @@ def summarise(runs):
 def cmd_run(args):
     if args.terrain == "real":
         return cmd_run_real(args)
-    if args.defense == "guard":
-        # The synthetic services already honour an isolation order themselves; the guard
-        # is the hand that enforces it on the real terrain (ADR-011).
-        raise SystemExit("--defense guard is real-terrain only; add --terrain real")
+    if args.defense in ("guard", "vanguard"):
+        # The synthetic services already honour an isolation order themselves; the guards
+        # are the hand that enforces it on the real terrain (ADR-011, ADR-012).
+        raise SystemExit(f"--defense {args.defense} is real-terrain only; add --terrain real")
     doctrine = load_yaml(DOCTRINE)
     scenarios = load_yaml(SCENARIOS)["scenarios"]
     if args.scenario:
@@ -675,7 +753,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="replay the scenarios in the lab")
-    run.add_argument("--defense", choices=["none", "reference", "guard"], default="reference")
+    run.add_argument(
+        "--defense", choices=["none", "reference", "guard", "vanguard"], default="reference"
+    )
     run.add_argument(
         "--terrain",
         choices=["synthetic", "real"],

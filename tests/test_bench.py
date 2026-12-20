@@ -110,6 +110,26 @@ def test_a_detection_without_a_decoy_rule_is_not_deception():
     assert m["detected"] == 1.0 and m["deception_detected"] == 0.0
 
 
+def probe(target, reachable):
+    return {"ts": 1.0, "host": "vanguard", "type": "containment_probe", "target": target,
+            "reachable": reachable}  # fmt: skip
+
+
+def test_foothold_containment_is_the_fraction_of_targets_cut_off():
+    truth = [gt(100.0, "initial_access", target="ws2")]
+    # No probe ran: the firebreak is unmeasured here, not a zero.
+    assert metrics.compute([], truth)["foothold_contained"] is None
+    # The foothold still reaches everything (no enforcement): nothing is contained.
+    both_open = [probe("db", True), probe("web", True)]
+    assert metrics.compute(both_open, truth)["foothold_contained"] == 0.0
+    # A treasure-side shield cuts the treasure but leaves the web host reachable.
+    shield = [probe("db", False), probe("web", True)]
+    assert metrics.compute(shield, truth)["foothold_contained"] == 0.5
+    # Eviction at the foothold's own interface cuts it off from everything.
+    evicted = [probe("db", False), probe("web", False)]
+    assert metrics.compute(evicted, truth)["foothold_contained"] == 1.0
+
+
 # --- scoring --------------------------------------------------------------------
 
 

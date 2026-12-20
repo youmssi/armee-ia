@@ -188,6 +188,30 @@ def _real_service(name, role):
     return svc
 
 
+def _guard_service(host):
+    """A guard sidecar for one machine (ARM-7/ARM-9, ADR-011/012).
+
+    It shares `host`'s network namespace and reconciles that namespace's nftables to the
+    order. `GUARD_HOST` tells it which machine it is, so it quarantines itself — cutting
+    the host off in both directions — when the order names it (eviction), and drops the
+    isolated sources otherwise. It reads only the order, read-only; it never writes one.
+    """
+    return {
+        "build": {"context": "../../agents", "dockerfile": "guard/Dockerfile"},
+        "image": GUARD_IMAGE,
+        "network_mode": f"service:{host}",
+        "cap_add": ["NET_ADMIN"],
+        "depends_on": [host],
+        "profiles": ["enforce"],
+        "environment": {
+            "GUARD_CONTROL_FILE": "/control/isolated.json",
+            "GUARD_HOST": host,
+            **{k: f"${{{k}:?missing, see .env.example}}" for k in GUARD_SETTINGS},
+        },
+        "volumes": ["./runtime-real/control:/control:ro"],
+    }
+
+
 def render_real_dict():
     # The legitimate-user emulator ("users") has no real counterpart yet; the first
     # real baseline measures the intrusion itself, without benign host noise.
@@ -221,27 +245,17 @@ def render_real_dict():
     }
     services["defender"] = defender
 
-    # The guard (ARM-7, ADR-011): the hand that enforces the defender's order. It shares
-    # the treasure's network namespace and, with NET_ADMIN, reconciles that namespace's
-    # packet filter to /control/isolated.json — so a dropped source never reaches the real
-    # PostgreSQL. Its own profile ("enforce"), so `--defense reference` decides without
-    # enforcing and `--defense guard` adds the hand. Release-only; never in CI.
-    treasure = topology.hosts_with_role("treasure")[0]
-    services["guard"] = {
-        "build": {"context": "../../agents", "dockerfile": "guard/Dockerfile"},
-        "image": GUARD_IMAGE,
-        "network_mode": f"service:{treasure}",
-        "cap_add": ["NET_ADMIN"],
-        "depends_on": [treasure],
-        "profiles": ["enforce"],
-        "environment": {
-            "GUARD_CONTROL_FILE": "/control/isolated.json",
-            "GUARD_HOST": treasure,
-            **{k: f"${{{k}:?missing, see .env.example}}" for k in GUARD_SETTINGS},
-        },
-        # Read-only: the guard carries out the order, it never writes one.
-        "volumes": ["./runtime-real/control:/control:ro"],
-    }
+    # The guards (ARM-7 treasure shield, ADR-011; ARM-9 foothold eviction, ADR-012): the
+    # hand that enforces the defender's order. One sidecar per machine we protect — the
+    # treasure and every workstation. Each shares its host's network namespace and, with
+    # NET_ADMIN, reconciles that namespace's packet filter to /control/isolated.json:
+    # dropping inbound from each isolated source, or — when the order names its own host —
+    # cutting that host off in both directions, which evicts a compromised foothold.
+    # All behind the "enforce" profile, so `--defense reference` decides without enforcing;
+    # the runner starts the treasure guard alone under `--defense guard`, and the full mesh
+    # under `--defense vanguard`. Release-only (needs NET_ADMIN); never in CI.
+    for host in topology.hosts_with_role("treasure") + topology.hosts_with_role("workstation"):
+        services[f"guard-{host}"] = _guard_service(host)
 
     networks = {
         zone: {"internal": True, "ipam": {"config": [{"subnet": subnet}]}}
