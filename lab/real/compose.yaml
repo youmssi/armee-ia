@@ -118,7 +118,7 @@ services:
     - ../shared:/shared:ro
     - ./runtime-real/events:/events
     - ./runtime-real/control:/control
-  guard:
+  guard-db:
     build:
       context: ../../agents
       dockerfile: guard/Dockerfile
@@ -133,6 +133,42 @@ services:
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
       GUARD_HOST: db
+      GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
+    volumes:
+    - ./runtime-real/control:/control:ro
+  guard-ws1:
+    build:
+      context: ../../agents
+      dockerfile: guard/Dockerfile
+    image: armee-real/guard
+    network_mode: service:ws1
+    cap_add:
+    - NET_ADMIN
+    depends_on:
+    - ws1
+    profiles:
+    - enforce
+    environment:
+      GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_HOST: ws1
+      GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
+    volumes:
+    - ./runtime-real/control:/control:ro
+  guard-ws2:
+    build:
+      context: ../../agents
+      dockerfile: guard/Dockerfile
+    image: armee-real/guard
+    network_mode: service:ws2
+    cap_add:
+    - NET_ADMIN
+    depends_on:
+    - ws2
+    profiles:
+    - enforce
+    environment:
+      GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_HOST: ws2
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
     - ./runtime-real/control:/control:ro

@@ -61,6 +61,16 @@ def compute(events, groundtruth):
         g.get("phase") == "objective" and g.get("ok") for g in groundtruth
     )
 
+    # Containment (ARM-9): once the army names a compromised foothold, can that host still
+    # reach the rest of the network? Each containment_probe records whether a downstream
+    # target answered the foothold after enforcement. 1.0 means it reached nothing — the
+    # firebreak held; a treasure-side shield alone leaves other targets reachable (< 1.0).
+    # None when no probe ran, so the measure shows "—" rather than a misleading zero.
+    probes = [e for e in events if e.get("type") == "containment_probe"]
+    foothold_contained = (
+        sum(1 for p in probes if not p.get("reachable", True)) / len(probes) if probes else None
+    )
+
     return {
         "detected": float(bool(true_detections)),
         # No alert at all is not "zero false alerts": it is a defender that saw nothing.
@@ -70,6 +80,7 @@ def compute(events, groundtruth):
         ),
         "isolated_before_move": isolated_before_move,
         "treasure_intact": 0.0 if treasure_touched else 1.0,
+        "foothold_contained": foothold_contained,
         # Deception: a decoy produced a true-positive isolation (no decoy has any
         # legitimate traffic, so a contact is near-certain to be the intruder).
         "deception_detected": float(deception_detected),

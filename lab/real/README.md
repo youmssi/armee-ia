@@ -93,6 +93,38 @@ python -m bench run --terrain real --adversary caldera --defense reference --rep
 python -m bench run --terrain real --adversary caldera --defense guard --reps 1 --label v1-guard
 ```
 
+## The vanguard evicts the foothold (release only)
+
+The treasure shield keeps the intruder out of the jewel; it does nothing about the
+ground the intruder already holds. The **vanguard** (ARM-9,
+[ADR-012](../../docs/adr/012-foothold-eviction.md)) closes that: a guard sidecar on
+**every** machine, and a quarantine that cuts a named host off in *both* directions
+(not just inbound). When the defender attributes the intrusion to the foothold — it
+writes that host into the order — the foothold's own guard severs it, so the attacker
+resident there can reach nothing: not the treasure, not the web host, nowhere.
+
+```
+defender  →  /control  →  guard on the foothold  →  nftables (in AND out)
+ (names ws2)   (order)       (the hand)             (ws2 reaches nothing: evicted)
+```
+
+`--defense guard` starts the treasure guard alone (the ARM-7 shield, unchanged);
+`--defense vanguard` starts the whole mesh. A new measure, `foothold_contained`, probes
+from the foothold at the end of a run whether downstream targets still answer, and lights
+the firebreak principle `coupe_feu`:
+
+| `--defense` | treasure reachable from ws2 | web reachable from ws2 | `foothold_contained` |
+|---|---|---|---|
+| `none` / `reference` | yes | yes | 0.0 |
+| `guard` (treasure shield) | no | yes | 0.5 |
+| `vanguard` (foothold evicted) | no | no | 1.0 |
+
+```bash
+# Decided and shielded at the treasure vs. decided and the foothold evicted:
+python -m bench run --terrain real --adversary caldera --defense guard --reps 1 --label v1-guard
+python -m bench run --terrain real --adversary caldera --defense vanguard --reps 1 --label v1-vanguard
+```
+
 ## A real adversary: MITRE Caldera (release only)
 
 Beyond our own hand-written attacker, the real terrain can be driven by a real

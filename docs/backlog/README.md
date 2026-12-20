@@ -13,6 +13,6 @@ starts only when its dependencies are merged.
 | [ARM-5](ARM-5-report-contract.md) | First contract: the standard report and its signed envelope | 1 | done |
 | [ARM-6](ARM-6-decoys.md) | Decoys: fake accounts, files and services | 1 | done |
 | [ARM-8](ARM-8-real-terrain.md) | Real Linux terrain and its host telemetry | 1 | done |
-| [ARM-8b](ARM-8b-caldera-adversary.md) | MITRE Caldera: a release-only adversary level on the real terrain | 1 | in review |
-| [ARM-7](ARM-7-guard-prototype.md) | Guard prototype (Rust): enforce the isolation order on the real terrain | 1 | in review |
-| ARM-9 | Vanguard: assumed-breach hunt and eviction before deployment | 1 | to write |
+| [ARM-8b](ARM-8b-caldera-adversary.md) | MITRE Caldera: a release-only adversary level on the real terrain | 1 | done |
+| [ARM-7](ARM-7-guard-prototype.md) | Guard prototype (Rust): enforce the isolation order on the real terrain | 1 | done |
+| [ARM-9](ARM-9-vanguard.md) | Vanguard: assumed-breach eviction of a compromised foothold | 1 | in review |

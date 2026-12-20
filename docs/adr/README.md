@@ -16,3 +16,5 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [008](008-ai-adversary-brain.md) | The AI adversary reasons through an OpenAI-compatible endpoint | accepted |
 | [009](009-real-linux-terrain.md) | A real Linux terrain beside the synthetic lab | accepted |
 | [010](010-caldera-adversary-emulation.md) | MITRE Caldera drives the real-terrain adversary | accepted |
+| [011](011-guard-enforcement-model.md) | The guard enforces an isolation order by firewalling the machine it protects | accepted |
+| [012](012-foothold-eviction.md) | The vanguard evicts a compromised foothold at its own interface | accepted |

@@ -5,6 +5,12 @@
 //! reconciles the host's packet filter to it, so a dropped source never reaches the
 //! real service. The guard decides nothing of its own — it reads only the order.
 //!
+//! What the guard enforces depends on which machine it protects. On the treasure it
+//! drops inbound from each isolated source (ARM-7). On a machine the order *names* — a
+//! compromised foothold — it quarantines that machine, cutting it off in both directions
+//! so the attacker resident there can reach nothing (ARM-9, eviction). The same binary
+//! does both; `GUARD_HOST` tells it which machine it is.
+//!
 //! Everything here but the apply step and the loop is pure, so the drop-set and the
 //! rendered ruleset are unit-tested without root and without a container.
 
@@ -50,7 +56,10 @@ pub enum Enforcement {
     AllowAll,
     /// Drop inbound traffic from these sources (sorted, de-duplicated).
     DropSources(Vec<String>),
-    /// This host is itself isolated: drop all inbound but loopback.
+    /// This host is itself isolated: cut it off entirely — drop everything in and out but
+    /// loopback. Dropping egress as well as ingress is what *evicts* a compromised foothold
+    /// (ARM-9): the attacker resident on this host can no longer reach the treasure, a
+    /// decoy, or anywhere else, not merely be refused when reaching this host.
     Quarantine,
 }
 
@@ -70,28 +79,42 @@ pub fn enforcement_for(order: &Order, host: &str) -> Enforcement {
     }
 }
 
+/// Render one `filter` chain on `hook` with the given rule lines (already indented).
+/// An empty body leaves an inert chain (policy accept, no rule).
+fn chain(hook: &str, rules: &str) -> String {
+    format!(
+        "\x20   chain {hook} {{\n\
+         \x20       type filter hook {hook} priority -300; policy accept;\n\
+         {rules}\
+         \x20   }}\n"
+    )
+}
+
 /// Render the complete nftables ruleset for an enforcement. Pure.
 ///
 /// The script is idempotent and atomic: `add` then `flush` guarantees our table
-/// exists and is empty whatever was there before, then the block re-adds the chain
+/// exists and is empty whatever was there before, then the block re-adds the chains
 /// and the drops. A low hook priority runs it before anything else in the namespace.
+/// Ingress-only enforcements (allow, drop-sources) render the `input` chain alone, so
+/// their output is byte-for-byte what the treasure shield has always applied; a
+/// quarantine adds an `output` chain so the host is severed in both directions.
 pub fn render_ruleset(enforcement: &Enforcement) -> String {
-    let rules = match enforcement {
-        Enforcement::AllowAll => String::new(),
-        Enforcement::Quarantine => "        iif \"lo\" accept\n        drop\n".to_string(),
+    let chains = match enforcement {
+        Enforcement::AllowAll => chain("input", ""),
         Enforcement::DropSources(sources) => {
             let set = sources.join(", ");
-            format!("        ip saddr {{ {set} }} drop\n")
+            chain("input", &format!("        ip saddr {{ {set} }} drop\n"))
+        }
+        Enforcement::Quarantine => {
+            chain("input", "        iif \"lo\" accept\n        drop\n")
+                + &chain("output", "        oif \"lo\" accept\n        drop\n")
         }
     };
     format!(
         "add table inet {TABLE}\n\
          flush table inet {TABLE}\n\
          table inet {TABLE} {{\n\
-         \x20   chain input {{\n\
-         \x20       type filter hook input priority -300; policy accept;\n\
-         {rules}\
-         \x20   }}\n\
+         {chains}\
          }}\n"
     )
 }
@@ -298,6 +321,29 @@ mod tests {
         let r = render_ruleset(&Enforcement::Quarantine);
         assert!(r.contains("iif \"lo\" accept"));
         assert!(r.contains("\n        drop\n"));
+    }
+
+    #[test]
+    fn quarantine_cuts_both_directions_to_evict_a_foothold() {
+        // Eviction (ARM-9): a named host is severed at its own interface, in and out.
+        let r = render_ruleset(&Enforcement::Quarantine);
+        assert!(r.contains("hook input"), "ingress is filtered");
+        assert!(r.contains("hook output"), "egress is filtered too");
+        assert!(r.contains("iif \"lo\" accept") && r.contains("oif \"lo\" accept"));
+        // Each direction drops everything but loopback: exactly two blanket drops.
+        assert_eq!(r.matches("\n        drop\n").count(), 2);
+    }
+
+    #[test]
+    fn ingress_only_enforcements_render_the_input_chain_alone() {
+        // Allow and drop-sources are unchanged by eviction: no output chain, so the
+        // treasure shield applies exactly the ruleset it always has.
+        for e in [
+            Enforcement::AllowAll,
+            Enforcement::DropSources(vec!["10.66.3.22".into()]),
+        ] {
+            assert!(!render_ruleset(&e).contains("hook output"));
+        }
     }
 
     struct Recorder {
