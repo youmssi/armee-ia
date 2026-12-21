@@ -21,3 +21,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [013](013-treasure-probe-hunt.md) | An unauthenticated connection to the treasure is a hunt signal | accepted |
 | [014](014-patrol-beacon-sensor.md) | A call home to a destination off the service map is a beacon | accepted |
 | [015](015-decoy-host-tripwire.md) | Any contact with the decoy host is a deception tripwire | accepted |
+| [016](016-tarpit-detains-the-scanner.md) | A tarpit on the decoy host detains the scanner to exhaust the enemy | accepted |

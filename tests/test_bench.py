@@ -110,6 +110,21 @@ def test_a_detection_without_a_decoy_rule_is_not_deception():
     assert m["detected"] == 1.0 and m["deception_detected"] == 0.0
 
 
+def tarpit_event(src, held_s):
+    return {"ts": 1.0, "host": "tarpit", "type": "tarpit", "src": src, "held_s": held_s}
+
+
+def test_detained_s_is_the_greatest_attacker_hold():
+    truth = [gt(100.0, "recon")]
+    # No trap laid (or none touched): the measure is "—", not a zero.
+    assert metrics.compute([], truth)["detained_s"] is None
+    # The tarpit held the attacker; the greatest hold is the time stolen.
+    held = [tarpit_event(ATTACKER, 8.5), tarpit_event(ATTACKER, 10.2)]
+    assert metrics.compute(held, truth)["detained_s"] == 10.2
+    # A held connection from a legitimate source is not the attacker's time: not counted.
+    assert metrics.compute([tarpit_event(USERS, 9.0)], truth)["detained_s"] is None
+
+
 def probe(target, reachable):
     return {"ts": 1.0, "host": "vanguard", "type": "containment_probe", "target": target,
             "reachable": reachable}  # fmt: skip
@@ -244,6 +259,20 @@ def test_a_baseline_with_no_shared_scenario_cannot_be_compared():
         compare(DOCTRINE, results({"recruit": [1.0]}), results({"veteran": [1.0]}))
 
 
+def detained_scenario(value):
+    return {"level": "recruit", "measures": ["detained_s"], "runs": [{"detained_s": value}]}
+
+
+def test_epuiser_is_lit_by_a_detained_run():
+    # ARM-13, ADR-016: with the real doctrine, a run that held the attacker scores épuiser
+    # from detained_s (best 10 s), and a run that held no one scores 0 — the none→trap jump.
+    doctrine = yaml.safe_load((ROOT / "doctrine" / "principes.yaml").read_text(encoding="utf-8"))
+    held = {"scenarios": {"RR5": detained_scenario(10.0)}}
+    none = {"scenarios": {"RR5": detained_scenario(None)}}
+    assert score(doctrine, held)["epuiser"]["score"] == 10.0
+    assert score(doctrine, none)["epuiser"]["score"] == 0.0
+
+
 def test_real_doctrine_file_has_19_principles_and_valid_measures():
     doctrine = yaml.safe_load((ROOT / "doctrine" / "principes.yaml").read_text(encoding="utf-8"))
     assert len(doctrine["principles"]) == 19
@@ -264,6 +293,19 @@ def test_scenarios_only_declare_measures_the_metrics_produce():
             assert (ROOT / "lab" / "attacker" / s["script"]).exists(), s["id"]
         else:
             assert s.get("driver") == "ai", s["id"]
+
+
+def test_real_scenarios_only_declare_measures_the_metrics_produce():
+    # The real-terrain scenarios (incl. RR5-tarpit's detained_s, ARM-13) must declare only
+    # measures the metrics produce, and every hand-written attacker script must exist.
+    scenarios = yaml.safe_load((ROOT / "bench" / "scenarios-real.yaml").read_text(encoding="utf-8"))
+    produced = set(metrics.compute([], [gt(0.0, "recon")]))
+    for s in scenarios["scenarios"]:
+        assert set(s["measures"]) <= produced, s["id"]
+        if "script" in s:
+            assert (ROOT / "lab" / "real" / "attacker" / s["script"]).exists(), s["id"]
+        else:
+            assert s.get("driver") == "caldera", s["id"]
 
 
 # --- world generation -------------------------------------------------------------
