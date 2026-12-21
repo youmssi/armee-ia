@@ -4,13 +4,14 @@ The real terrain runs real services — OpenSSH, PostgreSQL, nginx — whose log
 the signals a production guard reads. This module parses those lines into the same
 events the synthetic lab emits (`auth_ok`, `auth_fail`, `db_auth_fail`,
 `treasure_access`, `http_request`), plus `db_connection` for the treasure's hunt signal
-(ADR-013) and `beacon` for the patrol's call-home signal (ADR-014), so the reference
-defender, the metrics and the scoreboard need no change.
+(ADR-013), `beacon` for the patrol's call-home signal (ADR-014) and `decoy_contact` for
+any touch of the decoy host (ADR-015), so the reference defender, the metrics and the
+scoreboard need no change.
 
 Two layers:
 
-- **pure parsers** (`parse_sshd`, `parse_postgres`, `parse_nginx`, `parse_patrol`),
-  tested against real captured log lines, with no I/O;
+- **pure parsers** (`parse_sshd`, `parse_postgres`, `parse_nginx`, `parse_patrol`,
+  `parse_decoy`), tested against real captured log lines, with no I/O;
 - a **follower** (`LogReader`) that tails each service's — and each patrol sidecar's —
   container logs on the bench host and appends the parsed events to
   `runtime/events/<container>.jsonl`, the same files the defender reads. A patrol's
@@ -48,6 +49,12 @@ _NGINX = re.compile(rf'^(?P<ip>{_IPV4}) \S+ \S+ \[[^\]]*\] "(?P<method>\S+) (?P<
 _PATROL = re.compile(
     r"beacon host=(?P<host>\S+) src=(?P<src>\S+) dst=(?P<dst>\S+) dport=(?P<dport>\d+)"
 )
+# A touch of the decoy host (ADR-015). OpenSSH names the client after `from` (an auth line)
+# or after `by`, optionally through an `invalid user <name>` (a preauth connection close), so
+# both forms are matched. The decoy carries no legitimate traffic, so the first such line is
+# the intruder. The `Server listening on 0.0.0.0` startup line has neither preposition and is
+# rejected by _DECOY and, for safety, by the explicit 0.0.0.0 guard in parse_decoy.
+_DECOY = re.compile(rf"\b(?:from|by(?: invalid user \S+)?) (?P<ip>{_IPV4})\b")
 
 
 def parse_sshd(line):
@@ -111,11 +118,25 @@ def parse_patrol(line):
     return None
 
 
+def parse_decoy(line):
+    """A decoy host's sshd line -> a `decoy_contact` event, or None (ADR-015).
+
+    The decoy carries no legitimate traffic, so any client that reaches its sshd — down to a
+    bare discovery connect that never authenticates — is hostile, and the first contact is
+    enough. The client address is whatever follows `from` (an auth line) or `by` (a preauth
+    connection close), so both are read; the `Server listening on 0.0.0.0` startup line names
+    no client and is ignored."""
+    m = _DECOY.search(line)
+    if m and m["ip"] != "0.0.0.0":
+        return {"type": "decoy_contact", "src": m["ip"]}
+    return None
+
+
 # The parser each role's logs are read with. A patrol sidecar carries the pseudo-role
 # "patrol": its line already names the host it watches, which the reader keeps on the event.
 PARSERS = {
     "workstation": parse_sshd,
-    "decoy": parse_sshd,
+    "decoy": parse_decoy,
     "treasure": parse_postgres,
     "web": parse_nginx,
     "patrol": parse_patrol,

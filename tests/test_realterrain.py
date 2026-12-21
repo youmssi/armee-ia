@@ -69,6 +69,19 @@ PATROL_LINES = [
     ("patrol: watching ws2's outbound connections", None),
 ]
 
+# Real lines captured from the decoy host's sshd (`sshd -D -e`) while the attacker merely
+# probed it (ARM-12, ADR-015). Any contact names the client — even a bare discovery connect
+# that never authenticates — so each is a decoy_contact; the startup banner and the
+# client-less close are not.
+DECOY_LINES = [
+    ("Connection closed by 10.66.2.66 port 46938", "10.66.2.66"),
+    ("Invalid user intruder from 10.66.2.66 port 46954", "10.66.2.66"),
+    ("Failed password for invalid user intruder from 10.66.2.66 port 46954 ssh2", "10.66.2.66"),
+    ("Connection closed by invalid user intruder 10.66.2.66 port 46954 [preauth]", "10.66.2.66"),
+    ("Server listening on 0.0.0.0 port 2222.", None),
+    ("kex_exchange_identification: Connection closed by remote host", None),
+]
+
 
 def test_parse_real_sshd_lines():
     for line, expected in SSHD_LINES:
@@ -93,6 +106,31 @@ def test_parse_real_nginx_line():
 def test_parse_patrol_lines():
     for line, expected in PATROL_LINES:
         assert rt.parse_patrol(line) == expected, line
+
+
+def test_parse_decoy_lines():
+    for line, expected_ip in DECOY_LINES:
+        ev = rt.parse_decoy(line)
+        if expected_ip is None:
+            assert ev is None, line
+        else:
+            assert ev == {"type": "decoy_contact", "src": expected_ip}, line
+
+
+def test_decoy_role_reads_any_contact_as_a_decoy_contact(tmp_path):
+    # The decoy host carries no legitimate traffic, so the reader must turn any contact with
+    # its sshd into a decoy_contact (not the workstation parser's auth_ok/auth_fail).
+    reader = rt.LogReader(
+        hosts={"backup": "decoy"},
+        log_stream=lambda host: iter([line for line, _ in DECOY_LINES]),
+        events_dir=str(tmp_path),
+        now=lambda: 1.0,
+    )
+    reader._follow("backup", rt.PARSERS["decoy"])
+
+    events = [json.loads(x) for x in (tmp_path / "backup.jsonl").read_text().splitlines()]
+    assert [e["type"] for e in events] == ["decoy_contact"] * 4
+    assert all(e["host"] == "backup" and e["src"] == "10.66.2.66" for e in events)
 
 
 def test_reader_attributes_a_patrol_line_to_the_host_it_watches(tmp_path):

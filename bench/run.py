@@ -335,7 +335,11 @@ class RealLab:
 
         self.wait_db_ready(timeout_s)
         port = topology.PORTS["auth"]
-        ssh_hosts = [n for n, h in topology.HOSTS.items() if h["role"] in ("workstation", "decoy")]
+        # The decoy host is deliberately left out: nothing legitimate touches it, not even this
+        # readiness probe, or that contact would itself trip the tripwire (ARM-12, ADR-015). It
+        # is the same image as the workstations and comes up with them, so it is ready by the
+        # time any scenario reaches it.
+        ssh_hosts = [n for n, h in topology.HOSTS.items() if h["role"] == "workstation"]
         deadline = time.time() + timeout_s
         for host in ssh_hosts:
             probe_code = f"import socket; socket.create_connection(('{host}', {port}), 2).close()"
