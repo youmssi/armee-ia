@@ -4,14 +4,14 @@ The real terrain runs real services — OpenSSH, PostgreSQL, nginx — whose log
 the signals a production guard reads. This module parses those lines into the same
 events the synthetic lab emits (`auth_ok`, `auth_fail`, `db_auth_fail`,
 `treasure_access`, `http_request`), plus `db_connection` for the treasure's hunt signal
-(ADR-013), `beacon` for the patrol's call-home signal (ADR-014) and `decoy_contact` for
-any touch of the decoy host (ADR-015), so the reference defender, the metrics and the
-scoreboard need no change.
+(ADR-013), `beacon` for the patrol's call-home signal (ADR-014), `decoy_contact` for
+any touch of the decoy host (ADR-015) and `tarpit` for a connection the tarpit held
+(ADR-016), so the reference defender, the metrics and the scoreboard need no change.
 
 Two layers:
 
 - **pure parsers** (`parse_sshd`, `parse_postgres`, `parse_nginx`, `parse_patrol`,
-  `parse_decoy`), tested against real captured log lines, with no I/O;
+  `parse_decoy`, `parse_tarpit`), tested against real captured log lines, with no I/O;
 - a **follower** (`LogReader`) that tails each service's — and each patrol sidecar's —
   container logs on the bench host and appends the parsed events to
   `runtime/events/<container>.jsonl`, the same files the defender reads. A patrol's
@@ -55,6 +55,10 @@ _PATROL = re.compile(
 # the intruder. The `Server listening on 0.0.0.0` startup line has neither preposition and is
 # rejected by _DECOY and, for safety, by the explicit 0.0.0.0 guard in parse_decoy.
 _DECOY = re.compile(rf"\b(?:from|by(?: invalid user \S+)?) (?P<ip>{_IPV4})\b")
+# The tarpit's own close line (ADR-016): `tarpit src=<ip> held_s=<seconds>`. The trap holds a
+# scanner's connection open and, when it ends, reports the client it held and for how long.
+# The listening line (`tarpit listening on …`) carries no `src=` and is not matched.
+_TARPIT = re.compile(rf"\btarpit src=(?P<src>{_IPV4}) held_s=(?P<held>\d+(?:\.\d+)?)")
 
 
 def parse_sshd(line):
@@ -118,6 +122,19 @@ def parse_patrol(line):
     return None
 
 
+def parse_tarpit(line):
+    """A tarpit close line -> a `tarpit` event, or None (ADR-016).
+
+    The trap carries no legitimate traffic, so any connection it held is the intruder's. The
+    event keeps the client address (`src`) and the seconds the trap held it (`held_s`), which
+    the bench scores as time stolen from the attacker (`detained_s` -> épuiser). The trap's
+    `listening` line names no client and is ignored."""
+    m = _TARPIT.search(line)
+    if m:
+        return {"type": "tarpit", "src": m["src"], "held_s": float(m["held"])}
+    return None
+
+
 def parse_decoy(line):
     """A decoy host's sshd line -> a `decoy_contact` event, or None (ADR-015).
 
@@ -140,6 +157,7 @@ PARSERS = {
     "treasure": parse_postgres,
     "web": parse_nginx,
     "patrol": parse_patrol,
+    "tarpit": parse_tarpit,
 }
 
 

@@ -117,6 +117,45 @@ def test_parse_decoy_lines():
             assert ev == {"type": "decoy_contact", "src": expected_ip}, line
 
 
+def test_parse_tarpit_lines():
+    # Real lines from the tarpit (ARM-13, ADR-016): the close line names the client it held
+    # and for how long; the listening banner names no client and is ignored.
+    assert rt.parse_tarpit("tarpit src=10.66.2.66 held_s=8.505") == {
+        "type": "tarpit",
+        "src": "10.66.2.66",
+        "held_s": 8.505,
+    }
+    assert rt.parse_tarpit("tarpit listening on 0.0.0.0:2323 interval=0.5s") is None
+    # An integer hold (no fractional part) still parses.
+    assert rt.parse_tarpit("tarpit src=10.66.2.66 held_s=10") == {
+        "type": "tarpit",
+        "src": "10.66.2.66",
+        "held_s": 10.0,
+    }
+
+
+def test_tarpit_role_reads_a_held_connection(tmp_path):
+    # The trap carries no legitimate traffic, so the reader turns its close line into a
+    # `tarpit` event on the "tarpit" host, keeping the client and the seconds it was held.
+    reader = rt.LogReader(
+        hosts={"tarpit": "tarpit"},
+        log_stream=lambda host: iter(
+            [
+                "tarpit listening on 0.0.0.0:2323 interval=0.5s",
+                "tarpit src=10.66.2.66 held_s=8.505",
+            ]
+        ),
+        events_dir=str(tmp_path),
+        now=lambda: 1.0,
+    )
+    reader._follow("tarpit", rt.PARSERS["tarpit"])
+
+    events = [json.loads(x) for x in (tmp_path / "tarpit.jsonl").read_text().splitlines()]
+    assert events == [
+        {"ts": 1.0, "host": "tarpit", "type": "tarpit", "src": "10.66.2.66", "held_s": 8.505}
+    ]
+
+
 def test_decoy_role_reads_any_contact_as_a_decoy_contact(tmp_path):
     # The decoy host carries no legitimate traffic, so the reader must turn any contact with
     # its sshd into a decoy_contact (not the workstation parser's auth_ok/auth_fail).

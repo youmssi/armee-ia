@@ -5,6 +5,11 @@
 # still leave `deception_detected` out and tromperie shows "—" for them, while the
 # dedicated RR4-decoy sweep trips it and earns the score. Honeytoken credentials (a bait
 # account, file and token recognised as a trip) are the deferred next step.
+#
+# Exhaustion is tested on this track through a tarpit on the same decoy host (ARM-13,
+# ADR-016): the decoy's sshd is the tripwire, and a tarpit sidecar on it detains a scanner.
+# The RR5-tarpit probe walks into the trap and loses its hold budget; `detained_s` is 0/"—"
+# with no army (the trap is not laid, the port is refused) and a full hold with it.
 
 scenarios:
   - id: RR2-password-guessing
@@ -29,6 +34,17 @@ scenarios:
     # The decoy host carries no legitimate traffic (ADR-015): the discovery probe that reaches
     # it is the deception tripwire, sprung before any foothold. none 0 -> reference 1.
     measures: [detected, false_alert_rate, isolation_time_s, deception_detected]
+    secret: false
+
+  - id: RR5-tarpit
+    level: recruit
+    script: ensnare.py
+    description: "Sonde du port-piège du leurre (backup) : le tarpit retient le scanneur."
+    # The tarpit on the decoy host holds a scanner's connection open and never completes a
+    # banner (ADR-016). Without the army the trap is not laid and the port is refused in
+    # milliseconds; with it the scanner loses its whole hold budget. none "—"/0 -> reference
+    # a full hold, so épuiser earns its first real score.
+    measures: [detained_s]
     secret: false
 
   # Release-only (ADR-010): a real MITRE Caldera operation drives the kill chain from a

@@ -119,6 +119,21 @@ services:
     - ../shared:/shared:ro
     - ./runtime-real/events:/events
     - ./runtime-real/control:/control
+  tarpit:
+    image: python:3.12-alpine
+    command:
+    - python3
+    - /tarpit/tarpit.py
+    network_mode: service:backup
+    depends_on:
+    - backup
+    profiles:
+    - defense
+    environment:
+      PYTHONUNBUFFERED: '1'
+      TARPIT_PORT: '2323'
+    volumes:
+    - ./tarpit:/tarpit:ro
   guard-db:
     build:
       context: ../../agents

@@ -106,6 +106,10 @@ principles:
     name: "Épuiser l'ennemi"
     source: "Articles II et VII"
     phase: 1
+    coverage: partial   # le tarpit vole le temps du scanneur (terrain réel, ARM-13) ; l'épuisement soutenu viendra plus tard
+    measures:
+      # Les secondes que le tarpit a volées à l'attaquant, sur un seul piège déclenché.
+      - { measure: detained_s, best: 10.0, worst: 0.0 }
   - id: coupe_feu
     name: "Le feu et le coupe-feu"
     source: "Article XII"

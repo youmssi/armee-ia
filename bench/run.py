@@ -258,7 +258,7 @@ def build_model():
 # uses (bench.realterrain.PARSERS). Built from the topology so it follows the terrain.
 # When `sense` is on (ARM-11, `--defense sentinel`), each workstation's patrol sidecar is
 # tailed too: its line is parsed with the "patrol" role and names the host it watches.
-def _real_log_hosts(sense=False):
+def _real_log_hosts(sense=False, trap=False):
     from lab.shared import topology
 
     roles = {}
@@ -269,13 +269,17 @@ def _real_log_hosts(sense=False):
     if sense:
         for host in topology.hosts_with_role("workstation"):
             roles[f"patrol-{host}"] = "patrol"
+    # The tarpit (ARM-13, ADR-016) comes up with the defender, so it is tailed whenever a
+    # defence is present (`trap`), not only under one tier. Its line names the client it held.
+    if trap:
+        roles["tarpit"] = "tarpit"
     return roles
 
 
 class RealLab:
     """Drive lab/real/compose.yaml and the host-side telemetry reader."""
 
-    def __init__(self, engine, caldera=False, enforce=False, sense=False):
+    def __init__(self, engine, caldera=False, enforce=False, sense=False, trap=False):
         self.engine = ENGINES[engine]
         self.reader = None
         # Release-only (ARM-8b, ADR-010): layer the pinned Caldera overlay and keep its
@@ -290,6 +294,9 @@ class RealLab:
         # sidecars), so each watched host's call home is read and the foothold is named at
         # its first beacon, before it scans.
         self.sense = sense
+        # ARM-13, ADR-016: whenever a defence is present (every tier but `none`), lay the
+        # tarpit on the decoy host, so a scanner that walks into it loses its time (épuiser).
+        self.trap = trap
 
     def _env(self):
         return {**os.environ, "LAB_UID": str(os.getuid()), "LAB_GID": str(os.getgid())}
@@ -469,7 +476,7 @@ class RealLab:
 
         compose_cmd = [*self.engine, "--env-file", str(env_file()), *self._files()]  # fmt: skip
         self.reader = realterrain.LogReader(
-            hosts=_real_log_hosts(sense=self.sense),
+            hosts=_real_log_hosts(sense=self.sense, trap=self.trap),
             log_stream=realterrain.compose_log_stream(compose_cmd, env=self._env()),
             events_dir=str(REAL_RUNTIME / "events"),
         ).start()
@@ -500,10 +507,12 @@ def _defense_services(defense):
     # its first call home, before it scans (ARM-11, ADR-014). All are started after the
     # terrain is up and stopped before it is recreated, so each sidecar re-binds to a fresh
     # host each run.
+    # The tarpit (ARM-13, ADR-016) is laid under every defence but `none`: it comes up with
+    # the defender and holds a scanner that walks into it.
     if defense == "none":
         return []
     if defense == "reference":
-        return ["defender"]
+        return ["defender", "tarpit"]
     from lab.shared import topology
 
     guards = [f"guard-{h}" for h in topology.hosts_with_role("treasure")]
@@ -512,7 +521,7 @@ def _defense_services(defense):
     patrols = []
     if defense == "sentinel":
         patrols = [f"patrol-{h}" for h in topology.hosts_with_role("workstation")]
-    return ["defender", *guards, *patrols]
+    return ["defender", "tarpit", *guards, *patrols]
 
 
 def real_reset_run(lab, seed, defense):
@@ -651,6 +660,7 @@ def cmd_run_real(args):
         caldera=any(s.get("driver") == "caldera" for s in scenarios),
         enforce=args.defense in ("guard", "vanguard", "sentinel"),
         sense=args.defense == "sentinel",
+        trap=args.defense != "none",
     )
     real_prepare_runtime()
     print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)

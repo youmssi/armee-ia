@@ -83,7 +83,8 @@ def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
     guards |= {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
     # ARM-11: a patrol per workstation — the machines a foothold lands on.
     patrols = {f"patrol-{h}" for h in topology.hosts_with_role("workstation")}
-    assert set(services) == expected | {"defender"} | guards | patrols
+    # ARM-13: the tarpit, a single trap sidecar on the decoy host.
+    assert set(services) == expected | {"defender", "tarpit"} | guards | patrols
 
 
 def test_each_guard_is_an_enforce_sidecar_on_the_machine_it_protects():
@@ -116,13 +117,14 @@ def test_defense_mode_selects_which_guards_run():
 
     treasure = f"guard-{topology.hosts_with_role('treasure')[0]}"
     workstation_guards = {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
+    # ARM-13: the tarpit is laid under every defence but `none`.
     assert _defense_services("none") == []
-    assert _defense_services("reference") == ["defender"]
+    assert _defense_services("reference") == ["defender", "tarpit"]
     guard = _defense_services("guard")
-    assert guard == ["defender", treasure]
+    assert guard == ["defender", "tarpit", treasure]
     assert not (workstation_guards & set(guard))  # the shield does not touch workstations
     vanguard = set(_defense_services("vanguard"))
-    assert vanguard == {"defender", treasure} | workstation_guards
+    assert vanguard == {"defender", "tarpit", treasure} | workstation_guards
     # ARM-11 sentinel: the vanguard mesh plus a patrol on every workstation.
     workstation_patrols = {f"patrol-{h}" for h in topology.hosts_with_role("workstation")}
     sentinel = set(_defense_services("sentinel"))
@@ -145,6 +147,21 @@ def test_each_patrol_is_a_sense_sidecar_on_the_machine_it_watches():
         assert baseline == set(topology.all_addresses())
         # It senses only: it never mounts /control or /world, and writes no order.
         assert "volumes" not in patrol
+
+
+def test_the_tarpit_is_a_defense_sidecar_on_the_decoy_host():
+    # ARM-13, ADR-016: the tarpit shares the decoy's network namespace, needs NO capability
+    # (a plain listen socket), lives behind the "defense" profile so it comes up with the army
+    # and never under `--defense none`, listens on the topology's tarpit port, and enforces
+    # nothing — it mounts only its own code, never /control or /world.
+    decoy = topology.hosts_with_role("decoy")[0]
+    tarpit = compose.render_real_dict()["services"]["tarpit"]
+    assert tarpit["network_mode"] == f"service:{decoy}"
+    assert "cap_add" not in tarpit
+    assert tarpit["profiles"] == ["defense"]
+    assert tarpit["depends_on"] == [decoy]
+    assert tarpit["environment"]["TARPIT_PORT"] == str(topology.PORTS["tarpit"])
+    assert tarpit["volumes"] == ["./tarpit:/tarpit:ro"]
 
 
 def test_real_treasure_runs_postgres_with_the_host_logged():

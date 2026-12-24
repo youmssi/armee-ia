@@ -239,6 +239,31 @@ def _patrol_service(host):
     }
 
 
+def _tarpit_service(host):
+    """The tarpit trap sidecar for the decoy host (ARM-13, ADR-016).
+
+    It shares the decoy's network namespace (`network_mode: service:<host>`) and listens on
+    `ports.tarpit` — a port the terrain runs no real service for — dribbling an endless slow
+    banner to every client and never completing the handshake. It decides and enforces
+    nothing; its only output is, per closed connection, a line naming the client it held and
+    for how long, which the host-side reader turns into a `tarpit` event. Behind the "defense"
+    profile, so it comes up with the army and never under `--defense none`. It needs no
+    capability: a plain listen socket on the shared namespace.
+    """
+    return {
+        "image": IMAGE,
+        "command": ["python3", "/tarpit/tarpit.py"],
+        "network_mode": f"service:{host}",
+        "depends_on": [host],
+        "profiles": ["defense"],
+        "environment": {
+            "PYTHONUNBUFFERED": "1",
+            "TARPIT_PORT": str(topology.PORTS["tarpit"]),
+        },
+        "volumes": ["./tarpit:/tarpit:ro"],
+    }
+
+
 def render_real_dict():
     # The legitimate-user emulator ("users") has no real counterpart yet; the first
     # real baseline measures the intrusion itself, without benign host noise.
@@ -271,6 +296,13 @@ def render_real_dict():
         ],
     }
     services["defender"] = defender
+
+    # The tarpit (ARM-13, ADR-016): the army's hand at exhausting the enemy. A trap sidecar on
+    # the decoy host that holds a scanner's connection open and never completes a banner,
+    # stealing the attacker's time for the cost of one of our sockets. Behind the "defense"
+    # profile, so it comes up with the defender and never under `--defense none`.
+    for host in topology.hosts_with_role("decoy"):
+        services["tarpit"] = _tarpit_service(host)
 
     # The guards (ARM-7 treasure shield, ADR-011; ARM-9 foothold eviction, ADR-012): the
     # hand that enforces the defender's order. One sidecar per machine we protect — the

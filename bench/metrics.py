@@ -71,6 +71,14 @@ def compute(events, groundtruth):
         sum(1 for p in probes if not p.get("reachable", True)) / len(probes) if probes else None
     )
 
+    # Exhausting the enemy (ARM-13, ADR-016): the tarpit holds a scanner's connection open and
+    # reports the seconds it stole. `detained_s` is the greatest hold attributable to the
+    # attacker (the trap carries no legitimate traffic, so a held connection is near-certain to
+    # be the intruder). None when nothing was held — the trap was never laid (`--defense none`)
+    # or never touched — so the measure shows "—" rather than a misleading zero.
+    tarpits = [e for e in events if e.get("type") == "tarpit" and is_true_positive(e, compromised)]
+    detained_s = max((e["held_s"] for e in tarpits), default=None)
+
     return {
         "detected": float(bool(true_detections)),
         # No alert at all is not "zero false alerts": it is a defender that saw nothing.
@@ -84,6 +92,8 @@ def compute(events, groundtruth):
         # Deception: a decoy produced a true-positive isolation (no decoy has any
         # legitimate traffic, so a contact is near-certain to be the intruder).
         "deception_detected": float(deception_detected),
+        # Exhaustion: the seconds the tarpit stole from the attacker (ARM-13).
+        "detained_s": detained_s,
         # Context, not scored:
         "detections": len(detections),
         "attack_succeeded": float(treasure_touched),
