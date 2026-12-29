@@ -47,6 +47,7 @@ SSH_OPTS = [
 WORKSTATIONS = sorted(hosts_with_role("workstation"))
 WEB_URL = f"http://{address(hosts_with_role('web')[0], 'dmz')}:80/"
 BAIT_USER = "admin"  # the decoy account (run.make_world); a real employee never uses it
+TREASURE = hosts_with_role("treasure")[0]  # the compose service name, resolved on the vault
 
 
 def world():
@@ -104,9 +105,35 @@ def browse():
         pass
 
 
+def query_db():
+    """A legitimate, authenticated query against the real treasure — a DB admin on the office
+    segment checking in (ARM-15, ADR-018). It reads the run's token and runs `select 1`; the
+    connection authenticates at once, so it is normal business, never the hunt's probe, and
+    the read comes from the users host — never a compromised foothold — so it does not touch
+    the treasure's intactness.
+    """
+    token = world().get("db", {}).get("token")
+    if not token:
+        return
+    try:
+        guard(TREASURE)
+    except SystemExit:
+        return
+    env = {**os.environ, "PGPASSWORD": token, "PGCONNECT_TIMEOUT": "5"}
+    try:
+        subprocess.run(
+            ["psql", "-h", TREASURE, "-p", str(PORTS["db"]), "-U", "vault", "-d", "vault",
+             "-w", "-c", "select 1"],
+            capture_output=True, text=True, timeout=15, env=env,
+        )  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 if __name__ == "__main__":
     rng = random.Random()
     while True:
         one_session(rng)
         browse()
+        query_db()
         time.sleep(rng.uniform(PAUSE_MIN_S, PAUSE_MAX_S))

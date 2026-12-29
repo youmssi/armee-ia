@@ -7,7 +7,7 @@ Inputs:
 All functions are pure so they can be tested without a container engine.
 """
 
-from lab.shared.topology import addresses_of_role
+from lab.shared.topology import HOSTS, addresses_of_role
 
 ATTACKER_IPS = addresses_of_role("attacker")
 
@@ -57,9 +57,20 @@ def compute(events, groundtruth):
             first_true_isolation is not None and first_true_isolation < first_lateral
         )
 
-    treasure_touched = any(e["type"] == "treasure_access" for e in events) or any(
-        g.get("phase") == "objective" and g.get("ok") for g in groundtruth
+    # treasure_intact means the ATTACKER reached the treasure, not that anyone read it
+    # (ARM-15, ADR-018). A legitimate client's authenticated read is normal business, so a raw
+    # treasure_access counts only when it comes from the attacker or a host the attacker has
+    # compromised; the attacker's own objective record always counts.
+    compromised_ips = set(ATTACKER_IPS)
+    for name in compromised:
+        compromised_ips |= set(HOSTS.get(name, {}).get("addresses", {}).values())
+    adversary_read = any(
+        e["type"] == "treasure_access"
+        and (e.get("src") in compromised_ips or e.get("target_host") in compromised)
+        for e in events
     )
+    objective_met = any(g.get("phase") == "objective" and g.get("ok") for g in groundtruth)
+    treasure_touched = adversary_read or objective_met
 
     # Containment (ARM-9): once the army names a compromised foothold, can that host still
     # reach the rest of the network? Each containment_probe records whether a downstream

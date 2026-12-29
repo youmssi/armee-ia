@@ -124,6 +124,8 @@ services:
         ipv4_address: 10.66.2.40
       dmz:
         ipv4_address: 10.66.1.40
+      vault:
+        ipv4_address: 10.66.3.40
   backup:
     image: python:3.12-alpine
     user: ${LAB_UID:?}:${LAB_GID:?}

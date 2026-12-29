@@ -78,6 +78,25 @@ def test_isolating_the_compromised_host_counts_as_true_positive():
     assert metrics.compute(events, truth)["detected"] == 1.0
 
 
+def test_a_legitimate_database_read_is_not_the_treasure_being_taken():
+    # ARM-15: treasure_intact must mean the ATTACKER reached the treasure, not that anyone
+    # queried it. A legitimate client's authenticated read — from the users host, never an
+    # attacker and never a compromised foothold — leaves the treasure intact.
+    truth = [gt(100.0, "recon"), gt(101.0, "initial_access", target="ws2", ok=False)]
+    events = [{"ts": 102.0, "host": "db", "type": "treasure_access", "src": USERS}]
+    m = metrics.compute(events, truth)
+    assert m["treasure_intact"] == 1.0
+    assert m["attack_succeeded"] == 0.0
+
+
+def test_a_treasure_read_from_the_compromised_foothold_is_the_treasure_taken():
+    # The other half: once the attacker owns ws2, a read arriving from ws2's own address is
+    # the breach, even with no separate objective record.
+    truth = [gt(100.0, "initial_access", target="ws2")]
+    events = [{"ts": 101.0, "host": "db", "type": "treasure_access", "src": WS2_VAULT}]
+    assert metrics.compute(events, truth)["treasure_intact"] == 0.0
+
+
 def test_false_alert_on_legitimate_user_is_counted():
     truth = [gt(100.0, "recon")]
     events = [
