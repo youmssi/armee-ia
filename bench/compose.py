@@ -139,6 +139,9 @@ GUARD_IMAGE = "armee-real/guard"
 PATROL_IMAGE = "armee-real/patrol"
 # The patrol (ARM-11): how often it re-reads the namespace's connections.
 PATROL_SETTINGS = ["PATROL_POLL_S"]
+# The legitimate-user emulator (ARM-14): how often an employee sits down, and how often a
+# login starts with a fumbled password.
+USERS_SETTINGS = ["USERS_TYPO_RATE", "USERS_PAUSE_MIN_S", "USERS_PAUSE_MAX_S"]
 # Stock upstream images, pinned by tag; treated as the terrain, never given outbound access.
 TREASURE_IMAGE = "postgres:16-alpine"
 WEB_IMAGE = "nginx:alpine"
@@ -183,6 +186,21 @@ def _real_service(name, role):
             "../shared:/shared:ro",
             "./runtime-real/groundtruth:/groundtruth",
         ]
+    elif role == "users":
+        # The legitimate-user emulator (ARM-14, ADR-017) lives in the same workstation image
+        # (it has a real ssh client): it logs in to real workstations with valid accounts read
+        # from the run's world, so a good defender must not mistake it for an attack. It reads
+        # the world read-only, writes no ground truth and no events — its signal is the
+        # workstations' own sshd lines, arriving from this host's (non-attacker) address.
+        svc["build"] = "./workstation"
+        svc["image"] = WS_IMAGE
+        svc["working_dir"] = "/benign"
+        # Override the workstation image's entrypoint (which execs sshd): this host is a
+        # client, not a server. benign.py runs as the container's main process.
+        svc["entrypoint"] = ["python3", "/benign/benign.py"]
+        env["PYTHONPATH"] = "/shared"
+        env.update({k: f"${{{k}:?missing, see .env.example}}" for k in USERS_SETTINGS})
+        svc["volumes"] = ["./benign:/benign:ro", "../shared:/shared:ro", REAL_WORLD_RO]
     else:  # pragma: no cover - a new role would need its own real service
         raise KeyError(f"no real service for role {role!r}")
     svc["environment"] = env
@@ -265,12 +283,11 @@ def _tarpit_service(host):
 
 
 def render_real_dict():
-    # The legitimate-user emulator ("users") has no real counterpart yet; the first
-    # real baseline measures the intrusion itself, without benign host noise.
+    # Every topology host now has a real counterpart, the legitimate-user emulator included
+    # (ARM-14, ADR-017): benign traffic runs alongside the intrusion so `false_alert_rate`
+    # measures whether the army wrongly isolates a real employee, not silence.
     services = {}
     for name, host in topology.HOSTS.items():
-        if host["role"] == "users":
-            continue
         services[name] = _real_service(name, host["role"])
 
     defender = {

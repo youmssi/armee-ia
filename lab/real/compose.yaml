@@ -60,6 +60,29 @@ services:
     networks:
       vault:
         ipv4_address: 10.66.3.30
+  users:
+    hostname: users
+    build: ./workstation
+    image: armee-real/workstation
+    working_dir: /benign
+    entrypoint:
+    - python3
+    - /benign/benign.py
+    volumes:
+    - ./benign:/benign:ro
+    - ../shared:/shared:ro
+    - ./runtime-real/world:/world:ro
+    environment:
+      HOST_NAME: users
+      PYTHONPATH: /shared
+      USERS_TYPO_RATE: ${USERS_TYPO_RATE:?missing, see .env.example}
+      USERS_PAUSE_MIN_S: ${USERS_PAUSE_MIN_S:?missing, see .env.example}
+      USERS_PAUSE_MAX_S: ${USERS_PAUSE_MAX_S:?missing, see .env.example}
+    networks:
+      office:
+        ipv4_address: 10.66.2.40
+      dmz:
+        ipv4_address: 10.66.1.40
   backup:
     hostname: backup
     build: ./workstation

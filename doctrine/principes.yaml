@@ -54,6 +54,9 @@ principles:
     source: "Article III"
     phase: 0
     coverage: partial   # attaques connues seulement ; l'attaque inédite viendra plus tard
+    # false_alert_rate est désormais mesuré contre du vrai trafic légitime sur le terrain
+    # réel aussi (ARM-14, ADR-017) : un employé réel se connecte à côté de l'intrusion, donc
+    # un zéro est prouvé et non vide.
     measures:
       - { measure: detected, best: 1.0, worst: 0.0 }
       - { measure: false_alert_rate, best: 0.0, worst: 0.5 }
