@@ -83,6 +83,8 @@ services:
         ipv4_address: 10.66.2.40
       dmz:
         ipv4_address: 10.66.1.40
+      vault:
+        ipv4_address: 10.66.3.40
   backup:
     hostname: backup
     build: ./workstation
@@ -223,7 +225,7 @@ services:
     - sense
     environment:
       PATROL_HOST: ws1
-      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30
+      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30,10.66.3.40
       PATROL_POLL_S: ${PATROL_POLL_S:?missing, see .env.example}
   patrol-ws2:
     build:
@@ -237,7 +239,7 @@ services:
     - sense
     environment:
       PATROL_HOST: ws2
-      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30
+      PATROL_BASELINE: 10.66.1.10,10.66.1.40,10.66.1.66,10.66.2.21,10.66.2.22,10.66.2.40,10.66.2.50,10.66.2.66,10.66.3.10,10.66.3.22,10.66.3.30,10.66.3.40
       PATROL_POLL_S: ${PATROL_POLL_S:?missing, see .env.example}
 networks:
   dmz:
