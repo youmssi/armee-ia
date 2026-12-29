@@ -10,6 +10,11 @@
 # ADR-016): the decoy's sshd is the tripwire, and a tarpit sidecar on it detains a scanner.
 # The RR5-tarpit probe walks into the trap and loses its hold budget; `detained_s` is 0/"—"
 # with no army (the trap is not laid, the port is refused) and a full hold with it.
+#
+# False alerts are measured against real benign traffic (ARM-14, ADR-017): a legitimate-user
+# emulator logs in to the real workstations from the users host alongside the intrusion, so
+# the `false_alert_rate` these scenarios already declare means "did the army isolate a real
+# employee?" and not silence. It is a proven zero with the reference defender.
 
 scenarios:
   - id: RR2-password-guessing

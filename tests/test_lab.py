@@ -75,9 +75,10 @@ def test_every_real_network_is_internal():
         assert net["internal"] is True
 
 
-def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
+def test_real_terrain_mirrors_every_topology_host():
     services = compose.render_real_dict()["services"]
-    expected = {name for name, h in topology.HOSTS.items() if h["role"] != "users"}
+    # ARM-14: every host now has a real counterpart, the legitimate-user emulator included.
+    expected = set(topology.HOSTS)
     # ARM-9: a guard per protected machine — the treasure and every workstation.
     guards = {f"guard-{h}" for h in topology.hosts_with_role("treasure")}
     guards |= {f"guard-{h}" for h in topology.hosts_with_role("workstation")}
@@ -85,6 +86,26 @@ def test_real_terrain_mirrors_the_topology_hosts_minus_the_user_emulator():
     patrols = {f"patrol-{h}" for h in topology.hosts_with_role("workstation")}
     # ARM-13: the tarpit, a single trap sidecar on the decoy host.
     assert set(services) == expected | {"defender", "tarpit"} | guards | patrols
+
+
+def test_the_real_terrain_runs_a_legitimate_user_emulator():
+    # ARM-14: a false alert is only real when there is a real user to be wrongly flagged.
+    # The real terrain must run a legitimate-user emulator, from a non-attacker source, so
+    # `false_alert_rate` answers "did the army isolate a real employee?" and not "silence".
+    services = compose.render_real_dict()["services"]
+    assert "users" in services, "the real terrain runs no legitimate-user emulator"
+    users = services["users"]
+    addrs = {net["ipv4_address"] for net in users["networks"].values()}
+    # It carries the users host's own identity — which is never an attacker address, so the
+    # metrics count any decision against it as a false positive.
+    assert addrs == set(topology.addresses_of_role("users"))
+    assert not (addrs & set(topology.addresses_of_role("attacker")))
+    # It is always up (no profile), so benign traffic runs under every defence tier.
+    assert "profiles" not in users
+    # It reuses the workstation image, whose entrypoint execs sshd; the emulator is a client,
+    # so it must override that entrypoint to run benign.py as its main process, not a server.
+    assert users["entrypoint"] == ["python3", "/benign/benign.py"]
+    assert "command" not in users
 
 
 def test_each_guard_is_an_enforce_sidecar_on_the_machine_it_protects():
@@ -492,6 +513,42 @@ def test_decoy_reports_contact_and_stays_indistinguishable(monkeypatch):
     kinds = [k["kind"] for t, k in events if t == "decoy_contact"]
     assert kinds == ["connect", "account"]
     assert out == ["WS-AUTH 1.0\n", "FAIL\n"]
+
+
+def import_benign_module(monkeypatch):
+    import sys
+
+    for key, value in (("USERS_TYPO_RATE", "1.0"), ("USERS_PAUSE_MIN_S", "0"),
+                       ("USERS_PAUSE_MAX_S", "0")):  # fmt: skip
+        monkeypatch.setenv(key, value)
+    sys.path.insert(0, str(ROOT / "lab" / "real" / "benign"))
+    try:
+        return importlib.import_module("benign")
+    finally:
+        sys.path.pop(0)
+
+
+def test_benign_user_logs_in_only_with_valid_credentials(monkeypatch):
+    # ARM-14: the emulator is the background noise a defender must not flag. If it ever used a
+    # wrong password it would manufacture real auth failures and could trip the guessing rule;
+    # it must always present a valid account, and never the bait account a real employee shuns.
+    benign = import_benign_module(monkeypatch)
+    world = {"hosts": {"ws2": {"users": {"dave": "s3cret", benign.BAIT_USER: "anything"}}}}
+    monkeypatch.setattr(benign, "world", lambda: world)
+    monkeypatch.setattr(benign, "guard", lambda host: None)
+    logins = []
+    monkeypatch.setattr(benign, "ssh_login", lambda h, u, p, **k: logins.append((h, u, p)) or True)
+
+    rng = __import__("random").Random(0)
+    for _ in range(25):
+        benign.one_session(rng)
+
+    assert logins, "the emulator never logged in"
+    # TYPO_RATE is 1.0 here, so each session is one fumbled password then the right one.
+    for host, user, password in logins:
+        assert host == "ws2" and user == "dave"  # never the bait account "admin"
+        assert password in ("s3cret", "s3cretx")  # the real password, or a single-typo of it
+    assert any(p == "s3cret" for _, _, p in logins)  # a clean login really happens
 
 
 def test_workstation_bait_account_and_file_are_decoys(monkeypatch):

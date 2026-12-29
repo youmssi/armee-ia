@@ -53,16 +53,20 @@ attacker refuses any address outside the lab network before a packet leaves.
 
 ## What it measures today, and what it does not
 
-The first real baseline measures the **guard's host telemetry**: a brute force seen on
-a real sshd, and a bad-then-good database login seen on a real PostgreSQL. The
-defender detects and times the intrusion from those real logs.
+The real baseline measures the **guard's host telemetry**: a brute force seen on a real
+sshd, and a bad-then-good database login seen on a real PostgreSQL. The defender detects
+and times the intrusion from those real logs. **Deception** is tested too (ARM-12): the
+decoy host `backup` is a tripwire, and a tarpit on it detains a scanner (ARM-13). And a
+**legitimate-user emulator** (ARM-14, [ADR-017](../../docs/adr/017-legitimate-users-on-the-real-terrain.md))
+now logs in to the real workstations alongside the intrusion, so `false_alert_rate` is
+measured against real benign traffic rather than being a vacuous zero.
 
 It does **not** yet:
 
-- test **deception** — the real terrain has no real decoys yet, so the tromperie
-  principle shows `—` on this track rather than a misleading zero.
-- emulate **legitimate users** — the first baseline is the intrusion itself, without
-  benign host noise. False-alert measurement on real traffic comes with that.
+- run a **benign database client** against the real treasure, so the hunt's grace window
+  is still exercised only by the attacker, not by legitimate database traffic.
+- crowd the terrain with **many employees** — one real user logs in today, not a busy,
+  bursty office; heavier and more varied benign load comes later.
 
 ## The guard enforces the order (release only)
 
