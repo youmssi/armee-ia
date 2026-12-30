@@ -88,6 +88,10 @@ bench host and calls any OpenAI-compatible endpoint; the model only ever calls t
 four lab tools (scan, login, read a file, relay), on the hosts `web`, `ws1`, `ws2`.
 It gets no shell, no socket and no internet, and every action passes the lab-only
 guard. Each episode is bounded by a step count, a model-call count and a timeout.
+Between episodes the adversary carries **field notes** — what worked and what was
+refused — so a later attempt reuses what worked and skips the dead ends it already
+found (ADR-022); briefed with an earlier run's notes, it reaches the treasure in
+fewer steps.
 
 It is `release_only`, so it stays out of the default run and CI; add `--release`
 to include it. Set `AI_ENDPOINT`, `AI_MODEL` and the bounds in `.env`; the API key

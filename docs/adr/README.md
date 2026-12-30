@@ -27,3 +27,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [019](019-console-terrain-map.md) | The console starts as a standalone terrain map rendered from the topology | accepted |
 | [020](020-console-app.md) | The console becomes a Next.js app, replay first | accepted |
 | [021](021-episode-artifact.md) | A run captured whole — the episode artifact | accepted |
+| [022](022-adversary-memory.md) | The adversary remembers — field notes carried between episodes | accepted |
