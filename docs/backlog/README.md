@@ -65,4 +65,5 @@ starts only when its dependencies are merged.
 | [ARM-56](ARM-56-console-command-view.md) | the général's command view in the console | 7 | done |
 | [ARM-57](ARM-57-fleet-view.md) | the général over the whole battlefield (fleet view) | 7 | done |
 | [ARM-58](ARM-58-adaptive-live-capture.md) | the adaptive adversary, captured live on the containerized lab | 7 | done |
-| [ARM-59](ARM-59-hq-outcome.md) | the outcome reaches hq: the général sees how a run ended | 7 | in review |
+| [ARM-59](ARM-59-hq-outcome.md) | the outcome reaches hq: the général sees how a run ended | 7 | done |
+| [ARM-60](ARM-60-console-verdict.md) | the général reads the verdict: a run's outcome in the command view | 7 | in review |
