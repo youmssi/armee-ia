@@ -78,6 +78,29 @@ func TestFinishCarriesMeasuresIntoTheSummary(t *testing.T) {
 	}
 }
 
+func TestFleetTalliesOutcomesAcrossFinishedRuns(t *testing.T) {
+	hub := NewHub()
+	// two finished runs: one held the treasure, one lost it; one detected, one not
+	a := hub.Ensure("a", "R3-pivot", "vanguard")
+	a.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 1.0})
+	b := hub.Ensure("b", "R3-pivot", "none")
+	b.Finish(map[string]float64{"treasure_intact": 0.0, "detected": 0.0})
+	// a running run carries no measures yet — it must not be tallied
+	hub.Ensure("c", "R3-pivot", "none")
+
+	fleet := hub.Fleet()
+	if got := fleet.Outcomes["treasure_intact"]; got.Held != 1 || got.Total != 2 {
+		t.Fatalf("treasure_intact tally = %+v, want held 1 of 2", got)
+	}
+	if got := fleet.Outcomes["detected"]; got.Held != 1 || got.Total != 2 {
+		t.Fatalf("detected tally = %+v, want held 1 of 2", got)
+	}
+	// no run reported isolated_before_move, so it is absent (not 0/0)
+	if _, present := fleet.Outcomes["isolated_before_move"]; present {
+		t.Fatal("a measure no run carried must not appear in the fleet outcomes")
+	}
+}
+
 func TestAppendAfterFinishIsIgnored(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R1-scan", "none")

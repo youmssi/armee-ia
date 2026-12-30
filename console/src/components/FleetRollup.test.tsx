@@ -29,6 +29,31 @@ describe("FleetRollup", () => {
     expect(container.querySelector('[data-chip="R2"]')?.textContent).toContain("2");
   });
 
+  it("renders the battlefield verdict from the fleet outcomes", async () => {
+    const withOutcomes: FleetSummary = {
+      ...FLEET,
+      outcomes: {
+        treasure_intact: { held: 3, total: 4 },
+        detected: { held: 1, total: 4 },
+      },
+    };
+    const fetcher = vi.fn().mockResolvedValue(withOutcomes);
+    const { container } = render(<FleetRollup url="http://hq" fetcher={fetcher} />);
+    await waitFor(() => expect(container.querySelector(".fleet-outcomes")).not.toBeNull());
+
+    const treasure = container.querySelector('[data-outcome="treasure_intact"]');
+    expect(treasure?.getAttribute("data-good")).toBe("true"); // 3 of 4 held — a majority
+    expect(treasure?.textContent).toContain("3/4");
+
+    const detected = container.querySelector('[data-outcome="detected"]');
+    expect(detected?.getAttribute("data-good")).toBe("false"); // 1 of 4 — a minority
+    expect(detected?.textContent).toContain("1/4");
+
+    // the verdict row sits before the scenario breakdown
+    const firstLead = container.querySelector(".fleet-breakdowns .fleet-lead")?.textContent;
+    expect(firstLead).toBe("verdict");
+  });
+
   it("stays quiet when hq is unreachable or has no runs", async () => {
     const down = vi.fn().mockRejectedValue(new Error("down"));
     const { container, rerender } = render(<FleetRollup url="http://hq" fetcher={down} />);

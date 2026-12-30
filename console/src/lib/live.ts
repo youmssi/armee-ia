@@ -126,6 +126,12 @@ export function useHqSummary(
 }
 
 /** The général's battlefield-wide roll-up, from GET /v1/summary — mirrors hq's FleetSummary. */
+/** How many of the fleet's finished runs held one binary outcome, out of how many carried it. */
+export interface Outcome {
+  held: number;
+  total: number;
+}
+
 export interface FleetSummary {
   runs: number;
   running: number;
@@ -133,6 +139,8 @@ export interface FleetSummary {
   events: number;
   byScenario: Record<string, number>;
   byDefense: Record<string, number>;
+  /** The battlefield verdict: finished-run tallies per binary measure (treasure_intact, ...). */
+  outcomes?: Record<string, Outcome>;
 }
 
 export type FleetFetcher = (url: string) => Promise<FleetSummary>;

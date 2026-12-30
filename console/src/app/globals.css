@@ -505,6 +505,55 @@ ol.log .when {
   font-variant-numeric: tabular-nums;
 }
 
+.fleet-outcomes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fleet-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #27324d;
+  background: #141b2e;
+  color: #c7d4ea;
+}
+
+.fleet-outcome b {
+  font-variant-numeric: tabular-nums;
+}
+
+.fleet-outcome-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b6b86;
+}
+
+.fleet-outcome[data-good="true"] {
+  border-color: #1f5c3a;
+  background: #11241a;
+  color: #7ee0a6;
+}
+
+.fleet-outcome[data-good="true"] .fleet-outcome-dot {
+  background: #3fcf79;
+}
+
+.fleet-outcome[data-good="false"] {
+  border-color: #6a2230;
+  background: #27141a;
+  color: #f0a0ad;
+}
+
+.fleet-outcome[data-good="false"] .fleet-outcome-dot {
+  background: #e8536b;
+}
+
 .rollup {
   margin-top: 12px;
   padding: 12px 14px;
