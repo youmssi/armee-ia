@@ -19,7 +19,7 @@ func TestFileStoreRoundTrip(t *testing.T) {
 	}
 	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"auth_ok"}`))
 	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"port_probe"}`))
-	_ = store.FinishRun("r1")
+	_ = store.FinishRun("r1", nil)
 
 	// A fresh store over the same directory reads the run back.
 	reopened, err := NewFileStore(dir)
@@ -42,6 +42,34 @@ func TestFileStoreRoundTrip(t *testing.T) {
 	}
 	if len(got.Events) != 2 || string(got.Events[0]) != `{"type":"auth_ok"}` {
 		t.Fatalf("events not restored verbatim: %v", got.Events)
+	}
+}
+
+func TestMeasuresSurviveReload(t *testing.T) {
+	dir := t.TempDir()
+	store, err := NewFileStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = store.CreateRun("r1", "R3b-adaptive", "none")
+	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"auth_ok"}`))
+	if err := store.FinishRun("r1", map[string]float64{"treasure_intact": 1.0, "detected": 0.0}); err != nil {
+		t.Fatal(err)
+	}
+
+	reopened, err := NewFileStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs, err := reopened.LoadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 1 {
+		t.Fatalf("expected 1 run, got %d", len(runs))
+	}
+	if got := runs[0].Measures; got["treasure_intact"] != 1.0 || got["detected"] != 0.0 {
+		t.Fatalf("measures not restored: %+v", got)
 	}
 }
 
@@ -123,7 +151,7 @@ func TestHubReloadsPersistedRuns(t *testing.T) {
 	}
 	run := hub.Ensure("live-demo", "R1-scan", "none")
 	run.Append(json.RawMessage(`{"type":"scan"}`))
-	run.Finish()
+	run.Finish(nil)
 
 	// A new hub over the same store sees the run with its event and done status.
 	store2, _ := NewFileStore(dir)

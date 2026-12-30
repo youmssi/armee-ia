@@ -228,7 +228,7 @@ func TestStreamReplaysThenStreamsLiveThenEnds(t *testing.T) {
 	}
 
 	// Finishing the run emits an explicit end event, then closes the stream.
-	run.Finish()
+	run.Finish(nil)
 	if got := recv(t, lines); got != "event: end" {
 		t.Fatalf("expected the end event after finish, got %q", got)
 	}

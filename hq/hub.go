@@ -35,11 +35,12 @@ type Run struct {
 	Scenario string
 	Defense  string
 
-	mu     sync.Mutex
-	status string
-	events []Event
-	subs   map[chan Event]struct{}
-	store  Store // optional; persists events and finish write-through
+	mu       sync.Mutex
+	status   string
+	events   []Event
+	measures map[string]float64 // the run's outcome, set at finish (treasure_intact, detected, ...)
+	subs     map[chan Event]struct{}
+	store    Store // optional; persists events and finish write-through
 }
 
 // Info returns a point-in-time summary of the run.
@@ -60,8 +61,9 @@ func (r *Run) Info() RunInfo {
 // so an operator sees where the activity landed without reading every event.
 type RunSummary struct {
 	RunInfo
-	ByType map[string]int `json:"byType"`
-	ByHost map[string]int `json:"byHost"`
+	ByType   map[string]int     `json:"byType"`
+	ByHost   map[string]int     `json:"byHost"`
+	Measures map[string]float64 `json:"measures,omitempty"`
 }
 
 // Summary rolls the run's events up by type and by host. Events that do not parse, or
@@ -94,8 +96,9 @@ func (r *Run) Summary() RunSummary {
 			Status:   r.status,
 			Events:   len(r.events),
 		},
-		ByType: byType,
-		ByHost: byHost,
+		ByType:   byType,
+		ByHost:   byHost,
+		Measures: r.measures,
 	}
 }
 
@@ -124,15 +127,16 @@ func (r *Run) Append(ev Event) {
 
 // Finish marks the run done and closes every live subscriber's channel, so their
 // streams end cleanly.
-func (r *Run) Finish() {
+func (r *Run) Finish(measures map[string]float64) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.status != statusRunning {
 		return
 	}
 	r.status = statusDone
+	r.measures = measures
 	if r.store != nil {
-		if err := r.store.FinishRun(r.ID); err != nil {
+		if err := r.store.FinishRun(r.ID, measures); err != nil {
 			log.Printf("hq: persist finish for run %s: %v", r.ID, err)
 		}
 	}
@@ -223,6 +227,7 @@ func NewHubWithStore(store Store, opts ...HubOption) (*Hub, error) {
 			Defense:  sr.Defense,
 			status:   status,
 			events:   sr.Events,
+			measures: sr.Measures,
 			subs:     make(map[chan Event]struct{}),
 			store:    store,
 		}
