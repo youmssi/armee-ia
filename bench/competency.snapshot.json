@@ -13,6 +13,20 @@
       "technique": "T1078"
     }
   ],
+  "adversaryTail": [
+    {
+      "name": "Voler le jeton dans les fichiers",
+      "technique": "T1552.001"
+    },
+    {
+      "name": "Rebondir par le poste compromis",
+      "technique": "T1090.001"
+    },
+    {
+      "name": "Exfiltrer le trésor (la base)",
+      "technique": "T1213"
+    }
+  ],
   "assault": {
     "covered": true,
     "objective": "T1213",

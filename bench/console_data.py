@@ -141,6 +141,17 @@ def _adversary_chain():
     ]
 
 
+def _adversary_tail():
+    """The shared tail both strategies converge into once a foothold is won (pivot.loot_and_bounce):
+    loot the token, bounce through the foothold, exfiltrate the treasure. Guarded by a test against
+    lab/attacker/pivot's technique constants so it stays true to the script."""
+    return [
+        {"technique": "T1552.001", "name": "Voler le jeton dans les fichiers"},
+        {"technique": "T1090.001", "name": "Rebondir par le poste compromis"},
+        {"technique": "T1213", "name": "Exfiltrer le trésor (la base)"},
+    ]
+
+
 def build_snapshot(*, objective="T1213"):
     """The whole competency state the console renders, computed from the doctrine files."""
     cat = load_catalogue()
@@ -197,6 +208,7 @@ def build_snapshot(*, objective="T1213"):
         ],
         "defenseGrades": _defender_grades(defense),
         "adversaryChain": _adversary_chain(),
+        "adversaryTail": _adversary_tail(),
         "exploration": _build_exploration(cat, names, objective=objective),
         "campaign": _build_campaign(cat, names, objective=objective),
     }

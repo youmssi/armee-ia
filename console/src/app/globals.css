@@ -393,6 +393,40 @@ ol.log .when {
   color: #d9a441;
 }
 
+.comp .adv-tail {
+  margin: 10px 0 0 32px;
+  padding-left: 12px;
+  border-left: 2px solid #22304d;
+}
+
+.comp .adv-tail-lead {
+  display: block;
+  font-size: 12px;
+  color: #8ea2c0;
+  margin-bottom: 6px;
+}
+
+.comp .adv-tail-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comp .adv-tail-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comp .adv-tail-steps li + li::before {
+  content: "→";
+  margin-right: 8px;
+  color: #4a5b7c;
+}
+
 .livemap-bar {
   display: flex;
   flex-wrap: wrap;

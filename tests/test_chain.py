@@ -106,6 +106,16 @@ def test_the_console_chain_matches_the_real_strategies():
     assert [c["technique"] for c in shown] == [s.technique for s in adaptive.STRATEGIES]
 
 
+def test_the_console_tail_matches_the_pivot_script():
+    # The console shows the shared kill-chain tail (loot -> bounce -> objective); it must stay
+    # true to the techniques pivot.loot_and_bounce actually records, in order (ARM-54).
+    from bench.console_data import _adversary_tail
+
+    pivot = _attacker("pivot")
+    tail = _adversary_tail()
+    assert [t["technique"] for t in tail] == [pivot.LOOT, pivot.BOUNCE, pivot.COLLECT]
+
+
 # --- the real scripts, end-to-end over real sockets ---------------------------------
 
 

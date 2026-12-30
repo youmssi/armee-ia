@@ -77,6 +77,11 @@ const SNAPSHOT: CompetencySnapshot = {
       escalatesWhen: null,
     },
   ],
+  adversaryTail: [
+    { technique: "T1552.001", name: "Voler le jeton dans les fichiers" },
+    { technique: "T1090.001", name: "Rebondir par le poste compromis" },
+    { technique: "T1213", name: "Exfiltrer le trésor (la base)" },
+  ],
 };
 
 describe("Competency", () => {
@@ -117,6 +122,13 @@ describe("Competency", () => {
     );
     // the last resort has no escalation edge
     expect(container.querySelector('[data-step="valid-account"]')?.textContent).not.toContain("↳");
+    // both strategies converge into the shared kill-chain tail, in order
+    const tail = container.querySelectorAll(".adv-tail-steps [data-tail]");
+    expect([...tail].map((t) => t.getAttribute("data-tail"))).toEqual([
+      "T1552.001",
+      "T1090.001",
+      "T1213",
+    ]);
   });
 
   it("surfaces each tier's robustness, coupling cleanliness with coverage", () => {
