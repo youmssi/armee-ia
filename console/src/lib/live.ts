@@ -12,6 +12,60 @@ import type { RunTimeline } from "@/lib/replay";
 
 export type LiveStatus = "connecting" | "live" | "ended" | "error";
 
+/** A run hq knows about, from GET /v1/runs — mirrors hq's RunInfo. */
+export interface RunInfo {
+  id: string;
+  scenario: string;
+  defense: string;
+  status: string;
+  events: number;
+}
+
+export type RunsFetcher = (url: string) => Promise<RunInfo[]>;
+
+/** The default fetcher for the run listing, over hq's HTTP API. */
+export const defaultRunsFetcher: RunsFetcher = async (url) => {
+  const res = await fetch(`${url.replace(/\/$/, "")}/v1/runs`);
+  if (!res.ok) throw new Error(`hq ${res.status}`);
+  return (await res.json()) as RunInfo[];
+};
+
+/** Poll hq for the runs it knows. Returns the list and whether hq is reachable. The
+ * fetcher is injectable so the picker is tested without a network. */
+export function useHqRuns(
+  url: string | null,
+  opts?: { intervalMs?: number; fetcher?: RunsFetcher },
+): { runs: RunInfo[]; ok: boolean } {
+  const intervalMs = opts?.intervalMs ?? 2000;
+  const fetcher = opts?.fetcher ?? defaultRunsFetcher;
+  const [runs, setRuns] = useState<RunInfo[]>([]);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const list = await fetcher(url);
+        if (alive) {
+          setRuns(list);
+          setOk(true);
+        }
+      } catch {
+        if (alive) setOk(false);
+      }
+    };
+    void tick();
+    const handle = setInterval(() => void tick(), intervalMs);
+    return () => {
+      alive = false;
+      clearInterval(handle);
+    };
+  }, [url, intervalMs, fetcher]);
+
+  return { runs, ok };
+}
+
 /** One streamed record — a telemetry event or an attack_step ground-truth row. */
 export type RunRecord = Record<string, unknown> & { ts?: number; type?: string };
 
@@ -26,8 +80,12 @@ export interface LiveSource {
 
 export type LiveSourceFactory = (url: string) => LiveSource;
 
-/** The default factory, wrapping the browser's EventSource. */
+/** The default factory, wrapping the browser's EventSource. Outside a browser (SSR,
+ * tests) it is a no-op, so the component mounts without a live connection. */
 export const eventSourceFactory: LiveSourceFactory = (url) => {
+  if (typeof EventSource === "undefined") {
+    return { onMessage() {}, onEnd() {}, onError() {}, onOpen() {}, close() {} };
+  }
   const es = new EventSource(url);
   return {
     onMessage: (cb) => {

@@ -30,9 +30,10 @@ same model backs the generated static snapshot (`python -m bench view`).
   event log and the outcome. Pick a run straight from the home map to replay it there in place, or
   open it on its own page for the detail.
 - Follow a run **live** off hq (ADR-025): set `NEXT_PUBLIC_HQ_URL` to an hq base URL and the home
-  map offers "suivre en direct (hq)" for the chosen run — the same map driven by hq's event stream
-  (`EventSource`) instead of a captured file. Unset, the console stays fully static (replay only),
-  so the committed snapshot and episodes remain the offline view.
+  map shows a "Runs en direct (hq)" picker listing the runs hq is executing (polled from
+  `GET /v1/runs`, with a running/done badge and live event count). Pick one and the map is driven by
+  hq's event stream (`EventSource`) instead of a captured file. Unset, the console stays fully static
+  (replay only), so the committed snapshot and episodes remain the offline view.
 - The army's competence, from the snapshot the bench writes (`python -m bench console-data`): the
   catalogue of methods (which are graduated), the ranks and what each masters, and an assault
   showing how the hierarchy covers an objective — escalating the hard methods to the elite. Filter
