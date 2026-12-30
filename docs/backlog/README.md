@@ -45,4 +45,5 @@ starts only when its dependencies are merged.
 | [ARM-36](ARM-36-live-map-replay.md) | Replay an episode on the live map | 7 | done |
 | [ARM-37](ARM-37-elite-plans.md) | The elite plans the chain (proposer c over the catalogue) | 7 | done |
 | [ARM-38](ARM-38-replay-speed.md) | Speed controls on the replay timeline | 7 | done |
-| [ARM-39](ARM-39-console-exploration.md) | Surface the exploration engine in the console | 7 | in review |
+| [ARM-39](ARM-39-console-exploration.md) | Surface the exploration engine in the console | 7 | done |
+| [ARM-40](ARM-40-elite-campaign.md) | The elite drives the gap-closing campaign | 7 | in review |
