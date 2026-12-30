@@ -528,6 +528,63 @@ ol.log .when {
   }
 }
 
+.live-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 2px 10px;
+}
+
+.live-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #22304d;
+}
+
+.live-badge.live-live {
+  color: #7ef0b0;
+  border-color: #1f6b43;
+  background: #0d2419;
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+
+.live-badge.live-connecting {
+  color: #cfe0ff;
+}
+
+.live-badge.live-ended {
+  color: #8ea2c0;
+}
+
+.live-badge.live-error {
+  color: #ff8a8a;
+  border-color: #5a2230;
+}
+
+.live-run {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: #cfe0ff;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-badge.live-live {
+    animation: none;
+  }
+}
+
 .comp .ground:hover {
   color: #cfe0ff;
   border-bottom-color: #8ab4ff;

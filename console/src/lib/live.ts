@@ -1,0 +1,102 @@
+"use client";
+
+// Consuming hq's live run stream (ADR-025): open an SSE connection, accumulate the
+// records as they arrive, and split them back into the telemetry events and the
+// ground truth so the same stateAt logic the replay uses drives the live map. The
+// EventSource is behind a small factory so the hook is tested without a browser.
+
+import { useEffect, useState } from "react";
+
+import type { EpisodeEvent, GroundTruth } from "@/lib/episode";
+import type { RunTimeline } from "@/lib/replay";
+
+export type LiveStatus = "connecting" | "live" | "ended" | "error";
+
+/** One streamed record — a telemetry event or an attack_step ground-truth row. */
+export type RunRecord = Record<string, unknown> & { ts?: number; type?: string };
+
+/** The minimal EventSource surface the hook needs, so tests can inject a fake. */
+export interface LiveSource {
+  onMessage(cb: (data: string) => void): void;
+  onEnd(cb: () => void): void;
+  onError(cb: () => void): void;
+  onOpen(cb: () => void): void;
+  close(): void;
+}
+
+export type LiveSourceFactory = (url: string) => LiveSource;
+
+/** The default factory, wrapping the browser's EventSource. */
+export const eventSourceFactory: LiveSourceFactory = (url) => {
+  const es = new EventSource(url);
+  return {
+    onMessage: (cb) => {
+      es.onmessage = (e) => cb((e as MessageEvent).data);
+    },
+    onEnd: (cb) => {
+      es.addEventListener("end", () => cb());
+    },
+    onError: (cb) => {
+      es.onerror = () => cb();
+    },
+    onOpen: (cb) => {
+      es.onopen = () => cb();
+    },
+    close: () => es.close(),
+  };
+};
+
+/** Split accumulated records into a run timeline: attack_step rows are ground truth,
+ * everything else is telemetry. t0 is the earliest timestamp seen. */
+export function classify(records: RunRecord[]): RunTimeline {
+  const events: EpisodeEvent[] = [];
+  const groundtruth: GroundTruth[] = [];
+  let t0 = Infinity;
+  for (const rec of records) {
+    if (typeof rec.ts === "number" && rec.ts < t0) t0 = rec.ts;
+    if (rec.type === "attack_step") groundtruth.push(rec as unknown as GroundTruth);
+    else events.push(rec as unknown as EpisodeEvent);
+  }
+  return { t0: Number.isFinite(t0) ? t0 : 0, events, groundtruth };
+}
+
+function streamUrl(base: string, runId: string): string {
+  return `${base.replace(/\/$/, "")}/v1/runs/${encodeURIComponent(runId)}/stream`;
+}
+
+/** Subscribe to a run's live stream. Returns the records so far and the connection
+ * status. A null url means "no live source configured" — the hook does nothing. */
+export function useLiveRun(
+  url: string | null,
+  runId: string,
+  factory: LiveSourceFactory = eventSourceFactory,
+): { records: RunRecord[]; status: LiveStatus } {
+  const [records, setRecords] = useState<RunRecord[]>([]);
+  const [status, setStatus] = useState<LiveStatus>("connecting");
+
+  useEffect(() => {
+    if (!url) return;
+    // The component is remounted per run (LiveRun is keyed by run id), so state starts
+    // fresh here — no synchronous reset needed; status/records flow from the source.
+    const src = factory(streamUrl(url, runId));
+    src.onOpen(() => setStatus((s) => (s === "connecting" ? "live" : s)));
+    src.onMessage((data) => {
+      try {
+        const rec = JSON.parse(data) as RunRecord;
+        setRecords((prev) => [...prev, rec]);
+        setStatus((s) => (s === "ended" ? s : "live"));
+      } catch {
+        // ignore keep-alives or non-JSON frames
+      }
+    });
+    src.onEnd(() => {
+      setStatus("ended");
+      src.close();
+    });
+    src.onError(() => setStatus((s) => (s === "ended" ? s : "error")));
+
+    return () => src.close();
+  }, [url, runId, factory]);
+
+  return { records, status };
+}

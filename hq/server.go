@@ -15,7 +15,16 @@ func NewServer(hub *Hub) http.Handler {
 	mux.HandleFunc("POST /v1/runs/{id}/events", handleIngest(hub))
 	mux.HandleFunc("POST /v1/runs/{id}/finish", handleFinish(hub))
 	mux.HandleFunc("GET /v1/runs/{id}/stream", handleStream(hub))
-	return mux
+	return withCORS(mux)
+}
+
+// withCORS allows the console (served from another origin) to read hq's endpoints,
+// including the EventSource stream. Read-only API, so a permissive origin is fine.
+func withCORS(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		h.ServeHTTP(w, r)
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -94,6 +103,8 @@ func handleStream(hub *Hub) http.HandlerFunc {
 		}
 		flusher.Flush()
 		if live == nil {
+			sendEnd(w) // already finished: tell the client so it stops, not reconnects
+			flusher.Flush()
 			return
 		}
 
@@ -102,6 +113,8 @@ func handleStream(hub *Hub) http.HandlerFunc {
 			select {
 			case ev, ok := <-live:
 				if !ok {
+					sendEnd(w) // the run finished: an explicit end, so EventSource closes
+					flusher.Flush()
 					return
 				}
 				sendSSE(w, ev)
@@ -115,4 +128,10 @@ func handleStream(hub *Hub) http.HandlerFunc {
 
 func sendSSE(w http.ResponseWriter, ev Event) {
 	fmt.Fprintf(w, "data: %s\n\n", ev)
+}
+
+// sendEnd emits the named "end" event that marks a run done, so a browser's
+// EventSource closes instead of auto-reconnecting and replaying the whole run again.
+func sendEnd(w http.ResponseWriter) {
+	fmt.Fprint(w, "event: end\ndata: {}\n\n")
 }

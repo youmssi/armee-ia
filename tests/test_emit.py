@@ -58,3 +58,16 @@ def test_zero_speed_does_not_sleep():
     slept = []
     emit_episode(_episode(), lambda e: None, lambda: None, speed=0, sleep=slept.append)
     assert slept == []
+
+
+def test_groundtruth_is_merged_into_the_timeline_in_order():
+    posted = []
+    ep = _episode(
+        events=[{"ts": 10.0, "type": "auth_ok"}, {"ts": 12.0, "type": "relay"}],
+        groundtruth=[
+            {"ts": 10.5, "type": "attack_step", "phase": "lateral_movement", "target": "ws2"},
+        ],
+    )
+    n = emit_episode(ep, posted.append, lambda: None, speed=0)
+    assert n == 3
+    assert [r["type"] for r in posted] == ["auth_ok", "attack_step", "relay"]

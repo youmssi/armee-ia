@@ -24,7 +24,11 @@ export default async function Home() {
         </p>
       </header>
 
-      <LiveMap topology={topology} episodes={episodes} />
+      <LiveMap
+        topology={topology}
+        episodes={episodes}
+        hqUrl={process.env.NEXT_PUBLIC_HQ_URL ?? ""}
+      />
 
       <div className="legend">
         <div className="lrow">
