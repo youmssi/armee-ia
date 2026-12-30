@@ -43,3 +43,27 @@ def test_sheets_round_trip_through_jsonl(tmp_path):
     assert set(back) == {"elite", "recrue"}
     assert back["elite"].proficiency_of("T1213") == 0.85
     assert back["elite"].mastered() == ["T1046", "T1213"]
+
+
+def test_a_unit_trains_on_the_playbook_and_its_competency_grows():
+    from bench.competency import train_on_playbook
+
+    sheet = CompetencySheet("recrue")
+    playbook = [{"method": "T1110", "proficiency": 1.0, "terrain": "real"}]
+    assert not sheet.masters("T1110")  # a recruit masters nothing yet
+    train_on_playbook(sheet, playbook)
+    assert sheet.proficiency_of("T1110") == 1.0  # trained to the graduated level
+    assert sheet.masters("T1110")
+
+
+def test_training_can_be_scoped_to_a_terrain():
+    from bench.competency import train_on_playbook
+
+    sheet = CompetencySheet("recrue")
+    playbook = [
+        {"method": "T1110", "proficiency": 1.0, "terrain": "real"},
+        {"method": "T1046", "proficiency": 1.0, "terrain": "synthetic"},
+    ]
+    train_on_playbook(sheet, playbook, terrain="real")
+    assert sheet.masters("T1110")
+    assert not sheet.masters("T1046")  # the synthetic tactic was not trained

@@ -61,6 +61,11 @@ def _load_playbook(path):
     return {"playbook": []}
 
 
+def read_playbook(path):
+    """The graduated tactics recorded in the playbook (an empty list if none yet)."""
+    return _load_playbook(path)["playbook"]
+
+
 def write_playbook(path, entry):
     """Add or update an entry in the playbook, keyed by (method, terrain). A tactic is recorded
     only once per terrain; a later, better-measured run replaces the earlier figure."""
