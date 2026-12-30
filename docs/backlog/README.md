@@ -51,4 +51,5 @@ starts only when its dependencies are merged.
 | [ARM-42](ARM-42-attack-beam.md) | Animate the attacker's path on the replay | 7 | done |
 | [ARM-43](ARM-43-hq-live-stream.md) | hq live surface: the SSE run-event stream | 7 | done |
 | [ARM-44](ARM-44-bench-emit.md) | the bench feeds hq: stream a captured episode as a live run | 7 | done |
-| [ARM-45](ARM-45-console-live.md) | the console follows a run live off hq | 7 | in review |
+| [ARM-45](ARM-45-console-live.md) | the console follows a run live off hq | 7 | done |
+| [ARM-46](ARM-46-live-run-picker.md) | a live run picker fed by hq | 7 | in review |

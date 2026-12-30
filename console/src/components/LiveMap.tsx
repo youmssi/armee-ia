@@ -3,30 +3,46 @@
 import { useState } from "react";
 
 import { LiveRun } from "@/components/LiveRun";
+import { LiveRuns } from "@/components/LiveRuns";
 import { Replay } from "@/components/Replay";
 import { TerrainMap } from "@/components/TerrainMap";
 import { type Episode, episodeId } from "@/lib/episode";
+import type { RunsFetcher } from "@/lib/live";
 import type { Topology } from "@/lib/terrain";
 
 export interface LiveMapProps {
   topology: Topology;
   episodes: Episode[];
-  /** hq base URL (NEXT_PUBLIC_HQ_URL). When set, a run can be followed live off hq. */
+  /** hq base URL (NEXT_PUBLIC_HQ_URL). When set, the live run picker appears. */
   hqUrl?: string;
+  /** Test seam: inject the runs fetcher for the picker. */
+  runsFetcher?: RunsFetcher;
 }
 
 /**
- * The home map, made live (ARM-36): the terrain sits at rest until you pick a captured run, then the
- * same map replays that episode in place. With hq configured (ARM-45) a run can instead be *followed
- * live* — the map driven by hq's event stream — while the captured replay stays the offline view.
+ * The home map, made live. The terrain sits at rest until you pick a captured run to replay (ARM-36),
+ * or — with hq configured (ARM-45/46) — follow a *live* run chosen from the picker, the map driven by
+ * hq's event stream. The captured replay stays the offline view; the picker lists what hq runs now.
  */
-export function LiveMap({ topology, episodes, hqUrl }: LiveMapProps) {
+export function LiveMap({ topology, episodes, hqUrl, runsFetcher }: LiveMapProps) {
   const [selId, setSelId] = useState<string>("");
-  const [live, setLive] = useState(false);
+  const [liveRunId, setLiveRunId] = useState<string | null>(null);
   const selected = selId ? (episodes.find((ep) => episodeId(ep) === selId) ?? null) : null;
 
   return (
     <div className="livemap">
+      {hqUrl && (
+        <LiveRuns
+          url={hqUrl}
+          activeId={liveRunId ?? undefined}
+          onFollow={(id) => {
+            setLiveRunId(id);
+            setSelId("");
+          }}
+          fetcher={runsFetcher}
+        />
+      )}
+
       <div className="livemap-bar">
         <label htmlFor="replay-pick">Rejouer sur la carte :</label>
         <select
@@ -34,7 +50,7 @@ export function LiveMap({ topology, episodes, hqUrl }: LiveMapProps) {
           value={selId}
           onChange={(e) => {
             setSelId(e.target.value);
-            setLive(false);
+            setLiveRunId(null);
           }}
           aria-label="Choisir un épisode à rejouer"
         >
@@ -45,41 +61,23 @@ export function LiveMap({ topology, episodes, hqUrl }: LiveMapProps) {
             </option>
           ))}
         </select>
-        {selected && hqUrl && (
-          <button
-            type="button"
-            className="flt"
-            aria-pressed={live}
-            onClick={() => setLive((v) => !v)}
-          >
-            {live ? "rejouer capturé" : "suivre en direct (hq)"}
+        {liveRunId ? (
+          <button type="button" className="flt" onClick={() => setLiveRunId(null)}>
+            quitter le direct
           </button>
-        )}
-        {selected && (
-          <button
-            type="button"
-            className="flt"
-            onClick={() => {
-              setSelId("");
-              setLive(false);
-            }}
-          >
-            retour à la carte
-          </button>
+        ) : (
+          selected && (
+            <button type="button" className="flt" onClick={() => setSelId("")}>
+              retour à la carte
+            </button>
+          )
         )}
       </div>
 
-      {selected ? (
-        live && hqUrl ? (
-          <LiveRun
-            key={`live-${episodeId(selected)}`}
-            url={hqUrl}
-            runId={episodeId(selected)}
-            topology={topology}
-          />
-        ) : (
-          <Replay key={episodeId(selected)} episode={selected} topology={topology} />
-        )
+      {liveRunId && hqUrl ? (
+        <LiveRun key={`live-${liveRunId}`} url={hqUrl} runId={liveRunId} topology={topology} />
+      ) : selected ? (
+        <Replay key={episodeId(selected)} episode={selected} topology={topology} />
       ) : (
         <TerrainMap topology={topology} />
       )}

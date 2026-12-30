@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { LiveMap } from "@/components/LiveMap";
@@ -46,20 +46,39 @@ describe("LiveMap", () => {
     expect(queryByText("▶ Lire")).toBeNull();
   });
 
-  it("offers a live-follow toggle only when hq is configured and a run is chosen", () => {
-    const { getByLabelText, queryByText, rerender } = render(
-      <LiveMap topology={TOPOLOGY} episodes={[EPISODE]} />,
-    );
-    fireEvent.change(getByLabelText("Choisir un épisode à rejouer"), {
-      target: { value: "reference-R3-pivot" },
-    });
-    // no hqUrl: no live option
-    expect(queryByText("suivre en direct (hq)")).toBeNull();
+  it("shows the live run picker only when hq is configured", () => {
+    const { queryByText, rerender } = render(<LiveMap topology={TOPOLOGY} episodes={[EPISODE]} />);
+    expect(queryByText("Runs en direct (hq)")).toBeNull();
 
-    rerender(<LiveMap topology={TOPOLOGY} episodes={[EPISODE]} hqUrl="http://hq:8081" />);
-    fireEvent.change(getByLabelText("Choisir un épisode à rejouer"), {
-      target: { value: "reference-R3-pivot" },
-    });
-    expect(queryByText("suivre en direct (hq)")).not.toBeNull();
+    rerender(
+      <LiveMap
+        topology={TOPOLOGY}
+        episodes={[EPISODE]}
+        hqUrl="http://hq:8081"
+        runsFetcher={async () => []}
+      />,
+    );
+    expect(queryByText("Runs en direct (hq)")).not.toBeNull();
+  });
+
+  it("follows a run picked from the hq list, then leaves the live view", async () => {
+    const fetcher = async () => [
+      { id: "none-R3-pivot", scenario: "R3-pivot", defense: "none", status: "running", events: 3 },
+    ];
+    const { container, getByText } = render(
+      <LiveMap
+        topology={TOPOLOGY}
+        episodes={[EPISODE]}
+        hqUrl="http://hq:8081"
+        runsFetcher={fetcher}
+      />,
+    );
+    await waitFor(() => expect(getByText("R3-pivot · none")).toBeTruthy());
+
+    fireEvent.click(getByText("R3-pivot · none"));
+    expect(container.querySelector(".liverun")).not.toBeNull();
+
+    fireEvent.click(getByText("quitter le direct"));
+    expect(container.querySelector(".liverun")).toBeNull();
   });
 });

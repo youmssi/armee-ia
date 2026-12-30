@@ -569,6 +569,61 @@ ol.log .when {
   color: #cfe0ff;
 }
 
+.hq-runs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #0d1526;
+  border: 1px solid #1c2740;
+}
+
+.hq-runs-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9db4d8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hq-run-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hq-run-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #22304d;
+  background: #101a30;
+  color: #e8edf7;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.hq-run-list button:hover {
+  border-color: #3a567f;
+}
+
+.hq-run-list li.on button {
+  border-color: #1f6b43;
+  background: #0d2419;
+}
+
+.hq-run-name {
+  font-weight: 600;
+}
+
 @keyframes live-pulse {
   0%,
   100% {
