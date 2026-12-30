@@ -32,6 +32,23 @@ scenarios:
        deception_detected]
     secret: false
 
+  - id: R3b-adaptive
+    level: veteran
+    script: adaptive.py
+    leak: strong_account
+    release_only: true
+    description: "Adversaire adaptatif : devine un mot de passe faible sur ws1, échoue, puis rejoue le compte volé (fuite) et vole le jeton — mais la segmentation l'arrête avant le coffre."
+    # Vision §3 (ADR-027): the adversary presses ws1, which has no weak account, so guessing
+    # fails and it escalates to the leaked strong account (T1078) and loots the token
+    # (T1552.001) — the chain's branch and reuse, on real sockets in the containerized lab.
+    # ws1 sits only on the office network; the vault db is reachable only from ws2, so the
+    # bounce is refused and the treasure stays safe without any defender. R3b therefore scores
+    # the principles it genuinely varies -- detection and isolation of the ws1 intrusion -- not
+    # treasure containment (segmentation already holds that, every tier). release_only keeps it
+    # out of the CI smoke; capture it with `--release`.
+    measures: [detected, false_alert_rate, isolation_time_s]
+    secret: false
+
   - id: V1-quiet-recon
     level: veteran
     script: quiet_recon.py

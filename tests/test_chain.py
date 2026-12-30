@@ -88,6 +88,19 @@ def test_a_strategy_escalates_on_the_specific_failure_reason():
     assert trace == [("guess", "failed"), ("reach", "skipped"), ("creds", "success")]
 
 
+def test_the_adversary_presses_the_leaked_account_host():
+    # ARM-58: the adaptive adversary presses where it has a lead — the leaked account's host —
+    # so guessing is tried there (a strong-only host like ws1), fails, and the leak escalates.
+    adaptive = _attacker("adaptive")
+    import random
+
+    with_leak = adaptive.Context(random.Random(0), leak=("ws1", "alice", "SECRET"))
+    assert with_leak.hosts == ("ws1",)
+    # with no lead it falls back to the workstations
+    without = adaptive.Context(random.Random(0))
+    assert without.hosts == ("ws2", "ws1")
+
+
 def test_failure_is_falsy_and_carries_its_reason():
     chain = _attacker("chain")
     f = chain.Failure("no_weak_password")

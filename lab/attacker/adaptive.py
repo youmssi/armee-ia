@@ -19,12 +19,15 @@ UNREACHABLE = "unreachable"  # guessing failed differently: no host answered at 
 
 
 class Context:
-    """What the chain carries between strategies: the run's RNG and the leaked credentials
-    (host, user, password) when the bench handed some over, else None."""
+    """What the chain carries between strategies: the run's RNG, the leaked credentials
+    (host, user, password) when the bench handed some over (else None), and the hosts to
+    press. The adversary presses where it has a lead — the leaked account's host — so guessing
+    is tried there first; with no lead it falls back to the workstations."""
 
     def __init__(self, rng, leak=None):
         self.rng = rng
         self.leak = leak
+        self.hosts = (leak[0],) if leak else ("ws2", "ws1")
 
 
 def _login(host, user, password):
@@ -37,7 +40,7 @@ def by_guessing(ctx):
     """Reuse R2: try the wordlists. Returns (host, session) on a hit, else a Failure whose
     reason tells the next strategy *why* — a wrong password (a host was there) or an
     unreachable terrain (no host answered), two failures that call for different next moves."""
-    outcome = guess_outcome(ctx.rng, hosts=("ws2", "ws1"))
+    outcome = guess_outcome(ctx.rng, hosts=ctx.hosts)
     if outcome.found is None:
         return Failure(NO_PASSWORD if outcome.any_reachable else UNREACHABLE)
     host, user, password = outcome.found
