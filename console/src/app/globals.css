@@ -93,3 +93,57 @@ svg {
   background: #0c1326;
   border: 1.5px solid #8ea2c0;
 }
+
+.runs-section {
+  padding: 8px 28px 40px;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 650;
+  margin: 18px 0 2px;
+}
+
+.muted {
+  color: #8ea2c0;
+  font-size: 13px;
+  margin: 4px 0 12px;
+}
+
+.muted code {
+  background: #0f1830;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+
+table.runs {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+table.runs th,
+table.runs td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #19233c;
+}
+
+table.runs th {
+  color: #8ea2c0;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+table.runs .ok {
+  color: #4fd1a1;
+  font-weight: 600;
+}
+
+table.runs .bad {
+  color: #ff5468;
+  font-weight: 600;
+}
