@@ -39,4 +39,5 @@ starts only when its dependencies are merged.
 | [ARM-30](ARM-30-defender-competency.md) | The defender's side of the competency core | 7 | done |
 | [ARM-31](ARM-31-console-defender.md) | Surface the defender catalogue in the console | 7 | done |
 | [ARM-32](ARM-32-defender-grades.md) | Grade each defender tier on its eligible measures | 7 | done |
-| [ARM-33](ARM-33-containment-grade.md) | Grade containment from a real Caldera run | 7 | in review |
+| [ARM-33](ARM-33-containment-grade.md) | Grade containment from a real Caldera run | 7 | done |
+| [ARM-34](ARM-34-proposer-llm.md) | Proposer (c): the elite's LLM reasoning | 7 | in review |
