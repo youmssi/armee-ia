@@ -24,6 +24,34 @@
       }
     ]
   },
+  "campaign": {
+    "chain": [
+      "T1090.001",
+      "T1552.001",
+      "T1213"
+    ],
+    "covered": true,
+    "gapsAfter": [],
+    "gapsBefore": [
+      "T1090.001",
+      "T1213",
+      "T1552.001"
+    ],
+    "objective": "T1213",
+    "objectiveName": "Data from Information Repositories",
+    "required": [
+      "T1090.001",
+      "T1213",
+      "T1552.001"
+    ],
+    "source": "search",
+    "trained": [
+      "T1090.001",
+      "T1213",
+      "T1552.001"
+    ],
+    "unit": "soldat"
+  },
   "catalogue": [
     {
       "id": "T1046",

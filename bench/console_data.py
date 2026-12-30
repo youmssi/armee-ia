@@ -87,6 +87,34 @@ def _build_exploration(cat, names, *, objective="T1213"):
     ]
 
 
+def _build_campaign(cat, names, *, objective="T1213", unit_name="soldat"):
+    """The self-improving loop, made visible (ADR-023/024): a unit that cannot mount the assault
+    discovers and trains the competencies it lacks until it can. Deterministic — the committed
+    result is the search-driven campaign (the elite can also drive it live via `bench campaign
+    --elite`), so it reproduces and the drift guard stays meaningful.
+    """
+    from bench.campaign import run_campaign
+    from bench.competency import CompetencySheet
+
+    roster = {u.unit: u for u in load_roster(ROSTER_PATH)}
+    base = roster.get(unit_name)
+    seed = {m: 1.0 for m in base.mastered()} if base else {}
+    unit = CompetencySheet(unit_name, seed)  # a fresh sheet, so the roster is untouched
+    result = run_campaign(objective, unit, cat)
+    return {
+        "unit": unit_name,
+        "objective": objective,
+        "objectiveName": names.get(objective, ""),
+        "required": result["required"],
+        "gapsBefore": result["gaps_before"],
+        "chain": result["chain"],
+        "trained": result["trained"],
+        "gapsAfter": result["gaps_after"],
+        "covered": result["covered"],
+        "source": result["source"],
+    }
+
+
 def build_snapshot(*, objective="T1213"):
     """The whole competency state the console renders, computed from the doctrine files."""
     cat = load_catalogue()
@@ -143,6 +171,7 @@ def build_snapshot(*, objective="T1213"):
         ],
         "defenseGrades": _defender_grades(defense),
         "exploration": _build_exploration(cat, names, objective=objective),
+        "campaign": _build_campaign(cat, names, objective=objective),
     }
 
 

@@ -34,7 +34,9 @@ same model backs the generated static snapshot (`python -m bench view`).
   it by layer to scope both the attacker catalogue and the defensive postures at once, and open a
   method's training ground to jump to the captured run that proves it. A "Comment l'armée découvre"
   panel shows the three proposers of the exploration engine: the deterministic parameter and plan
-  searches with their promoted discoveries, and the elite's reasoning tier run via `bench elite`.
+  searches with their promoted discoveries, and the elite's reasoning tier run via `bench elite`. An
+  "L'auto-amélioration" panel shows a unit closing its gap — its starting gap, the validated chain it
+  trains, and whether it can now mount the assault itself.
 
 ## Where it is going
 

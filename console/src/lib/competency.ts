@@ -68,6 +68,19 @@ export const ExplorationProposerSchema = z.object({
   promoted: z.boolean().nullable(),
 });
 
+export const CampaignSchema = z.object({
+  unit: z.string(),
+  objective: z.string(),
+  objectiveName: z.string(),
+  required: z.array(z.string()),
+  gapsBefore: z.array(z.string()),
+  chain: z.array(z.string()),
+  trained: z.array(z.string()),
+  gapsAfter: z.array(z.string()),
+  covered: z.boolean(),
+  source: z.string(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -84,6 +97,8 @@ export const CompetencySnapshotSchema = z.object({
   defenseGrades: z.array(DefenseGradeSchema).default([]),
   // How the army discovers and promotes a tactic (the three proposers), absent before ARM-39.
   exploration: z.array(ExplorationProposerSchema).default([]),
+  // A unit closing its gap by discovery and training, absent before ARM-41.
+  campaign: CampaignSchema.nullable().default(null),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -93,6 +108,7 @@ export type AssaultStep = z.infer<typeof AssaultStepSchema>;
 export type DefenseMethod = z.infer<typeof DefenseMethodSchema>;
 export type DefenseGrade = z.infer<typeof DefenseGradeSchema>;
 export type ExplorationProposer = z.infer<typeof ExplorationProposerSchema>;
+export type Campaign = z.infer<typeof CampaignSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

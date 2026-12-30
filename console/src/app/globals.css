@@ -445,6 +445,47 @@ ol.log .when {
   font-weight: 600;
 }
 
+.camp-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.camp-step {
+  flex: 1 1 200px;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0f1830;
+  border: 1px solid #22304d;
+}
+
+.camp-label {
+  font-weight: 600;
+  color: #e8edf7;
+  font-size: 13px;
+}
+
+.camp-note {
+  font-size: 11px;
+  margin-top: auto;
+}
+
+.camp-chain {
+  font-size: 12px;
+}
+
+.camp-arrow {
+  align-self: center;
+  color: #4f7ad1;
+  font-size: 20px;
+}
+
 .comp .ground:hover {
   color: #cfe0ff;
   border-bottom-color: #8ab4ff;
