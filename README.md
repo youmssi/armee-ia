@@ -175,6 +175,7 @@ python -m bench explore                            # proposer (a): parameter sea
 python -m bench plan                               # proposer (b): discover the attack chain
 python -m bench promote --method T1110             # validate on the real terrain, graduate it
 python -m bench train --unit recrue                # a unit trains on the playbook and masters it
+python -m bench assault --objective T1213           # the hierarchy covers it; elite for the hard parts
 ```
 
 Or run the console — the web app that shows the same map live, and will replay an

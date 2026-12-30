@@ -1020,6 +1020,35 @@ def cmd_promote(args):
     return 0
 
 
+def cmd_assault(args):
+    """Mount an assault on an objective: each method goes to the lowest rank that masters it,
+    escalating to the elite for the hard parts (ADR-023)."""
+    from bench.catalogue import load_catalogue
+    from bench.escalation import assault, load_roster
+    from bench.explore import required_methods
+
+    cat = load_catalogue()
+    names = {m["id"]: m["name"] for m in cat.methods()}
+    roster = load_roster(ROOT / "bench" / "roster.yaml")
+    required = sorted(required_methods(cat, args.objective))
+    result = assault(required, roster)
+    escalated = dict(result["escalations"])
+
+    print(f"Assault on {args.objective} {names.get(args.objective, '')} (ADR-023)\n")
+    print(f"  roster: {', '.join(u.unit for u in roster)}\n")
+    for method in required:
+        who = result["assignments"][method] or "NOBODY"
+        tag = "  (escalated)" if method in escalated else ""
+        print(f"    {method:<12} {names.get(method, ''):<40} -> {who}{tag}")
+    print()
+    if result["covered"]:
+        print("  COVERED: the chain is within the army's competence")
+    else:
+        gaps = ", ".join(result["uncovered"])
+        print(f"  GAP: no unit masters {gaps} — a new competency to discover and train")
+    return 0
+
+
 def cmd_train(args):
     """Train a unit on the playbook: its competency grows toward the mastered level (ADR-023)."""
     from bench.competency import CompetencySheet, load_sheets, save_sheets, train_on_playbook
@@ -1227,6 +1256,10 @@ def main(argv=None):
     tr.add_argument("--unit", default="recrue", help="the unit to train")
     tr.add_argument("--rounds", type=int, default=1, help="training rounds")
     tr.set_defaults(func=cmd_train)
+
+    au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
+    au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
+    au.set_defaults(func=cmd_assault)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
