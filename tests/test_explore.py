@@ -1,6 +1,14 @@
-"""The exploration engine, proposer (a): parameter search (ADR-024). Pure: no lab, no model."""
+"""The exploration engine, proposers (a) parameter search and (b) plan search (ADR-024).
+Pure: no lab, no model."""
 
-from bench.explore import explore, parameter_candidates
+from bench.catalogue import load_catalogue
+from bench.explore import (
+    explore,
+    explore_plans,
+    parameter_candidates,
+    plan_reaches,
+    required_methods,
+)
 
 
 def test_parameter_candidates_enumerate_the_space_bounded():
@@ -44,3 +52,42 @@ def test_the_memory_prior_skips_candidates_already_known_to_fail():
     assert result["tried"] == 1  # only the un-refused candidate was evaluated
     assert result["best"] == {"user": "dave", "password": "hunter2"}
     assert result["promoted"]
+
+
+# --- proposer (b): plan search --------------------------------------------------
+
+
+def test_required_methods_pulls_in_the_prerequisites():
+    cat = load_catalogue()
+    # Reading the database records (T1213) needs the proxy and the stolen credentials first.
+    assert required_methods(cat, "T1213") == {"T1213", "T1090.001", "T1552.001"}
+
+
+def test_a_plan_reaches_the_goal_only_when_it_respects_prerequisites():
+    cat = load_catalogue()
+    # loot and pivot before exfiltration: valid.
+    assert plan_reaches(cat, ["T1552.001", "T1090.001", "T1213"], "T1213")
+    # exfiltration first, before its prerequisites: the chain breaks.
+    assert not plan_reaches(cat, ["T1213", "T1090.001", "T1552.001"], "T1213")
+
+
+def test_plan_search_discovers_a_working_chain_and_the_gate_promotes_it():
+    cat = load_catalogue()
+
+    def evaluate(plan, seed):
+        return 1.0 if plan_reaches(cat, plan, "T1213") else 0.0
+
+    result = explore_plans(cat, "T1213", evaluate)
+    assert result["best"][-1] == "T1213"  # the discovered chain ends at the objective
+    assert plan_reaches(cat, result["best"], "T1213")
+    assert result["promoted"]  # reproducible across seeds
+
+
+def test_plan_search_refuses_when_no_ordering_reaches_an_impossible_goal():
+    cat = load_catalogue()
+
+    def evaluate(plan, seed):
+        return 0.0  # nothing ever reaches the goal on this terrain
+
+    result = explore_plans(cat, "T1213", evaluate)
+    assert not result["promoted"]

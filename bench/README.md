@@ -92,8 +92,10 @@ measures them on a terrain, and promotes only what survives the multi-seed gate.
 proposer is parameter search — `python -m bench explore` searches a login password space on a
 synthetic terrain, discovers the credential that works, and the gate promotes it. The search
 explores cheap (synthetic) and a survivor is validated strict (and, later, on the real terrain
-before it graduates to the catalogue in a reviewed PR). Later proposers — plan search, then an
-LLM — are other candidate sources feeding the same gate.
+before it graduates to the catalogue in a reviewed PR). The second proposer is plan search —
+`python -m bench plan` discovers the *chain* (loot before pivot, pivot before exfiltration) by
+searching the orderings that respect the catalogue's prerequisites. A later proposer, an LLM, is
+another candidate source feeding the same gate.
 
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
