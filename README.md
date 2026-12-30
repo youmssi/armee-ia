@@ -166,6 +166,14 @@ each with its layer, tools and training ground, and a check that it stays sound
 python -m bench catalogue
 ```
 
+Watch the **exploration engine** discover a tactic: it searches a password space on
+a synthetic terrain, finds the credential that works, and promotes it only if it holds
+across seeds ([ADR-024](docs/adr/024-exploration-engine.md)):
+
+```bash
+python -m bench explore
+```
+
 Or run the console — the web app that shows the same map live, and will replay an
 attack over it ([`console/`](console/README.md), [ADR-020](docs/adr/020-console-app.md)):
 

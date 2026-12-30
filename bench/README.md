@@ -86,8 +86,14 @@ its prerequisites, and the scenario that serves as its **training ground**. A un
 in `[0, 1]` — and that number is its measured success on the training ground, not a level
 set by hand. `python -m bench catalogue` renders the catalogue and checks it is sound
 (tools match the toolkit, training grounds are real scenarios, prerequisites are acyclic).
-This is the force-neutral core the exploration engine
-([ADR-024](../docs/adr/024-exploration-engine.md)) will build on.
+This is the force-neutral core the **exploration engine** builds on
+([ADR-024](../docs/adr/024-exploration-engine.md)): one loop that proposes candidate tactics,
+measures them on a terrain, and promotes only what survives the multi-seed gate. The first
+proposer is parameter search — `python -m bench explore` searches a login password space on a
+synthetic terrain, discovers the credential that works, and the gate promotes it. The search
+explores cheap (synthetic) and a survivor is validated strict (and, later, on the real terrain
+before it graduates to the catalogue in a reviewed PR). Later proposers — plan search, then an
+LLM — are other candidate sources feeding the same gate.
 
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
