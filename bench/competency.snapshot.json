@@ -175,6 +175,39 @@
       "tier": "vanguard"
     }
   ],
+  "exploration": [
+    {
+      "discovered": "password=hunter2",
+      "goal": "un mot de passe (T1110 sur le terrain de login)",
+      "id": "a",
+      "kind": "param-search",
+      "mean": 1.0,
+      "promoted": true,
+      "seeds": 3,
+      "title": "Recherche de paramètre",
+      "tried": 6
+    },
+    {
+      "discovered": "T1090.001 → T1552.001 → T1213",
+      "goal": "T1213 Data from Information Repositories",
+      "id": "b",
+      "kind": "plan-search",
+      "mean": 1.0,
+      "promoted": true,
+      "seeds": 3,
+      "title": "Recherche de plan",
+      "tried": 6
+    },
+    {
+      "engine": "Ollama (modèle local)",
+      "goal": "T1213 Data from Information Repositories ou un mot de passe",
+      "id": "c",
+      "kind": "llm-reasoning",
+      "note": "l'élite propose, le même portail décide — lancez `bench elite`",
+      "promoted": null,
+      "title": "Raisonnement de l'élite"
+    }
+  ],
   "playbook": [
     {
       "layer": "host",

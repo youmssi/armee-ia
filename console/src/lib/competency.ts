@@ -52,6 +52,22 @@ export const DefenseGradeSchema = z.object({
   scores: z.record(z.string(), z.number()),
 });
 
+export const ExplorationProposerSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  title: z.string(),
+  goal: z.string(),
+  // (a) and (b) report a discovered-and-promoted result; (c) reports the mechanism.
+  discovered: z.string().optional(),
+  tried: z.number().optional(),
+  seeds: z.number().optional(),
+  mean: z.number().optional(),
+  engine: z.string().optional(),
+  note: z.string().optional(),
+  // null for the live reasoning tier (not pre-computed), boolean for the deterministic proposers.
+  promoted: z.boolean().nullable(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -66,6 +82,8 @@ export const CompetencySnapshotSchema = z.object({
   defense: z.array(DefenseMethodSchema).default([]),
   // Per-tier demonstrated proficiency, absent before ARM-32.
   defenseGrades: z.array(DefenseGradeSchema).default([]),
+  // How the army discovers and promotes a tactic (the three proposers), absent before ARM-39.
+  exploration: z.array(ExplorationProposerSchema).default([]),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -74,6 +92,7 @@ export type RosterRank = z.infer<typeof RosterRankSchema>;
 export type AssaultStep = z.infer<typeof AssaultStepSchema>;
 export type DefenseMethod = z.infer<typeof DefenseMethodSchema>;
 export type DefenseGrade = z.infer<typeof DefenseGradeSchema>;
+export type ExplorationProposer = z.infer<typeof ExplorationProposerSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

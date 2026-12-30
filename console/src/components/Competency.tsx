@@ -118,6 +118,48 @@ export function Competency({ snapshot }: CompetencyProps) {
         </table>
       )}
 
+      {snapshot.exploration.length > 0 && (
+        <>
+          <h2>Comment l&apos;armée découvre</h2>
+          <p className="muted">
+            Une seule boucle d&apos;exploration, trois proposeurs enfichables ; le même portail
+            multi-graines décide. Les deux premiers sont déterministes — leur découverte est calculée
+            ici ; l&apos;élite raisonne via un modèle local.
+          </p>
+          <div className="props">
+            {snapshot.exploration.map((p) => (
+              <div className="prop" key={p.id} data-proposer={p.id}>
+                <div className="prop-head">
+                  <span className="prop-tag">({p.id})</span>
+                  <span className="prop-title">{p.title}</span>
+                  {p.promoted === null ? (
+                    <span className="prop-live">enfichable</span>
+                  ) : p.promoted ? (
+                    <span className="grad">promu</span>
+                  ) : (
+                    <span className="bad">refusé</span>
+                  )}
+                </div>
+                <div className="muted-cell prop-goal">{p.goal}</div>
+                {p.discovered ? (
+                  <div className="prop-found">
+                    <code className="mid">{p.discovered}</code>
+                    <span className="muted-cell">
+                      {" "}
+                      · {p.tried} essai(s), {p.seeds} graines, moyenne {p.mean}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="muted-cell prop-found">
+                    {p.engine} — {p.note}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       <h2>Les rangs et leurs compétences</h2>
       <p className="muted">
         Chaque rang maîtrise un socle ; l&apos;élite les maîtrise presque toutes et n&apos;est
