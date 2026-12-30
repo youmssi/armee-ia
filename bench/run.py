@@ -1377,7 +1377,15 @@ def cmd_emit(args):
         opener.open(req).read()
 
     def finish():
-        req = urllib.request.Request(f"{base}/v1/runs/{rid}/finish", data=b"", method="POST")
+        # Carry the run's outcome (treasure_intact, detected, ...) so the général's roll-up
+        # shows how the run ended, not only its event counts.
+        payload = json.dumps({"measures": episode.get("measures", {})}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base}/v1/runs/{rid}/finish",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         opener.open(req).read()
 
     count = emit_episode(episode, post, finish, speed=args.speed)

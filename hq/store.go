@@ -16,7 +16,7 @@ import (
 type Store interface {
 	CreateRun(id, scenario, defense string) error
 	AppendEvent(id string, ev Event) error
-	FinishRun(id string) error
+	FinishRun(id string, measures map[string]float64) error
 	LoadAll() ([]StoredRun, error)
 	Delete(id string) error
 }
@@ -28,6 +28,7 @@ type StoredRun struct {
 	Defense  string
 	Status   string
 	Events   []Event
+	Measures map[string]float64
 }
 
 // FileStore keeps one append-only JSONL file per run under a directory. Each line is
@@ -64,11 +65,12 @@ func (s *FileStore) path(id string) (string, error) {
 }
 
 type fileLine struct {
-	K        string          `json:"k"` // "meta" | "ev" | "st"
-	Scenario string          `json:"scenario,omitempty"`
-	Defense  string          `json:"defense,omitempty"`
-	Status   string          `json:"status,omitempty"`
-	D        json.RawMessage `json:"d,omitempty"`
+	K        string             `json:"k"` // "meta" | "ev" | "st"
+	Scenario string             `json:"scenario,omitempty"`
+	Defense  string             `json:"defense,omitempty"`
+	Status   string             `json:"status,omitempty"`
+	D        json.RawMessage    `json:"d,omitempty"`
+	Measures map[string]float64 `json:"measures,omitempty"`
 }
 
 func (s *FileStore) appendLine(id string, line fileLine) error {
@@ -101,9 +103,10 @@ func (s *FileStore) AppendEvent(id string, ev Event) error {
 	return s.appendLine(id, fileLine{K: "ev", D: ev})
 }
 
-// FinishRun appends the finish marker.
-func (s *FileStore) FinishRun(id string) error {
-	return s.appendLine(id, fileLine{K: "st", Status: statusDone})
+// FinishRun appends the finish marker, carrying the run's outcome measures so a reload
+// knows how the run ended, not just that it did.
+func (s *FileStore) FinishRun(id string, measures map[string]float64) error {
+	return s.appendLine(id, fileLine{K: "st", Status: statusDone, Measures: measures})
 }
 
 // Delete removes a run's file. A missing file is not an error (already gone).
@@ -189,6 +192,9 @@ func (s *FileStore) readRun(id, path string) (StoredRun, error) {
 		case "st":
 			if line.Status != "" {
 				run.Status = line.Status
+			}
+			if line.Measures != nil {
+				run.Measures = line.Measures
 			}
 		}
 	}

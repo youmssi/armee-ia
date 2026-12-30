@@ -51,7 +51,7 @@ func TestSubscribeAfterFinishHasNoLiveChannel(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R1-scan", "none")
 	run.Append(json.RawMessage(`{"type":"scan"}`))
-	run.Finish()
+	run.Finish(nil)
 
 	replay, live, cancel := run.Subscribe()
 	defer cancel()
@@ -66,10 +66,22 @@ func TestSubscribeAfterFinishHasNoLiveChannel(t *testing.T) {
 	}
 }
 
+func TestFinishCarriesMeasuresIntoTheSummary(t *testing.T) {
+	hub := NewHub()
+	run := hub.Ensure("r", "R3b-adaptive", "none")
+	run.Append(json.RawMessage(`{"type":"auth_ok","host":"ws1"}`))
+	run.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 0.0})
+
+	sum := run.Summary()
+	if sum.Measures["treasure_intact"] != 1.0 || sum.Measures["detected"] != 0.0 {
+		t.Fatalf("summary measures = %+v, want treasure_intact=1 detected=0", sum.Measures)
+	}
+}
+
 func TestAppendAfterFinishIsIgnored(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R1-scan", "none")
-	run.Finish()
+	run.Finish(nil)
 	run.Append(json.RawMessage(`{"type":"late"}`))
 	if n := run.Info().Events; n != 0 {
 		t.Fatalf("append after finish should be dropped, got %d events", n)
