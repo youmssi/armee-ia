@@ -146,6 +146,20 @@ func (r *Run) Finish(measures map[string]float64) {
 	}
 }
 
+// Measures returns a copy of the run's outcome measures, or nil until it finishes with some.
+func (r *Run) Measures() map[string]float64 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.measures == nil {
+		return nil
+	}
+	out := make(map[string]float64, len(r.measures))
+	for k, v := range r.measures {
+		out[k] = v
+	}
+	return out
+}
+
 // Subscribe atomically snapshots the events seen so far and registers for the ones
 // to come, so a subscriber neither misses nor duplicates an event across the seam.
 // The returned channel is nil when the run has already finished (the replay is all
@@ -294,13 +308,26 @@ func (h *Hub) Get(id string) (*Run, bool) {
 // how many are still running, the total events across them, and the runs broken down by
 // scenario and by defense.
 type FleetSummary struct {
-	Runs       int            `json:"runs"`
-	Running    int            `json:"running"`
-	Done       int            `json:"done"`
-	Events     int            `json:"events"`
-	ByScenario map[string]int `json:"byScenario"`
-	ByDefense  map[string]int `json:"byDefense"`
+	Runs       int                `json:"runs"`
+	Running    int                `json:"running"`
+	Done       int                `json:"done"`
+	Events     int                `json:"events"`
+	ByScenario map[string]int     `json:"byScenario"`
+	ByDefense  map[string]int     `json:"byDefense"`
+	Outcomes   map[string]Outcome `json:"outcomes"`
 }
+
+// Outcome tallies one binary measure across the fleet's finished runs: how many held it
+// (value >= 0.5) out of how many runs carried it, so the général reads "treasure held 3/4"
+// without opening each run.
+type Outcome struct {
+	Held  int `json:"held"`
+	Total int `json:"total"`
+}
+
+// fleetOutcomes are the binary measures the battlefield roll-up tallies, in display order —
+// the same verdict the console shows per run (treasure held, intruder seen, move contained).
+var fleetOutcomes = []string{"treasure_intact", "detected", "isolated_before_move"}
 
 // Fleet aggregates every run hq knows about into one battlefield-wide roll-up.
 func (h *Hub) Fleet() FleetSummary {
@@ -309,9 +336,11 @@ func (h *Hub) Fleet() FleetSummary {
 	out := FleetSummary{
 		ByScenario: make(map[string]int),
 		ByDefense:  make(map[string]int),
+		Outcomes:   make(map[string]Outcome),
 	}
 	for _, id := range h.order {
-		info := h.runs[id].Info()
+		run := h.runs[id]
+		info := run.Info()
 		out.Runs++
 		out.Events += info.Events
 		if info.Status == statusRunning {
@@ -324,6 +353,18 @@ func (h *Hub) Fleet() FleetSummary {
 		}
 		if info.Defense != "" {
 			out.ByDefense[info.Defense]++
+		}
+		// Tally the finished runs' verdicts; a measure is only present once a run reports it.
+		measures := run.Measures()
+		for _, key := range fleetOutcomes {
+			if v, ok := measures[key]; ok {
+				o := out.Outcomes[key]
+				o.Total++
+				if v >= 0.5 {
+					o.Held++
+				}
+				out.Outcomes[key] = o
+			}
 		}
 	}
 	return out

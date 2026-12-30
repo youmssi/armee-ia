@@ -8,6 +8,36 @@ export interface FleetRollupProps {
   fetcher?: FleetFetcher;
 }
 
+const OUTCOME_LABELS: Record<string, string> = {
+  treasure_intact: "Trésor tenu",
+  detected: "Intrus repéré",
+  isolated_before_move: "Mouvement contenu",
+};
+
+/** The battlefield verdict: for each binary outcome, how many finished runs held it. Green when
+ * a majority of the runs that faced it held, red otherwise — the général's win/loss at a glance. */
+function Outcomes({ outcomes }: { outcomes: Record<string, { held: number; total: number }> }) {
+  const rows = Object.keys(OUTCOME_LABELS)
+    .filter((k) => k in outcomes)
+    .map((k) => {
+      const o = outcomes[k];
+      const good = o.held * 2 >= o.total;
+      return (
+        <span className="fleet-outcome" key={k} data-outcome={k} data-good={good}>
+          <span className="fleet-outcome-dot" />
+          {OUTCOME_LABELS[k]} <b>{`${o.held}/${o.total}`}</b>
+        </span>
+      );
+    });
+  if (rows.length === 0) return null;
+  return (
+    <span className="fleet-row">
+      <span className="fleet-lead">verdict</span>
+      <span className="fleet-outcomes">{rows}</span>
+    </span>
+  );
+}
+
 function Chips({ counts }: { counts: Record<string, number> }) {
   const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   return (
@@ -49,6 +79,7 @@ export function FleetRollup({ url, fetcher }: FleetRollupProps) {
         </span>
       </div>
       <div className="fleet-breakdowns">
+        {fleet.outcomes && <Outcomes outcomes={fleet.outcomes} />}
         <span className="fleet-row">
           <span className="fleet-lead">par scénario</span>
           <Chips counts={fleet.byScenario} />

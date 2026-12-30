@@ -67,4 +67,5 @@ starts only when its dependencies are merged.
 | [ARM-58](ARM-58-adaptive-live-capture.md) | the adaptive adversary, captured live on the containerized lab | 7 | done |
 | [ARM-59](ARM-59-hq-outcome.md) | the outcome reaches hq: the général sees how a run ended | 7 | done |
 | [ARM-60](ARM-60-console-verdict.md) | the général reads the verdict: a run's outcome in the command view | 7 | done |
-| [ARM-61](ARM-61-ci-gates.md) | green the CI gates: ruff format and the Refs trailer | 7 | in review |
+| [ARM-61](ARM-61-ci-gates.md) | green the CI gates: ruff format and the Refs trailer | 7 | done |
+| [ARM-62](ARM-62-fleet-outcome.md) | the battlefield verdict: fleet-wide outcomes in the général's view | 7 | in review |

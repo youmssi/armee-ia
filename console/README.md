@@ -39,7 +39,8 @@ same model backs the generated static snapshot (`python -m bench view`).
   finished it leads with a **verdict** — treasure held, intruder seen, move contained — read
   from the run's outcome measures. Above the map, a
   **fleet roll-up** (from `GET /v1/summary`) surveys the whole battlefield: how many runs, how
-  many live, total events, and the runs by scenario and by defense.
+  many live, total events, the runs by scenario and by defense, and a **verdict** row tallying
+  the finished runs' outcomes (treasure held, intruder seen, move contained) as held/total.
 - The army's competence, from the snapshot the bench writes (`python -m bench console-data`): the
   catalogue of methods (which are graduated), the ranks and what each masters, and an assault
   showing how the hierarchy covers an objective — escalating the hard methods to the elite. Filter
