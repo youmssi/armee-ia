@@ -303,6 +303,30 @@ ol.log .when {
   font-size: 12px;
 }
 
+.livemap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #9fb2d4;
+}
+
+.livemap-bar select {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #0f1830;
+  border: 1px solid #22304d;
+  color: #cdd9ef;
+  cursor: pointer;
+}
+
+.livemap-bar select:hover {
+  border-color: #3a4f7a;
+}
+
 .comp-filter {
   display: flex;
   flex-wrap: wrap;

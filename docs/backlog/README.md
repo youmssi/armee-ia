@@ -41,4 +41,5 @@ starts only when its dependencies are merged.
 | [ARM-32](ARM-32-defender-grades.md) | Grade each defender tier on its eligible measures | 7 | done |
 | [ARM-33](ARM-33-containment-grade.md) | Grade containment from a real Caldera run | 7 | done |
 | [ARM-34](ARM-34-proposer-llm.md) | Proposer (c): the elite's LLM reasoning | 7 | done |
-| [ARM-35](ARM-35-console-interactive.md) | Interactive console panels (filter, open a ground) | 7 | in review |
+| [ARM-35](ARM-35-console-interactive.md) | Interactive console panels (filter, open a ground) | 7 | done |
+| [ARM-36](ARM-36-live-map-replay.md) | Replay an episode on the live map | 7 | in review |
