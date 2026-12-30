@@ -995,6 +995,59 @@ def cmd_explore(args):
     return 0
 
 
+def cmd_elite(args):
+    """Proposer (c): the elite's LLM proposes passwords; the same measured gate decides (ADR-024).
+
+    The reasoning tier (an LLM, local via Ollama) proposes candidates; the engine runs them over
+    the same synthetic login terrain as proposer (a) and promotes only what survives the gate.
+    """
+    sys.path.insert(0, str(LAB / "attacker"))
+    from bench.catalogue import validate_tactic
+    from bench.proposer_llm import LLMProposer
+    from toolkit import Toolkit  # noqa: E402
+
+    secret = "hunter2"  # the terrain's weak account; the elite must reason its way to it
+
+    class _Session:
+        def send(self, line):
+            return "OK" if line == f"LOGIN dave {secret}" else "login refused"
+
+    def evaluate(password, seed):
+        toolkit = Toolkit(lambda *a, **k: None, lambda host: _Session(), lambda host, port: True)
+        reply = toolkit.run("login", host="ws2", user="dave", password=password)
+        return 1.0 if reply == "logged in" else 0.0
+
+    if args.fake:
+        proposer = LLMProposer(client=lambda prompt: '["letmein", "hunter2", "root"]')
+    else:
+        proposer = LLMProposer(model=args.model)
+
+    goal = (
+        "List common weak passwords to try first in a dictionary attack on an authorized lab "
+        "account: everyday choices and well-known meme passwords such as the classic 'hunter2'."
+    )
+    print("Exploration — proposer (c), the elite's LLM reasoning (ADR-024)\n")
+    print(f"  model        {'fake (offline)' if args.fake else proposer.model}")
+    try:
+        candidates = proposer.propose(goal)
+    except Exception as exc:  # noqa: BLE001 (report any endpoint failure plainly)
+        print(f"  endpoint unreachable: {exc}")
+        print("  start a local model (`ollama serve` + `ollama pull`) or pass --fake")
+        return 1
+
+    print(f"  proposed     {candidates}")
+    working = next((c for c in candidates if evaluate(c, 0) == 1.0), None)
+    if working is None:
+        print("\n  REFUSED: none of the proposed candidates logged in")
+        return 0
+    gate = validate_tactic([evaluate(working, s) for s in range(3)])
+    print(f"  discovered   password={working!r}")
+    print(f"  validation   {gate['seeds']} seeds, mean {gate['mean']}\n")
+    print("  PROMOTED: the elite's proposal survived the gate" if gate["passed"]
+          else "  REFUSED: did not survive the gate")
+    return 0
+
+
 def cmd_plan(args):
     """Demonstrate proposer (b): discover the attack chain through the catalogue (ADR-024).
 
@@ -1366,6 +1419,11 @@ def main(argv=None):
 
     dg = sub.add_parser("defender-grades", help="grade each defense tier on its eligible measures")
     dg.set_defaults(func=cmd_defender_grades)
+
+    el = sub.add_parser("elite", help="proposer (c): the elite LLM proposes; the gate decides")
+    el.add_argument("--model", default="qwen2.5:0.5b", help="local Ollama model")
+    el.add_argument("--fake", action="store_true", help="offline: use a canned proposal, no model")
+    el.set_defaults(func=cmd_elite)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(

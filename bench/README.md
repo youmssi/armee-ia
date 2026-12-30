@@ -129,6 +129,12 @@ posture counts only on a scenario where its measure is [eligible](scenarios.yaml
 attack never reached never counts as mastery. The no-defence tier masters nothing; the reference tier
 demonstrates five of the six postures.
 
+The exploration engine's third proposer is the reasoning tier: `python -m bench elite` has a local
+LLM (Ollama) *propose* candidates, which the same multi-seed gate then decides — the elite proposes,
+the measurement promotes. `--fake` runs it offline with a canned proposal; `--model <name>` uses a
+local model. The client is injected, so the engine never depends on a specific model and the tests
+need none.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule
