@@ -896,6 +896,35 @@ def cmd_catalogue(args):
     return 0
 
 
+def cmd_defense_catalogue(args):
+    """Render the defender's catalogue and check it is sound (ARM-30, ADR-023 mirrored)."""
+    from bench.defense import defender_competency, load_defense_catalogue
+
+    cat = load_defense_catalogue()
+    print("Catalogue of defensive methods (ADR-023, defender side)\n")
+    for m in cat.methods():
+        print(
+            f"    {m['id']:<13} {m['name']:<22} [{m['layer']}]  "
+            f"posture={m['posture']:<10} measure={m['measure']}  train={m['training_ground']}"
+        )
+    problems = cat.check_integrity()
+    print()
+    if problems:
+        for p in problems:
+            print(f"  PROBLEM: {p}")
+        return 1
+    print(f"  sound: {len(cat.methods())} methods, every one graded by a real measure\n")
+
+    # Visible proof: a fully-defended run masters the postures; an undefended one masters none.
+    defended = {m["measure"]: (1.0 if m["grade"] == "ratio" else 9.0) for m in cat.methods()}
+    undefended = {m["measure"]: 0.0 for m in cat.methods()}
+    mastered = [k for k, v in defender_competency(defended, cat).items() if v >= 0.7]
+    none = [k for k, v in defender_competency(undefended, cat).items() if v >= 0.7]
+    print(f"  defended run masters:   {', '.join(mastered) or '—'}")
+    print(f"  undefended run masters: {', '.join(none) or '—'}")
+    return 0
+
+
 def cmd_explore(args):
     """Demonstrate proposer (a): search a login password space on a synthetic terrain (ADR-024).
 
@@ -1307,6 +1336,9 @@ def main(argv=None):
 
     cd = sub.add_parser("console-data", help="write the console's competency snapshot JSON")
     cd.set_defaults(func=cmd_console_data)
+
+    df = sub.add_parser("defense-catalogue", help="render the defender's methods; check it sound")
+    df.set_defaults(func=cmd_defense_catalogue)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(

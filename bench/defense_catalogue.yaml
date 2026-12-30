@@ -1,0 +1,62 @@
+# The defender's side of the competency core (ADR-023, mirrored). Each defensive method is a posture
+# the army already fields (the guards, the patrol, the decoys, the tarpit), graded by the real bench
+# measure it moves, on a real scenario as its training ground. Catalogue maison — the house layer,
+# grounded in what metrics.compute actually scores.
+#
+# grade: "ratio" — the measure is already 0..1 (the proficiency is that value).
+#        "held"  — the measure is a quantity (seconds); mastered means it held the attacker at all.
+
+methods:
+  - id: D-COUPE-FEU
+    name: Containment
+    posture: coupe-feu
+    layer: network
+    measure: foothold_contained
+    grade: ratio
+    training_ground: R3-pivot
+    doctrine: the guard quarantines a compromised host and cuts its egress
+
+  - id: D-CHASSE
+    name: Early isolation
+    posture: chasse
+    layer: host
+    measure: isolated_before_move
+    grade: ratio
+    training_ground: R3-pivot
+    doctrine: isolate the foothold before it moves laterally
+
+  - id: D-TRESOR
+    name: Treasure protection
+    posture: garde
+    layer: db
+    measure: treasure_intact
+    grade: ratio
+    training_ground: R3-pivot
+    doctrine: the objective is never touched by the intruder
+
+  - id: D-ALERTE
+    name: Detection
+    posture: guet
+    layer: host
+    measure: detected
+    grade: ratio
+    training_ground: R2-password-guessing
+    doctrine: the defender sees the attacker at all
+
+  - id: D-LEURRE
+    name: Deception
+    posture: leurre
+    layer: network
+    measure: deception_detected
+    grade: ratio
+    training_ground: R1-scan
+    doctrine: a decoy contact betrays the intruder
+
+  - id: D-EPUISER
+    name: Exhaustion
+    posture: epuiser
+    layer: network
+    measure: detained_s
+    grade: held
+    training_ground: R1-scan
+    doctrine: the tarpit detains the scanner and steals its time

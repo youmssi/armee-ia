@@ -119,6 +119,11 @@ that cannot cover an objective, validates the missing chain through the explorat
 the unit on it — the soldier goes from gaps on the whole pivot/loot/exfil chain to mounting the
 assault itself. Discover, measure, learn: the self-improving army.
 
+The same core mirrors onto the defender: `python -m bench defense-catalogue` lists the defensive
+postures the army fields (containment, early isolation, treasure protection, detection, deception,
+exhaustion), each graded by the real measure it moves — so a defending unit earns proficiency from a
+defended run, just as the attacker side earns it on a training ground.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule
