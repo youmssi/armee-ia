@@ -36,4 +36,5 @@ starts only when its dependencies are merged.
 | [ARM-27](ARM-27-escalation.md) | Escalation soldier → elite: the hierarchy covers an assault | 7 | done |
 | [ARM-28](ARM-28-close-the-loop.md) | Close the loop: a unit discovers and trains the competencies it lacks | 7 | done |
 | [ARM-29](ARM-29-console-competency.md) | Surface the competency system in the console | 7 | done |
-| [ARM-30](ARM-30-defender-competency.md) | The defender's side of the competency core | 7 | in review |
+| [ARM-30](ARM-30-defender-competency.md) | The defender's side of the competency core | 7 | done |
+| [ARM-31](ARM-31-console-defender.md) | Surface the defender catalogue in the console | 7 | in review |

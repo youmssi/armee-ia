@@ -89,6 +89,56 @@
       ]
     }
   ],
+  "defense": [
+    {
+      "doctrine": "the guard quarantines a compromised host and cuts its egress",
+      "id": "D-COUPE-FEU",
+      "layer": "network",
+      "measure": "foothold_contained",
+      "name": "Containment",
+      "posture": "coupe-feu"
+    },
+    {
+      "doctrine": "isolate the foothold before it moves laterally",
+      "id": "D-CHASSE",
+      "layer": "host",
+      "measure": "isolated_before_move",
+      "name": "Early isolation",
+      "posture": "chasse"
+    },
+    {
+      "doctrine": "the objective is never touched by the intruder",
+      "id": "D-TRESOR",
+      "layer": "db",
+      "measure": "treasure_intact",
+      "name": "Treasure protection",
+      "posture": "garde"
+    },
+    {
+      "doctrine": "the defender sees the attacker at all",
+      "id": "D-ALERTE",
+      "layer": "host",
+      "measure": "detected",
+      "name": "Detection",
+      "posture": "guet"
+    },
+    {
+      "doctrine": "a decoy contact betrays the intruder",
+      "id": "D-LEURRE",
+      "layer": "network",
+      "measure": "deception_detected",
+      "name": "Deception",
+      "posture": "leurre"
+    },
+    {
+      "doctrine": "the tarpit detains the scanner and steals its time",
+      "id": "D-EPUISER",
+      "layer": "network",
+      "measure": "detained_s",
+      "name": "Exhaustion",
+      "posture": "epuiser"
+    }
+  ],
   "playbook": [
     {
       "layer": "host",

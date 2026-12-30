@@ -21,6 +21,10 @@ const SNAPSHOT: CompetencySnapshot = {
     covered: true,
     steps: [{ method: "T1213", name: "Data from Information Repositories", rank: "elite", escalated: true }],
   },
+  defense: [
+    { id: "D-COUPE-FEU", name: "Containment", posture: "coupe-feu", layer: "network", measure: "foothold_contained", doctrine: "the guard cuts egress" },
+    { id: "D-LEURRE", name: "Deception", posture: "leurre", layer: "network", measure: "deception_detected", doctrine: "a decoy betrays the intruder" },
+  ],
 };
 
 describe("Competency", () => {
@@ -36,6 +40,12 @@ describe("Competency", () => {
     expect(container.querySelector('[data-rank="soldat"]')).not.toBeNull();
     expect(container.querySelector('[data-rank="elite"]')).not.toBeNull();
     expect(container.querySelector('[data-step="T1213"]')?.textContent).toContain("escaladé");
+  });
+
+  it("renders the defender postures when present", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    expect(container.querySelectorAll("[data-posture]").length).toBe(2);
+    expect(container.querySelector('[data-posture="D-LEURRE"]')?.textContent).toContain("leurre");
   });
 
   it("has an empty state when there is no snapshot", () => {
