@@ -1343,6 +1343,37 @@ def cmd_episode(args):
     return 0
 
 
+def cmd_emit(args):
+    """Stream a captured episode to hq as a live run (ARM-44), paced by its own
+    timestamps, so the console can watch a real run unfold on the live surface."""
+    import urllib.request
+    from urllib.parse import urlencode
+
+    from bench.emit import emit_episode, run_id
+
+    episode = json.loads(Path(args.episode).read_text(encoding="utf-8"))
+    base = args.hq.rstrip("/")
+    rid = run_id(episode)
+    query = urlencode({"scenario": episode["scenario"], "defense": episode["defense"]})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def post(event):
+        req = urllib.request.Request(
+            f"{base}/v1/runs/{rid}/events?{query}",
+            data=json.dumps(event).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        opener.open(req).read()
+
+    def finish():
+        req = urllib.request.Request(f"{base}/v1/runs/{rid}/finish", data=b"", method="POST")
+        opener.open(req).read()
+
+    count = emit_episode(episode, post, finish, speed=args.speed)
+    print(f"emitted {count} events to {base} as run {rid}")
+    return 0
+
+
 def cmd_episode_real(args):
     """Capture each real-terrain scenario once, whole, for the console to replay (ARM-20).
 
@@ -1527,6 +1558,12 @@ def main(argv=None):
     ep.add_argument("--engine", choices=sorted(ENGINES), default="docker")
     ep.add_argument("--keep-lab", action="store_true", help="leave the lab running")
     ep.set_defaults(func=cmd_episode)
+
+    em = sub.add_parser("emit", help="stream a captured episode to hq as a live run (ADR-025)")
+    em.add_argument("episode", help="path to an episodes/*.json file")
+    em.add_argument("--hq", default="http://localhost:8081", help="hq base URL")
+    em.add_argument("--speed", type=float, default=1.0, help="playback speed (1.0 = real time)")
+    em.set_defaults(func=cmd_emit)
 
     args = parser.parse_args(argv)
     return args.func(args)
