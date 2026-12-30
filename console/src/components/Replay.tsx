@@ -24,10 +24,13 @@ function describe(
   return `${event.type}${arrow ? ` (${arrow})` : ""}${rule}`;
 }
 
+const SPEEDS = [0.5, 1, 2, 4] as const;
+
 export function Replay({ episode, topology }: ReplayProps) {
   const duration = episode.duration_s || 0.001;
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const frame = useRef<number | null>(null);
   const last = useRef(0);
 
@@ -35,7 +38,7 @@ export function Replay({ episode, topology }: ReplayProps) {
     if (!playing) return;
     last.current = performance.now();
     const tick = (now: number) => {
-      const dt = (now - last.current) / 1000;
+      const dt = ((now - last.current) / 1000) * speed;
       last.current = now;
       setT((prev) => {
         const next = prev + dt;
@@ -51,7 +54,7 @@ export function Replay({ episode, topology }: ReplayProps) {
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
     };
-  }, [playing, duration]);
+  }, [playing, duration, speed]);
 
   const toggle = useCallback(() => {
     setT((prev) => (prev >= duration ? 0 : prev));
@@ -93,6 +96,19 @@ export function Replay({ episode, topology }: ReplayProps) {
         />
         <span className="clock">
           {t.toFixed(1)} / {duration.toFixed(1)} s
+        </span>
+        <span className="speeds" role="group" aria-label="Vitesse de lecture">
+          {SPEEDS.map((s) => (
+            <button
+              type="button"
+              key={s}
+              className={s === speed ? "spd spd-on" : "spd"}
+              aria-pressed={s === speed}
+              onClick={() => setSpeed(s)}
+            >
+              {s}×
+            </button>
+          ))}
         </span>
       </div>
 

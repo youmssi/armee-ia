@@ -36,7 +36,7 @@ same model backs the generated static snapshot (`python -m bench view`).
 
 ## Where it is going
 
-- Speed controls and a smoother attacker-path animation; real-terrain episodes.
+- A smoother attacker-path animation; the elite's reasoning (proposers) surfaced in the console.
 - When the headquarters (`hq`) streams live, the same app binds to that stream.
 - Types from the project's protobuf contracts; a validation boundary only where input is
   untrusted.
