@@ -1020,6 +1020,15 @@ def cmd_promote(args):
     return 0
 
 
+def cmd_console_data(args):
+    """Write the console's competency snapshot (catalogue, playbook, roster, assault) as JSON."""
+    from bench.console_data import SNAPSHOT_PATH, render_snapshot
+
+    SNAPSHOT_PATH.write_text(render_snapshot(), encoding="utf-8")
+    print(f"wrote {SNAPSHOT_PATH}")
+    return 0
+
+
 def cmd_campaign(args):
     """Close the loop: a unit discovers and trains the competencies it lacks for an objective,
     until it can mount the assault itself (ADR-024, ADR-023)."""
@@ -1295,6 +1304,9 @@ def main(argv=None):
     cm.add_argument("--objective", default="T1213", help="the objective the unit aims to cover")
     cm.add_argument("--unit", default="soldat", help="the unit that trains up")
     cm.set_defaults(func=cmd_campaign)
+
+    cd = sub.add_parser("console-data", help="write the console's competency snapshot JSON")
+    cd.set_defaults(func=cmd_console_data)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
