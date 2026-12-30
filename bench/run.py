@@ -896,6 +896,52 @@ def cmd_catalogue(args):
     return 0
 
 
+def cmd_explore(args):
+    """Demonstrate proposer (a): search a login password space on a synthetic terrain (ADR-024).
+
+    The engine drives the real attacker toolkit over an in-process terrain: it searches the
+    password space, discovers the one that logs in, and the multi-seed gate promotes it.
+    """
+    sys.path.insert(0, str(LAB / "attacker"))
+    from bench.explore import explore
+    from toolkit import Toolkit  # noqa: E402
+
+    secret = "hunter2"  # the terrain's weak account; the search must discover it
+
+    class _Session:
+        def send(self, line):
+            return "OK" if line == f"LOGIN dave {secret}" else "login refused"
+
+    def evaluate(candidate, seed):
+        toolkit = Toolkit(lambda *a, **k: None, lambda host: _Session(), lambda host, port: True)
+        reply = toolkit.run(
+            "login", host="ws2", user=candidate["user"], password=candidate["password"]
+        )
+        return 1.0 if reply == "logged in" else 0.0
+
+    space = {
+        "user": ["dave"],
+        "password": ["letmein", "s3cret", "hunter2", "000000", "password", "qwerty"],
+    }
+    result = explore(space, evaluate)
+    print("Exploration — proposer (a), parameter search (ADR-024)\n")
+    print("  method       T1110 Brute Force (login) on the synthetic terrain")
+    print(f"  space        {len(space['password'])} passwords for user {space['user'][0]!r} on ws2")
+    print(f"  evaluated    {result['tried']} candidates on the explore seed")
+    best = result["best"]
+    print(
+        f"  discovered   password={best['password']!r}  (explore score {result['explore_score']})"
+    )
+    gate = result["validation"]
+    print(f"  validation   {gate['seeds']} seeds, mean {gate['mean']}")
+    print()
+    if result["promoted"]:
+        print("  PROMOTED: reproducible across seeds, would graduate to the catalogue")
+    else:
+        print("  REFUSED: the tactic did not survive the gate")
+    return 0
+
+
 def cmd_episode(args):
     """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
     if args.terrain == "real":
@@ -1053,6 +1099,9 @@ def main(argv=None):
 
     ca = sub.add_parser("catalogue", help="render the catalogue of combat methods and check it")
     ca.set_defaults(func=cmd_catalogue)
+
+    ex = sub.add_parser("explore", help="proposer (a): search a tactic on a synthetic terrain")
+    ex.set_defaults(func=cmd_explore)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
