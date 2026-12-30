@@ -25,9 +25,7 @@ def http_client(prompt, *, endpoint=DEFAULT_ENDPOINT, model=DEFAULT_MODEL, timeo
             "stream": False,
         }
     ).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint, data=body, headers={"Content-Type": "application/json"}
-    )
+    req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (local endpoint)
         data = json.load(resp)
     return data["choices"][0]["message"]["content"]

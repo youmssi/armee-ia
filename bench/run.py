@@ -950,7 +950,7 @@ def cmd_defender_grades(args):
 
     postures = [m["id"] for m in cat.methods()]
     print("Defender proficiency by tier (best demonstrated on an eligible ground)\n")
-    print(f"    {'tier':<12} " + "  ".join(p.replace('D-', '') for p in postures))
+    print(f"    {'tier':<12} " + "  ".join(p.replace("D-", "") for p in postures))
     for tier in sorted(grades):
         cells = []
         for p in postures:
@@ -1106,8 +1106,11 @@ def cmd_elite(args):
     gate = validate_tactic([evaluate(working, s) for s in range(3)])
     print(f"  discovered   password={working!r}")
     print(f"  validation   {gate['seeds']} seeds, mean {gate['mean']}\n")
-    print("  PROMOTED: the elite's proposal survived the gate" if gate["passed"]
-          else "  REFUSED: did not survive the gate")
+    print(
+        "  PROMOTED: the elite's proposal survived the gate"
+        if gate["passed"]
+        else "  REFUSED: did not survive the gate"
+    )
     return 0
 
 
@@ -1169,8 +1172,10 @@ def cmd_promote(args):
             episode = real_one_episode(lab, scenario, base_seed + rep, "none", args.settle)
             reached = method_reached(episode["groundtruth"], args.method)
             scores.append(1.0 if reached else 0.0)
-            print(f"  seed {base_seed + rep}: {'landed ' + args.method if reached else 'failed'}",
-                  flush=True)
+            print(
+                f"  seed {base_seed + rep}: {'landed ' + args.method if reached else 'failed'}",
+                flush=True,
+            )
     finally:
         if not args.keep_lab:
             lab.down()
@@ -1178,8 +1183,10 @@ def cmd_promote(args):
     entry = playbook_entry(
         args.method, cat, terrain="real", scores=scores, min_seeds=args.min_seeds
     )
-    print(f"\n  {entry['method']} {entry['name']} on the real terrain: "
-          f"{entry['seeds']} seeds, proficiency {entry['proficiency']}")
+    print(
+        f"\n  {entry['method']} {entry['name']} on the real terrain: "
+        f"{entry['seeds']} seeds, proficiency {entry['proficiency']}"
+    )
     if entry["promoted"]:
         path = ROOT / "bench" / "playbooks.yaml"
         write_playbook(path, entry)
@@ -1224,8 +1231,9 @@ def cmd_campaign(args):
             f"Prerequisites: {prereqs}."
         )
         if args.fake:
-            proposer = LLMProposer(client=lambda prompt: json.dumps(["T1552.001", "T1090.001",
-                                                                      "T1213"]))
+            proposer = LLMProposer(
+                client=lambda prompt: json.dumps(["T1552.001", "T1090.001", "T1213"])
+            )
         else:
             proposer = LLMProposer(model=args.model)
         try:
@@ -1238,8 +1246,7 @@ def cmd_campaign(args):
     result = run_campaign(args.objective, unit, cat, plan=plan)
 
     print(f"Campaign: {args.unit!r} aims for {args.objective} {names.get(args.objective, '')}\n")
-    print(f"  plan source: {result['source']}"
-          + (f"  {' -> '.join(plan)}" if plan else ""))
+    print(f"  plan source: {result['source']}" + (f"  {' -> '.join(plan)}" if plan else ""))
     print(f"  required:    {', '.join(result['required'])}")
     print(f"  gaps before: {', '.join(result['gaps_before']) or '—'}")
     if result["promoted"]:
@@ -1306,8 +1313,10 @@ def cmd_train(args):
 
     print(f"Training {args.unit!r} on the playbook ({len(playbook)} graduated tactics)\n")
     for entry in playbook:
-        print(f"  {entry['method']} {entry['name']:<28} proficiency "
-              f"{sheet.proficiency_of(entry['method'])}")
+        print(
+            f"  {entry['method']} {entry['name']:<28} proficiency "
+            f"{sheet.proficiency_of(entry['method'])}"
+        )
     print(f"\n  mastered before: {', '.join(before) or '—'}")
     print(f"  mastered after:  {', '.join(sheet.mastered()) or '—'}")
     return 0

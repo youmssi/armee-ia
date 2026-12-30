@@ -21,8 +21,9 @@ from itertools import permutations, product
 from bench.catalogue import validate_tactic
 
 
-def _run_search(candidates, evaluate, key, *, explore_seeds, validate_seeds, min_seeds, threshold,
-                avoid):
+def _run_search(
+    candidates, evaluate, key, *, explore_seeds, validate_seeds, min_seeds, threshold, avoid
+):
     """The shared loop: score every candidate on the explore seeds, keep the best, then validate
     the best across the validate seeds and put it to the gate. `key(candidate)` makes a hashable
     identity (so `avoid` can skip, and a plan or a param dict both fit)."""
@@ -59,15 +60,27 @@ def parameter_candidates(space, *, limit=1000):
         yield dict(zip(keys, combo))
 
 
-def explore(space, evaluate, *, explore_seeds=(0,), validate_seeds=(1, 2, 3), min_seeds=3,
-            threshold=0.5, limit=1000, avoid=()):
+def explore(
+    space,
+    evaluate,
+    *,
+    explore_seeds=(0,),
+    validate_seeds=(1, 2, 3),
+    min_seeds=3,
+    threshold=0.5,
+    limit=1000,
+    avoid=(),
+):
     """Search a parameter `space` for a working tactic, then validate the best across seeds."""
     return _run_search(
         parameter_candidates(space, limit=limit),
         evaluate,
         lambda c: tuple(sorted(c.items())),
-        explore_seeds=explore_seeds, validate_seeds=validate_seeds,
-        min_seeds=min_seeds, threshold=threshold, avoid=avoid,
+        explore_seeds=explore_seeds,
+        validate_seeds=validate_seeds,
+        min_seeds=min_seeds,
+        threshold=threshold,
+        avoid=avoid,
     )
 
 
@@ -100,15 +113,28 @@ def plan_candidates(catalogue, target, *, limit=5000):
         yield list(order)
 
 
-def explore_plans(catalogue, target, evaluate, *, explore_seeds=(0,), validate_seeds=(1, 2, 3),
-                  min_seeds=3, threshold=0.5, limit=5000, avoid=()):
+def explore_plans(
+    catalogue,
+    target,
+    evaluate,
+    *,
+    explore_seeds=(0,),
+    validate_seeds=(1, 2, 3),
+    min_seeds=3,
+    threshold=0.5,
+    limit=5000,
+    avoid=(),
+):
     """Search the orderings of the methods that reach `target` for a working plan, then validate."""
     return _run_search(
         plan_candidates(catalogue, target, limit=limit),
         evaluate,
         tuple,
-        explore_seeds=explore_seeds, validate_seeds=validate_seeds,
-        min_seeds=min_seeds, threshold=threshold, avoid=avoid,
+        explore_seeds=explore_seeds,
+        validate_seeds=validate_seeds,
+        min_seeds=min_seeds,
+        threshold=threshold,
+        avoid=avoid,
     )
 
 

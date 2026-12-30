@@ -32,9 +32,7 @@ def test_emits_in_time_order_then_finishes_once():
             {"ts": 11.0, "type": "port_probe"},
         ]
     )
-    n = emit_episode(
-        ep, posted.append, lambda: finished.append(True), sleep=slept.append
-    )
+    n = emit_episode(ep, posted.append, lambda: finished.append(True), sleep=slept.append)
     assert n == 3
     assert [e["type"] for e in posted] == ["auth_ok", "port_probe", "decoy_contact"]
     assert finished == [True]

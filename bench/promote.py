@@ -20,9 +20,7 @@ def _technique_matches(recorded, method):
     if not recorded:
         return False
     return (
-        recorded == method
-        or recorded.startswith(method + ".")
-        or method.startswith(recorded + ".")
+        recorded == method or recorded.startswith(method + ".") or method.startswith(recorded + ".")
     )
 
 
