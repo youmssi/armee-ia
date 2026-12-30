@@ -1,6 +1,6 @@
 import { Competency } from "@/components/Competency";
+import { LiveMap } from "@/components/LiveMap";
 import { RunsList } from "@/components/RunsList";
-import { TerrainMap } from "@/components/TerrainMap";
 import { loadCompetency } from "@/lib/loadCompetency";
 import { loadEpisodes } from "@/lib/loadEpisodes";
 import { loadTopology } from "@/lib/loadTopology";
@@ -24,7 +24,7 @@ export default async function Home() {
         </p>
       </header>
 
-      <TerrainMap topology={topology} />
+      <LiveMap topology={topology} episodes={episodes} />
 
       <div className="legend">
         <div className="lrow">
@@ -55,8 +55,8 @@ export default async function Home() {
       <section className="runs-section">
         <h2>Runs capturés</h2>
         <p className="muted">
-          Chaque run d&apos;une attaque, capturé comme épisode. Bientôt : ouvrir un épisode et le
-          rejouer sur la carte.
+          Chaque run d&apos;une attaque, capturé comme épisode. Choisissez-en un dans la carte
+          ci-dessus pour le rejouer, ou ouvrez-le ici pour le détail.
         </p>
         <RunsList episodes={episodes} />
       </section>
