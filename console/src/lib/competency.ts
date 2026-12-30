@@ -11,6 +11,8 @@ export const CatalogueMethodSchema = z.object({
   layer: z.string(),
   tools: z.array(z.string()),
   requires: z.array(z.string()),
+  // Absent in snapshots written before ARM-35.
+  trainingGround: z.string().default(""),
 });
 
 export const PlaybookEntrySchema = z
@@ -77,4 +79,13 @@ export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */
 export function isGraduated(snapshot: CompetencySnapshot, methodId: string): boolean {
   return snapshot.playbook.some((entry) => entry.method === methodId);
+}
+
+/** The distinct layers across the attacker catalogue and the defensive postures, sorted — the set a
+ * layer filter offers. */
+export function layersOf(snapshot: CompetencySnapshot): string[] {
+  const layers = new Set<string>();
+  for (const m of snapshot.catalogue) layers.add(m.layer);
+  for (const d of snapshot.defense) layers.add(d.layer);
+  return [...layers].sort();
 }

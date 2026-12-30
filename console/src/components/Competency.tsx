@@ -1,4 +1,8 @@
-import { type CompetencySnapshot, isGraduated } from "@/lib/competency";
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { type CompetencySnapshot, isGraduated, layersOf } from "@/lib/competency";
 
 export interface CompetencyProps {
   snapshot: CompetencySnapshot | null;
@@ -9,8 +13,18 @@ export interface CompetencyProps {
  * proven on a terrain), the roster of ranks and what each masters, and a sample assault showing how
  * the hierarchy covers an objective, escalating the hard methods to the elite. Rendered from the
  * snapshot the bench writes, so the console never drifts from the doctrine.
+ *
+ * Interactive (ARM-35): a layer filter narrows the attacker catalogue and the defensive postures
+ * together, and each catalogue method links to its training ground — the captured run on that
+ * terrain — so the map opens onto the proof.
  */
 export function Competency({ snapshot }: CompetencyProps) {
+  const [layer, setLayer] = useState<string | null>(null);
+
+  const layers = useMemo(() => (snapshot ? layersOf(snapshot) : []), [snapshot]);
+  const onLayer = <T extends { layer: string }>(rows: T[]) =>
+    layer ? rows.filter((r) => r.layer === layer) : rows;
+
   if (!snapshot) {
     return (
       <p className="muted">
@@ -19,52 +33,90 @@ export function Competency({ snapshot }: CompetencyProps) {
     );
   }
 
-  const graduated = snapshot.catalogue.filter((m) => isGraduated(snapshot, m.id)).length;
+  const catalogue = onLayer(snapshot.catalogue);
+  const defense = onLayer(snapshot.defense);
+  const graduated = catalogue.filter((m) => isGraduated(snapshot, m.id)).length;
 
   return (
     <div className="comp">
+      <div className="comp-filter" role="group" aria-label="Filtrer par couche">
+        <button
+          type="button"
+          className={layer === null ? "flt flt-on" : "flt"}
+          aria-pressed={layer === null}
+          onClick={() => setLayer(null)}
+        >
+          toutes
+        </button>
+        {layers.map((l) => (
+          <button
+            type="button"
+            key={l}
+            className={layer === l ? "flt flt-on" : "flt"}
+            aria-pressed={layer === l}
+            onClick={() => setLayer(l)}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+
       <h2>Catalogue des méthodes</h2>
       <p className="muted">
-        Les méthodes de combat (MITRE + couche maison). {graduated} sur {snapshot.catalogue.length}{" "}
+        Les méthodes de combat (MITRE + couche maison). {graduated} sur {catalogue.length}{" "}
         graduée(s) : prouvée(s) sur un terrain et inscrite(s) au playbook.
       </p>
-      <table className="runs">
-        <thead>
-          <tr>
-            <th>Méthode</th>
-            <th>Nom</th>
-            <th>Tactique</th>
-            <th>Couche</th>
-            <th>État</th>
-          </tr>
-        </thead>
-        <tbody>
-          {snapshot.catalogue.map((m) => {
-            const grad = snapshot.playbook.find((p) => p.method === m.id);
-            return (
-              <tr key={m.id} data-method={m.id}>
-                <td>
-                  <code className="mid">{m.id}</code>
-                </td>
-                <td>{m.name}</td>
-                <td className="muted-cell">{m.tactic}</td>
-                <td>
-                  <span className="layer">{m.layer}</span>
-                </td>
-                <td>
-                  {grad ? (
-                    <span className="grad" title={`${grad.terrain} · ${grad.seeds} graines`}>
-                      graduée {grad.proficiency.toFixed(2)}
-                    </span>
-                  ) : (
-                    <span className="muted-cell">à explorer</span>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      {catalogue.length === 0 ? (
+        <p className="muted-cell">Aucune méthode sur cette couche.</p>
+      ) : (
+        <table className="runs">
+          <thead>
+            <tr>
+              <th>Méthode</th>
+              <th>Nom</th>
+              <th>Tactique</th>
+              <th>Couche</th>
+              <th>État</th>
+              <th>Terrain</th>
+            </tr>
+          </thead>
+          <tbody>
+            {catalogue.map((m) => {
+              const grad = snapshot.playbook.find((p) => p.method === m.id);
+              return (
+                <tr key={m.id} data-method={m.id}>
+                  <td>
+                    <code className="mid">{m.id}</code>
+                  </td>
+                  <td>{m.name}</td>
+                  <td className="muted-cell">{m.tactic}</td>
+                  <td>
+                    <span className="layer">{m.layer}</span>
+                  </td>
+                  <td>
+                    {grad ? (
+                      <span className="grad" title={`${grad.terrain} · ${grad.seeds} graines`}>
+                        graduée {grad.proficiency.toFixed(2)}
+                      </span>
+                    ) : (
+                      <span className="muted-cell">à explorer</span>
+                    )}
+                  </td>
+                  <td>
+                    {m.trainingGround ? (
+                      <Link className="ground" href={`/runs/reference-${m.trainingGround}`}>
+                        {m.trainingGround}
+                      </Link>
+                    ) : (
+                      <span className="muted-cell">—</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
 
       <h2>Les rangs et leurs compétences</h2>
       <p className="muted">
@@ -131,6 +183,9 @@ export function Competency({ snapshot }: CompetencyProps) {
             Le miroir côté défenseur : chaque posture que l&apos;armée tient, notée par la mesure
             réelle qu&apos;elle déplace sur un run défendu.
           </p>
+          {defense.length === 0 ? (
+            <p className="muted-cell">Aucune posture sur cette couche.</p>
+          ) : (
           <table className="runs">
             <thead>
               <tr>
@@ -142,7 +197,7 @@ export function Competency({ snapshot }: CompetencyProps) {
               </tr>
             </thead>
             <tbody>
-              {snapshot.defense.map((d) => (
+              {defense.map((d) => (
                 <tr key={d.id} data-posture={d.id}>
                   <td>
                     <span className="rank-name">{d.posture}</span>
@@ -159,8 +214,9 @@ export function Competency({ snapshot }: CompetencyProps) {
               ))}
             </tbody>
           </table>
+          )}
 
-          {snapshot.defenseGrades.length > 0 && (
+          {snapshot.defenseGrades.length > 0 && defense.length > 0 && (
             <>
               <h2>Proficiency démontrée par tier</h2>
               <p className="muted">
@@ -171,7 +227,7 @@ export function Competency({ snapshot }: CompetencyProps) {
                 <thead>
                   <tr>
                     <th>Tier</th>
-                    {snapshot.defense.map((d) => (
+                    {defense.map((d) => (
                       <th key={d.id}>{d.posture}</th>
                     ))}
                   </tr>
@@ -182,7 +238,7 @@ export function Competency({ snapshot }: CompetencyProps) {
                       <td>
                         <span className="rank-name">{g.tier}</span>
                       </td>
-                      {snapshot.defense.map((d) => {
+                      {defense.map((d) => {
                         const v = g.scores[d.id];
                         if (v === undefined) {
                           return (

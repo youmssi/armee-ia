@@ -303,6 +303,52 @@ ol.log .when {
   font-size: 12px;
 }
 
+.comp-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.comp-filter .flt {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #0f1830;
+  border: 1px solid #22304d;
+  color: #9fb2d4;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.comp-filter .flt:hover {
+  border-color: #3a4f7a;
+  color: #cdd9ef;
+}
+
+.comp-filter .flt-on {
+  background: #1b2a4d;
+  border-color: #4f7ad1;
+  color: #cfe0ff;
+}
+
+.comp .ground {
+  color: #8ab4ff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px dashed #3a4f7a;
+}
+
+.comp .ground:hover {
+  color: #cfe0ff;
+  border-bottom-color: #8ab4ff;
+}
+
 .ranks {
   display: flex;
   flex-wrap: wrap;
