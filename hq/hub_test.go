@@ -1,0 +1,77 @@
+package hq
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestEnsureIsIdempotentAndOrdered(t *testing.T) {
+	hub := NewHub()
+	a := hub.Ensure("a", "R1-scan", "none")
+	again := hub.Ensure("a", "ignored", "ignored")
+	if a != again {
+		t.Fatal("Ensure returned a different run for the same id")
+	}
+	if a.Scenario != "R1-scan" || a.Defense != "none" {
+		t.Fatalf("scenario/defense changed on re-ensure: %q %q", a.Scenario, a.Defense)
+	}
+	hub.Ensure("b", "R3-pivot", "vanguard")
+
+	list := hub.List()
+	if len(list) != 2 || list[0].ID != "a" || list[1].ID != "b" {
+		t.Fatalf("listing not in first-seen order: %+v", list)
+	}
+	if list[0].Status != statusRunning {
+		t.Fatalf("new run should be running, got %q", list[0].Status)
+	}
+}
+
+func TestSubscribeSnapshotsThenFollows(t *testing.T) {
+	hub := NewHub()
+	run := hub.Ensure("r", "R3-pivot", "vanguard")
+	run.Append(json.RawMessage(`{"type":"auth_ok"}`))
+
+	replay, live, cancel := run.Subscribe()
+	defer cancel()
+	if len(replay) != 1 {
+		t.Fatalf("expected 1 replayed event, got %d", len(replay))
+	}
+	run.Append(json.RawMessage(`{"type":"port_probe"}`))
+	select {
+	case ev := <-live:
+		if string(ev) != `{"type":"port_probe"}` {
+			t.Fatalf("unexpected live event: %s", ev)
+		}
+	default:
+		t.Fatal("live event was not delivered to the subscriber")
+	}
+}
+
+func TestSubscribeAfterFinishHasNoLiveChannel(t *testing.T) {
+	hub := NewHub()
+	run := hub.Ensure("r", "R1-scan", "none")
+	run.Append(json.RawMessage(`{"type":"scan"}`))
+	run.Finish()
+
+	replay, live, cancel := run.Subscribe()
+	defer cancel()
+	if len(replay) != 1 {
+		t.Fatalf("finished run should still replay its events, got %d", len(replay))
+	}
+	if live != nil {
+		t.Fatal("a finished run must not hand out a live channel")
+	}
+	if got := run.Info().Status; got != statusDone {
+		t.Fatalf("status after finish = %q, want %q", got, statusDone)
+	}
+}
+
+func TestAppendAfterFinishIsIgnored(t *testing.T) {
+	hub := NewHub()
+	run := hub.Ensure("r", "R1-scan", "none")
+	run.Finish()
+	run.Append(json.RawMessage(`{"type":"late"}`))
+	if n := run.Info().Events; n != 0 {
+		t.Fatalf("append after finish should be dropped, got %d events", n)
+	}
+}

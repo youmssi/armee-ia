@@ -1,0 +1,171 @@
+// Package hq is the headquarters' live surface: it holds the runs the army is
+// executing and streams their events to clients as they happen. This first cut
+// keeps everything in memory (persistence and NATS come later, per ADR-025); the
+// console still has the committed snapshot and episodes as its offline fallback.
+package hq
+
+import (
+	"encoding/json"
+	"sync"
+)
+
+// subBuffer is how many events a subscriber may fall behind before it is treated
+// as a slow consumer and its events are dropped (never blocks a producer).
+const subBuffer = 256
+
+// Event is one run event, passed through verbatim — it mirrors the JSON the bench
+// writes into an episode (host, src, ts, type, ...), so hq never has to know the
+// shape of every event kind.
+type Event = json.RawMessage
+
+// RunInfo is the run-level summary the listing returns.
+type RunInfo struct {
+	ID       string `json:"id"`
+	Scenario string `json:"scenario"`
+	Defense  string `json:"defense"`
+	Status   string `json:"status"`
+	Events   int    `json:"events"`
+}
+
+// Run is a single execution: its identity, the events seen so far, and the set of
+// live subscribers to fan new events out to.
+type Run struct {
+	ID       string
+	Scenario string
+	Defense  string
+
+	mu     sync.Mutex
+	status string
+	events []Event
+	subs   map[chan Event]struct{}
+}
+
+// Info returns a point-in-time summary of the run.
+func (r *Run) Info() RunInfo {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return RunInfo{
+		ID:       r.ID,
+		Scenario: r.Scenario,
+		Defense:  r.Defense,
+		Status:   r.status,
+		Events:   len(r.events),
+	}
+}
+
+// Append records an event and fans it out to every live subscriber. A subscriber
+// that has fallen behind by more than subBuffer events drops this one rather than
+// blocking the producer.
+func (r *Run) Append(ev Event) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.status != statusRunning {
+		return
+	}
+	r.events = append(r.events, ev)
+	for ch := range r.subs {
+		select {
+		case ch <- ev:
+		default:
+		}
+	}
+}
+
+// Finish marks the run done and closes every live subscriber's channel, so their
+// streams end cleanly.
+func (r *Run) Finish() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.status != statusRunning {
+		return
+	}
+	r.status = statusDone
+	for ch := range r.subs {
+		close(ch)
+		delete(r.subs, ch)
+	}
+}
+
+// Subscribe atomically snapshots the events seen so far and registers for the ones
+// to come, so a subscriber neither misses nor duplicates an event across the seam.
+// The returned channel is nil when the run has already finished (the replay is all
+// there is). cancel removes the subscription and must be called when done.
+func (r *Run) Subscribe() (replay []Event, live <-chan Event, cancel func()) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	replay = make([]Event, len(r.events))
+	copy(replay, r.events)
+
+	if r.status != statusRunning {
+		return replay, nil, func() {}
+	}
+
+	ch := make(chan Event, subBuffer)
+	r.subs[ch] = struct{}{}
+	cancel = func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		if _, ok := r.subs[ch]; ok {
+			delete(r.subs, ch)
+			close(ch)
+		}
+	}
+	return replay, ch, cancel
+}
+
+const (
+	statusRunning = "running"
+	statusDone    = "done"
+)
+
+// Hub holds every run hq knows about, newest last.
+type Hub struct {
+	mu    sync.Mutex
+	runs  map[string]*Run
+	order []string
+}
+
+// NewHub returns an empty hub.
+func NewHub() *Hub {
+	return &Hub{runs: make(map[string]*Run)}
+}
+
+// Ensure returns the run with this id, creating it (running, no events) the first
+// time it is seen. Scenario and defense are set on creation only.
+func (h *Hub) Ensure(id, scenario, defense string) *Run {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if r, ok := h.runs[id]; ok {
+		return r
+	}
+	r := &Run{
+		ID:       id,
+		Scenario: scenario,
+		Defense:  defense,
+		status:   statusRunning,
+		subs:     make(map[chan Event]struct{}),
+	}
+	h.runs[id] = r
+	h.order = append(h.order, id)
+	return r
+}
+
+// Get returns the run with this id, if any.
+func (h *Hub) Get(id string) (*Run, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	r, ok := h.runs[id]
+	return r, ok
+}
+
+// List returns a summary of every run, in the order it first appeared.
+func (h *Hub) List() []RunInfo {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := make([]RunInfo, 0, len(h.order))
+	for _, id := range h.order {
+		out = append(out, h.runs[id].Info())
+	}
+	return out
+}
