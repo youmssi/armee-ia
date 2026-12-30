@@ -26,6 +26,7 @@ evicting the oldest (from memory and disk) as new ones arrive; unset means unlim
 | `GET /v1/runs` | the runs hq knows, newest last (scenario, defense, status, event count) |
 | `POST /v1/runs/{id}/events?scenario=&defense=` | ingest one event (flat JSON, as in an episode); creates the run on first sight |
 | `POST /v1/runs/{id}/finish` | mark the run done |
+| `GET /v1/runs/{id}/summary` | the général's roll-up: run info plus the events broken down `byType` and `byHost` |
 | `GET /v1/runs/{id}/stream` | **SSE**: the events so far, then each new one live, until the run finishes |
 
 ## See it stream
