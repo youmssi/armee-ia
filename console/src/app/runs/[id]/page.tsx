@@ -26,7 +26,10 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         <h1>
           {episode.scenario} · défense {episode.defense}
         </h1>
-        <p>Niveau {episode.level} — rejeu de l&apos;attaque sur le terrain.</p>
+        <p>
+          Niveau {episode.level} · terrain {episode.terrain === "real" ? "réel" : "synthétique"} —
+          rejeu de l&apos;attaque.
+        </p>
       </header>
       <Replay episode={episode} topology={topology} />
     </main>

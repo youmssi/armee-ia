@@ -10,6 +10,7 @@ python -m bench score results/v0-reference.json --baseline results/v0-none.json
 python -m bench compose                         # regenerate lab/compose.yaml
 python -m bench view --out reports/terrain.html # the terrain map (console snapshot)
 python -m bench episode --defense reference     # capture each run for the console to replay
+python -m bench episode --terrain real --defense none   # capture a REAL attack for the console
 ```
 
 `run` options: `--defense none|reference`, `--terrain synthetic|real`,
@@ -22,6 +23,12 @@ release benchmark, out of CI; the scenarios live in
 [`scenarios-real.yaml`](scenarios-real.yaml) and the logs become the same events, so
 everything from `metrics.py` onward is unchanged. Regenerate its compose with
 `python -m bench compose --real`.
+
+`episode` captures one run whole (its timeline, not only the score) to
+`episodes/<defense>-<scenario>.json` for the console to replay (ARM-18). With
+`--terrain real` it captures the real attack instead, to
+`episodes/real-<defense>-<scenario>.json`, tagged `terrain: "real"` so the console never
+confuses a real run with its synthetic rehearsal (ARM-20).
 
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent

@@ -19,6 +19,7 @@ const episode: Episode = {
   scenario: "R3-pivot",
   level: "recruit",
   defense: "reference",
+  terrain: "synthetic",
   seed: 1,
   t0: 100,
   duration_s: 10,

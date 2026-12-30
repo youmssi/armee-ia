@@ -153,6 +153,28 @@ table.runs a {
   text-decoration: none;
 }
 
+.terrain-real,
+.terrain-synth {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.terrain-real {
+  color: #ffc98a;
+  background: #2a1f12;
+  border-color: #4a3620;
+}
+
+.terrain-synth {
+  color: #8ea2c0;
+  background: #141d33;
+  border-color: #22304d;
+}
+
 table.runs a:hover {
   text-decoration: underline;
 }

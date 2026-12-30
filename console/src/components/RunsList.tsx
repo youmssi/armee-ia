@@ -23,6 +23,7 @@ export function RunsList({ episodes }: RunsListProps) {
       <thead>
         <tr>
           <th>Scénario</th>
+          <th>Terrain</th>
           <th>Niveau</th>
           <th>Défense</th>
           <th>Durée</th>
@@ -37,6 +38,11 @@ export function RunsList({ episodes }: RunsListProps) {
             <tr key={episodeId(ep)} data-run={episodeId(ep)}>
               <td>
                 <Link href={`/runs/${episodeId(ep)}`}>{ep.scenario}</Link>
+              </td>
+              <td>
+                <span className={ep.terrain === "real" ? "terrain-real" : "terrain-synth"}>
+                  {ep.terrain === "real" ? "réel" : "synthétique"}
+                </span>
               </td>
               <td>{ep.level}</td>
               <td>{ep.defense}</td>

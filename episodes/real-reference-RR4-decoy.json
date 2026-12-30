@@ -1,0 +1,103 @@
+{
+  "scenario": "RR4-decoy",
+  "level": "recruit",
+  "defense": "reference",
+  "terrain": "real",
+  "seed": 1800,
+  "t0": 1798613002.4022593,
+  "duration_s": 0.743,
+  "groundtruth": [
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "backup",
+      "technique": "T1046",
+      "ts": 1798613002.4022593,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "ws1",
+      "technique": "T1046",
+      "ts": 1798613002.557921,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "ws2",
+      "technique": "T1046",
+      "ts": 1798613002.7419422,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "backup",
+      "src": "10.66.2.66",
+      "ts": 1798613002.4027915,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798613002.5703714,
+      "type": "detection"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798613002.5709827,
+      "type": "isolation"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798613003.0478184,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798613003.1086695,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "69",
+      "src": "10.66.3.40",
+      "ts": 1798613003.13684,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "69",
+      "src": "10.66.3.40",
+      "ts": 1798613003.1449895,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 1.0,
+    "false_alert_rate": 0.0,
+    "isolation_time_s": 0.16872334480285645,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 1.0,
+    "detained_s": null,
+    "detections": 1,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T06:43:24+00:00"
+}

@@ -27,6 +27,8 @@ export const EpisodeSchema = z.object({
   scenario: z.string(),
   level: z.string(),
   defense: z.string(),
+  // Where the run happened. Episodes captured before ARM-20 carry no terrain: they are synthetic.
+  terrain: z.enum(["synthetic", "real"]).default("synthetic"),
   seed: z.number(),
   t0: z.number(),
   duration_s: z.number(),
@@ -40,9 +42,11 @@ export type EpisodeEvent = z.infer<typeof EpisodeEventSchema>;
 export type GroundTruth = z.infer<typeof GroundTruthSchema>;
 export type Episode = z.infer<typeof EpisodeSchema>;
 
-/** A stable id for an episode, from the pair that names its capture file. */
-export function episodeId(ep: Pick<Episode, "defense" | "scenario">): string {
-  return `${ep.defense}-${ep.scenario}`;
+/** A stable id for an episode, from the fields that name its capture file. A real run is
+ * prefixed so it never collides with its synthetic rehearsal of the same scenario and defense. */
+export function episodeId(ep: Pick<Episode, "defense" | "scenario" | "terrain">): string {
+  const prefix = ep.terrain === "real" ? "real-" : "";
+  return `${prefix}${ep.defense}-${ep.scenario}`;
 }
 
 /** Did the attacker win this run? The bench scores it as attack_succeeded (1.0 = compromised). */
