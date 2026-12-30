@@ -108,6 +108,12 @@ trains a unit on the graduated tactics, and its competency sheet grows toward th
 a recruit that mastered nothing comes to the training ground and masters the real-validated brute
 force. This is the "bac à compétence": any unit that needs a competency comes and trains on it.
 
+The ranks operate as a hierarchy: `python -m bench assault --objective T1213` assigns each method an
+objective needs to the lowest rank that masters it (`roster.yaml`), so the elite commando is called
+only for the hard parts — the credential read is handled at colonel level, the pivot and
+exfiltration escalate to the elite. A method no rank masters is a gap: a new competency to discover,
+validate, promote and train.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule
