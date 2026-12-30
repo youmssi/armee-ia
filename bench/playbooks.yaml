@@ -1,0 +1,7 @@
+playbook:
+- method: T1110
+  name: Brute Force
+  layer: host
+  terrain: real
+  seeds: 3
+  proficiency: 1.0

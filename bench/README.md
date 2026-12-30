@@ -97,6 +97,12 @@ before it graduates to the catalogue in a reviewed PR). The second proposer is p
 searching the orderings that respect the catalogue's prerequisites. A later proposer, an LLM, is
 another candidate source feeding the same gate.
 
+A tactic that survives exploration is **promoted** only after it works for real:
+`python -m bench promote --method T1110` brings up the real terrain, measures the method across
+seeds, and — if it survives the multi-seed gate — writes it into the **playbook**
+(`playbooks.yaml`), the durable record of a mastered tactic, ready for any unit to train on. The
+graduation itself is a reviewed pull request.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule

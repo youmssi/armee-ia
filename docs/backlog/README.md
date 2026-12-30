@@ -30,4 +30,5 @@ starts only when its dependencies are merged.
 | [ARM-21](ARM-21-adversary-memory.md) | The adversary remembers: field notes carried between episodes | 7 | done |
 | [ARM-22](ARM-22-competency-core.md) | The competency core: a catalogue of methods and a proficiency sheet per unit | 7 | done |
 | [ARM-23](ARM-23-exploration-proposer-a.md) | Exploration proposer (a): parameter search, promoted by the gate | 7 | done |
-| [ARM-24](ARM-24-exploration-proposer-b.md) | Exploration proposer (b): plan search through the catalogue's prerequisites | 7 | in review |
+| [ARM-24](ARM-24-exploration-proposer-b.md) | Exploration proposer (b): plan search through the catalogue's prerequisites | 7 | done |
+| [ARM-25](ARM-25-real-promotion.md) | Promotion: graduate a tactic validated on the real terrain into the playbook | 7 | in review |

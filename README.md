@@ -173,6 +173,7 @@ across seeds ([ADR-024](docs/adr/024-exploration-engine.md)):
 ```bash
 python -m bench explore                            # proposer (a): parameter search
 python -m bench plan                               # proposer (b): discover the attack chain
+python -m bench promote --method T1110             # validate on the real terrain, graduate it
 ```
 
 Or run the console — the web app that shows the same map live, and will replay an
