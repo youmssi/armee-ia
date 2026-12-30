@@ -2,7 +2,10 @@ package hq
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestFileStoreRoundTrip(t *testing.T) {
@@ -48,6 +51,66 @@ func TestFileStoreRejectsUnsafeIDs(t *testing.T) {
 		if err := store.CreateRun(bad, "s", "d"); err == nil {
 			t.Fatalf("expected an error for unsafe id %q", bad)
 		}
+	}
+}
+
+func TestHubRetentionEvictsOldestRuns(t *testing.T) {
+	dir := t.TempDir()
+	store, _ := NewFileStore(dir)
+	hub, err := NewHubWithStore(store, WithMaxRuns(2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hub.Ensure("a", "s", "d")
+	hub.Ensure("b", "s", "d")
+	hub.Ensure("c", "s", "d") // pushes "a" out
+
+	list := hub.List()
+	if len(list) != 2 || list[0].ID != "b" || list[1].ID != "c" {
+		t.Fatalf("expected [b c], got %+v", list)
+	}
+	if _, ok := hub.Get("a"); ok {
+		t.Fatal("run a should have been evicted")
+	}
+
+	// The evicted run's file is gone, and a fresh store sees only the kept runs.
+	reloaded, _ := NewFileStore(dir)
+	runs, _ := reloaded.LoadAll()
+	if len(runs) != 2 {
+		t.Fatalf("expected 2 files on disk, got %d", len(runs))
+	}
+	for _, r := range runs {
+		if r.ID == "a" {
+			t.Fatal("evicted run a should not be on disk")
+		}
+	}
+}
+
+func TestHubRetentionPrunesOnLoad(t *testing.T) {
+	dir := t.TempDir()
+	// Three runs already on disk from an earlier, uncapped process, with distinct
+	// modification times so "oldest first" is unambiguous.
+	store, _ := NewFileStore(dir)
+	base := time.Now().Add(-time.Hour)
+	for i, id := range []string{"old1", "old2", "keep"} {
+		_ = store.CreateRun(id, "s", "d")
+		ts := base.Add(time.Duration(i) * time.Minute)
+		if err := os.Chtimes(filepath.Join(dir, id+".jsonl"), ts, ts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A new process starts with a cap of 1: loading prunes the two oldest files.
+	store2, _ := NewFileStore(dir)
+	hub, err := NewHubWithStore(store2, WithMaxRuns(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list := hub.List(); len(list) != 1 || list[0].ID != "keep" {
+		t.Fatalf("expected only [keep], got %+v", list)
+	}
+	store3, _ := NewFileStore(dir)
+	if runs, _ := store3.LoadAll(); len(runs) != 1 {
+		t.Fatalf("expected 1 file left on disk, got %d", len(runs))
 	}
 }
 
