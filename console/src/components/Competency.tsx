@@ -183,6 +183,33 @@ export function Competency({ snapshot }: CompetencyProps) {
         ))}
       </div>
 
+      {snapshot.adversaryChain.length > 0 && (
+        <>
+          <h2>L&apos;adversaire adaptatif</h2>
+          <p className="muted">
+            L&apos;adversaire essaie du plus simple au plus complexe et réutilise ce qui précède :
+            si une approche échoue, il passe à la suivante selon <em>la raison</em> de l&apos;échec
+            (ADR-027).
+          </p>
+          <ol className="adv-chain">
+            {snapshot.adversaryChain.map((s, i) => (
+              <li key={s.step} data-step={s.step}>
+                <div className="adv-step">
+                  <span className="adv-rank">{i + 1}</span>
+                  <span className="adv-name">{s.name}</span>
+                  <span className="adv-tech">{s.technique}</span>
+                </div>
+                {s.escalatesWhen && (
+                  <div className="adv-edge">
+                    ↳ si {s.escalatesWhen} → <strong>escalade</strong>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
       <h2>
         Assaut sur {snapshot.assault.objective} — {snapshot.assault.objectiveName}
       </h2>

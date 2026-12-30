@@ -63,6 +63,20 @@ const SNAPSHOT: CompetencySnapshot = {
     covered: true,
     source: "search",
   },
+  adversaryChain: [
+    {
+      step: "guessing",
+      technique: "T1110.001",
+      name: "Deviner un mot de passe faible",
+      escalatesWhen: "aucun mot de passe du dictionnaire ne fonctionne",
+    },
+    {
+      step: "valid-account",
+      technique: "T1078",
+      name: "Rejouer un compte volé (fuite)",
+      escalatesWhen: null,
+    },
+  ],
 };
 
 describe("Competency", () => {
@@ -90,6 +104,19 @@ describe("Competency", () => {
     const { container } = render(<Competency snapshot={SNAPSHOT} />);
     expect(container.querySelector('[data-tier="none"]')?.textContent).toContain("0.00");
     expect(container.querySelector('[data-tier="reference"]')?.textContent).toContain("1.00");
+  });
+
+  it("shows the adaptive adversary's chain with its escalation edge", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    const steps = container.querySelectorAll(".adv-chain [data-step]");
+    expect(steps.length).toBe(2);
+    expect(container.querySelector('[data-step="guessing"]')?.textContent).toContain("T1110.001");
+    // the escalation edge names the failure reason that moves to the next strategy
+    expect(container.querySelector('[data-step="guessing"]')?.textContent).toContain(
+      "aucun mot de passe du dictionnaire ne fonctionne",
+    );
+    // the last resort has no escalation edge
+    expect(container.querySelector('[data-step="valid-account"]')?.textContent).not.toContain("↳");
   });
 
   it("surfaces each tier's robustness, coupling cleanliness with coverage", () => {
