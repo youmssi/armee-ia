@@ -975,6 +975,51 @@ def cmd_plan(args):
     return 0
 
 
+def cmd_promote(args):
+    """Validate a method on the REAL terrain across seeds and graduate it to the playbook (ADR-024).
+
+    Explore synthetic, validate real: the tactic is measured on real services across several seeds,
+    and promoted into the playbook only if it survives the multi-seed gate.
+    """
+    from bench.catalogue import load_catalogue
+    from bench.promote import method_reached, playbook_entry, write_playbook
+
+    scenarios = load_yaml(REAL_SCENARIOS)["scenarios"]
+    scenario = next(s for s in scenarios if s["id"] == args.scenario)
+    cat = load_catalogue()
+    cat.method(args.method)  # fail early if the method is not in the catalogue
+
+    lab = RealLab(args.engine, caldera=False, enforce=False, sense=False, trap=False)
+    real_prepare_runtime()
+    print(f"Validating {args.method} on the REAL terrain ({args.engine})…", flush=True)
+    compose_file.write_real()
+    base_seed = args.seed if args.seed is not None else secrets.randbelow(10**6)
+    scores = []
+    try:
+        for rep in range(args.reps):
+            episode = real_one_episode(lab, scenario, base_seed + rep, "none", args.settle)
+            reached = method_reached(episode["groundtruth"], args.method)
+            scores.append(1.0 if reached else 0.0)
+            print(f"  seed {base_seed + rep}: {'landed ' + args.method if reached else 'failed'}",
+                  flush=True)
+    finally:
+        if not args.keep_lab:
+            lab.down()
+
+    entry = playbook_entry(
+        args.method, cat, terrain="real", scores=scores, min_seeds=args.min_seeds
+    )
+    print(f"\n  {entry['method']} {entry['name']} on the real terrain: "
+          f"{entry['seeds']} seeds, proficiency {entry['proficiency']}")
+    if entry["promoted"]:
+        path = ROOT / "bench" / "playbooks.yaml"
+        write_playbook(path, entry)
+        print(f"  PROMOTED → written to {path.relative_to(ROOT)} (graduate it in a reviewed PR)")
+    else:
+        print("  REFUSED: did not survive the gate; nothing graduated")
+    return 0
+
+
 def cmd_episode(args):
     """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
     if args.terrain == "real":
@@ -1138,6 +1183,17 @@ def main(argv=None):
 
     pl = sub.add_parser("plan", help="proposer (b): discover the attack chain via the catalogue")
     pl.set_defaults(func=cmd_plan)
+
+    pr = sub.add_parser("promote", help="validate a method on the real terrain and graduate it")
+    pr.add_argument("--scenario", default="RR2-password-guessing", help="real training ground")
+    pr.add_argument("--method", default="T1110", help="catalogue method to validate")
+    pr.add_argument("--reps", type=int, default=3, help="real seeds to validate across")
+    pr.add_argument("--min-seeds", type=int, default=3, help="gate: minimum seeds to promote")
+    pr.add_argument("--seed", type=int, help="base seed (random by default)")
+    pr.add_argument("--settle", type=float, default=2.0, help="seconds to wait after each attack")
+    pr.add_argument("--engine", choices=sorted(ENGINES), default="docker")
+    pr.add_argument("--keep-lab", action="store_true", help="leave the real terrain running")
+    pr.set_defaults(func=cmd_promote)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
