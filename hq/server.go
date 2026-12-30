@@ -12,6 +12,7 @@ func NewServer(hub *Hub) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/healthz", handleHealthz)
 	mux.HandleFunc("GET /v1/runs", handleList(hub))
+	mux.HandleFunc("GET /v1/summary", handleFleet(hub))
 	mux.HandleFunc("POST /v1/runs/{id}/events", handleIngest(hub))
 	mux.HandleFunc("POST /v1/runs/{id}/finish", handleFinish(hub))
 	mux.HandleFunc("GET /v1/runs/{id}/summary", handleSummary(hub))
@@ -41,6 +42,13 @@ func handleHealthz(w http.ResponseWriter, _ *http.Request) {
 func handleList(hub *Hub) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, hub.List())
+	}
+}
+
+// handleFleet returns the général's battlefield-wide roll-up across every run.
+func handleFleet(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, hub.Fleet())
 	}
 }
 

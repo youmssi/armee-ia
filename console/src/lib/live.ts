@@ -124,6 +124,61 @@ export function useHqSummary(
   return { summary, ok };
 }
 
+/** The général's battlefield-wide roll-up, from GET /v1/summary — mirrors hq's FleetSummary. */
+export interface FleetSummary {
+  runs: number;
+  running: number;
+  done: number;
+  events: number;
+  byScenario: Record<string, number>;
+  byDefense: Record<string, number>;
+}
+
+export type FleetFetcher = (url: string) => Promise<FleetSummary>;
+
+/** The default fetcher for the fleet roll-up, over hq's HTTP API. */
+export const defaultFleetFetcher: FleetFetcher = async (url) => {
+  const res = await fetch(`${url.replace(/\/$/, "")}/v1/summary`);
+  if (!res.ok) throw new Error(`hq ${res.status}`);
+  return (await res.json()) as FleetSummary;
+};
+
+/** Poll hq for the battlefield-wide roll-up. Returns it (or null) and whether hq answered.
+ * The fetcher is injectable so the panel is tested without a network. */
+export function useHqFleet(
+  url: string | null,
+  opts?: { intervalMs?: number; fetcher?: FleetFetcher },
+): { fleet: FleetSummary | null; ok: boolean } {
+  const intervalMs = opts?.intervalMs ?? 2000;
+  const fetcher = opts?.fetcher ?? defaultFleetFetcher;
+  const [fleet, setFleet] = useState<FleetSummary | null>(null);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const f = await fetcher(url);
+        if (alive) {
+          setFleet(f);
+          setOk(true);
+        }
+      } catch {
+        if (alive) setOk(false);
+      }
+    };
+    void tick();
+    const handle = setInterval(() => void tick(), intervalMs);
+    return () => {
+      alive = false;
+      clearInterval(handle);
+    };
+  }, [url, intervalMs, fetcher]);
+
+  return { fleet, ok };
+}
+
 /** One streamed record — a telemetry event or an attack_step ground-truth row. */
 export type RunRecord = Record<string, unknown> & { ts?: number; type?: string };
 
