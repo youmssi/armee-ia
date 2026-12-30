@@ -1,0 +1,60 @@
+// The competency snapshot the bench writes (bench/console_data.py): the catalogue, the graduated
+// playbook, the roster by rank, and a sample assault. The validation boundary where the console
+// reads a file the bench wrote — one source of truth, like the terrain topology.
+
+import { z } from "zod";
+
+export const CatalogueMethodSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  tactic: z.string(),
+  layer: z.string(),
+  tools: z.array(z.string()),
+  requires: z.array(z.string()),
+});
+
+export const PlaybookEntrySchema = z
+  .object({
+    method: z.string(),
+    name: z.string(),
+    layer: z.string(),
+    terrain: z.string(),
+    seeds: z.number(),
+    proficiency: z.number(),
+  })
+  .passthrough();
+
+export const RosterRankSchema = z.object({
+  rank: z.string(),
+  masters: z.array(z.string()),
+});
+
+export const AssaultStepSchema = z.object({
+  method: z.string(),
+  name: z.string(),
+  rank: z.string(),
+  escalated: z.boolean(),
+});
+
+export const CompetencySnapshotSchema = z.object({
+  catalogue: z.array(CatalogueMethodSchema),
+  playbook: z.array(PlaybookEntrySchema),
+  roster: z.array(RosterRankSchema),
+  assault: z.object({
+    objective: z.string(),
+    objectiveName: z.string(),
+    covered: z.boolean(),
+    steps: z.array(AssaultStepSchema),
+  }),
+});
+
+export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
+export type PlaybookEntry = z.infer<typeof PlaybookEntrySchema>;
+export type RosterRank = z.infer<typeof RosterRankSchema>;
+export type AssaultStep = z.infer<typeof AssaultStepSchema>;
+export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
+
+/** Is a method graduated — proven on a terrain and recorded in the playbook? */
+export function isGraduated(snapshot: CompetencySnapshot, methodId: string): boolean {
+  return snapshot.playbook.some((entry) => entry.method === methodId);
+}

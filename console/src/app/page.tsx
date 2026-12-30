@@ -1,5 +1,7 @@
+import { Competency } from "@/components/Competency";
 import { RunsList } from "@/components/RunsList";
 import { TerrainMap } from "@/components/TerrainMap";
+import { loadCompetency } from "@/lib/loadCompetency";
 import { loadEpisodes } from "@/lib/loadEpisodes";
 import { loadTopology } from "@/lib/loadTopology";
 import { ROLE } from "@/lib/terrain";
@@ -7,7 +9,11 @@ import { ROLE } from "@/lib/terrain";
 const LEGEND_ROLES = ["attacker", "treasure", "decoy", "workstation", "web", "users"] as const;
 
 export default async function Home() {
-  const [topology, episodes] = await Promise.all([loadTopology(), loadEpisodes()]);
+  const [topology, episodes, competency] = await Promise.all([
+    loadTopology(),
+    loadEpisodes(),
+    loadCompetency(),
+  ]);
   return (
     <main className="wrap">
       <header>
@@ -53,6 +59,10 @@ export default async function Home() {
           rejouer sur la carte.
         </p>
         <RunsList episodes={episodes} />
+      </section>
+
+      <section className="runs-section">
+        <Competency snapshot={competency} />
       </section>
     </main>
   );

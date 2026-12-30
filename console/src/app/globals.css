@@ -277,3 +277,97 @@ ol.log .when {
   font-variant-numeric: tabular-nums;
   min-width: 44px;
 }
+
+.comp code.mid {
+  color: #8ab4ff;
+  font-size: 12px;
+}
+
+.comp .muted-cell {
+  color: #8ea2c0;
+}
+
+.comp .layer {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #141d33;
+  border: 1px solid #22304d;
+  color: #9fb2d4;
+}
+
+.comp .grad {
+  color: #4fd1a1;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.ranks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 8px;
+}
+
+.rank {
+  flex: 1 1 280px;
+  background: #0d152a;
+  border: 1px solid #19233c;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.rank-name {
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #141d33;
+  border: 1px solid #22304d;
+  color: #9fb2d4;
+}
+
+.chip-grad {
+  color: #4fd1a1;
+  border-color: #1f4a3a;
+  background: #0f2a20;
+}
+
+.esc {
+  color: #ffc98a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.verdict {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 10px 0 0;
+}
+
+.verdict.ok {
+  color: #4fd1a1;
+}
+
+.verdict.bad {
+  color: #ff5468;
+}

@@ -1,0 +1,45 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { Competency } from "@/components/Competency";
+import type { CompetencySnapshot } from "@/lib/competency";
+
+const SNAPSHOT: CompetencySnapshot = {
+  catalogue: [
+    { id: "T1046", name: "Network Service Discovery", tactic: "discovery", layer: "network", tools: ["scan"], requires: [] },
+    { id: "T1110", name: "Brute Force", tactic: "credential-access", layer: "host", tools: ["login"], requires: [] },
+    { id: "T1213", name: "Data from Information Repositories", tactic: "collection", layer: "db", tools: ["relay"], requires: ["T1090.001"] },
+  ],
+  playbook: [{ method: "T1110", name: "Brute Force", layer: "host", terrain: "real", seeds: 3, proficiency: 1 }],
+  roster: [
+    { rank: "soldat", masters: ["T1046", "T1110"] },
+    { rank: "elite", masters: ["T1046", "T1110", "T1213"] },
+  ],
+  assault: {
+    objective: "T1213",
+    objectiveName: "Data from Information Repositories",
+    covered: true,
+    steps: [{ method: "T1213", name: "Data from Information Repositories", rank: "elite", escalated: true }],
+  },
+};
+
+describe("Competency", () => {
+  it("renders a catalogue row per method and marks the graduated one", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    expect(container.querySelectorAll("[data-method]").length).toBe(3);
+    expect(container.querySelector('[data-method="T1110"]')?.textContent).toContain("graduée");
+    expect(container.querySelector('[data-method="T1046"]')?.textContent).toContain("à explorer");
+  });
+
+  it("shows each rank and flags the escalated assault step", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    expect(container.querySelector('[data-rank="soldat"]')).not.toBeNull();
+    expect(container.querySelector('[data-rank="elite"]')).not.toBeNull();
+    expect(container.querySelector('[data-step="T1213"]')?.textContent).toContain("escaladé");
+  });
+
+  it("has an empty state when there is no snapshot", () => {
+    const { getByText } = render(<Competency snapshot={null} />);
+    expect(getByText(/bench console-data/)).toBeTruthy();
+  });
+});

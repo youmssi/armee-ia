@@ -1,0 +1,131 @@
+{
+  "assault": {
+    "covered": true,
+    "objective": "T1213",
+    "objectiveName": "Data from Information Repositories",
+    "steps": [
+      {
+        "escalated": true,
+        "method": "T1090.001",
+        "name": "Internal Proxy",
+        "rank": "elite"
+      },
+      {
+        "escalated": true,
+        "method": "T1213",
+        "name": "Data from Information Repositories",
+        "rank": "elite"
+      },
+      {
+        "escalated": true,
+        "method": "T1552.001",
+        "name": "Unsecured Credentials: Credentials In Files",
+        "rank": "colonel"
+      }
+    ]
+  },
+  "catalogue": [
+    {
+      "id": "T1046",
+      "layer": "network",
+      "name": "Network Service Discovery",
+      "requires": [],
+      "tactic": "discovery",
+      "tools": [
+        "scan"
+      ]
+    },
+    {
+      "id": "T1110",
+      "layer": "host",
+      "name": "Brute Force",
+      "requires": [],
+      "tactic": "credential-access",
+      "tools": [
+        "login"
+      ]
+    },
+    {
+      "id": "T1078",
+      "layer": "host",
+      "name": "Valid Accounts",
+      "requires": [],
+      "tactic": "initial-access",
+      "tools": [
+        "login"
+      ]
+    },
+    {
+      "id": "T1552.001",
+      "layer": "host",
+      "name": "Unsecured Credentials: Credentials In Files",
+      "requires": [],
+      "tactic": "credential-access",
+      "tools": [
+        "read_file"
+      ]
+    },
+    {
+      "id": "T1090.001",
+      "layer": "network",
+      "name": "Internal Proxy",
+      "requires": [],
+      "tactic": "lateral-movement",
+      "tools": [
+        "relay"
+      ]
+    },
+    {
+      "id": "T1213",
+      "layer": "db",
+      "name": "Data from Information Repositories",
+      "requires": [
+        "T1090.001",
+        "T1552.001"
+      ],
+      "tactic": "collection",
+      "tools": [
+        "relay"
+      ]
+    }
+  ],
+  "playbook": [
+    {
+      "layer": "host",
+      "method": "T1110",
+      "name": "Brute Force",
+      "proficiency": 1.0,
+      "seeds": 3,
+      "terrain": "real"
+    }
+  ],
+  "roster": [
+    {
+      "masters": [
+        "T1046",
+        "T1110"
+      ],
+      "rank": "soldat"
+    },
+    {
+      "masters": [
+        "T1046",
+        "T1078",
+        "T1110",
+        "T1552.001"
+      ],
+      "rank": "colonel"
+    },
+    {
+      "masters": [
+        "T1046",
+        "T1078",
+        "T1090.001",
+        "T1110",
+        "T1213",
+        "T1552.001"
+      ],
+      "rank": "elite"
+    }
+  ]
+}

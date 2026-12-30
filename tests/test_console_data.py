@@ -1,0 +1,22 @@
+"""The console's committed competency snapshot must match what the doctrine files generate: a drift
+guard (ARM-29), like the lab topology. `python -m bench console-data` refreshes it.
+"""
+
+from bench.console_data import SNAPSHOT_PATH, build_snapshot, render_snapshot
+
+
+def test_the_committed_snapshot_is_up_to_date():
+    assert SNAPSHOT_PATH.read_text(encoding="utf-8") == render_snapshot(), (
+        "competency.snapshot.json is stale — run `python -m bench console-data`"
+    )
+
+
+def test_the_snapshot_carries_the_whole_competency_state():
+    snap = build_snapshot()
+    assert {m["id"] for m in snap["catalogue"]} >= {"T1046", "T1110", "T1213"}
+    assert any(p["method"] == "T1110" and p["terrain"] == "real" for p in snap["playbook"])
+    assert [r["rank"] for r in snap["roster"]] == ["soldat", "colonel", "elite"]
+    assert snap["assault"]["covered"]
+    # the exfil objective escalates its pivot to the elite.
+    pivot = next(s for s in snap["assault"]["steps"] if s["method"] == "T1090.001")
+    assert pivot["rank"] == "elite" and pivot["escalated"]

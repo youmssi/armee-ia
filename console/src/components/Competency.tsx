@@ -1,0 +1,128 @@
+import { type CompetencySnapshot, isGraduated } from "@/lib/competency";
+
+export interface CompetencyProps {
+  snapshot: CompetencySnapshot | null;
+}
+
+/**
+ * The army's competence, made visible: the catalogue of combat methods (which ones are graduated —
+ * proven on a terrain), the roster of ranks and what each masters, and a sample assault showing how
+ * the hierarchy covers an objective, escalating the hard methods to the elite. Rendered from the
+ * snapshot the bench writes, so the console never drifts from the doctrine.
+ */
+export function Competency({ snapshot }: CompetencyProps) {
+  if (!snapshot) {
+    return (
+      <p className="muted">
+        Aucune donnée de compétence. Générez-la avec <code>python -m bench console-data</code>.
+      </p>
+    );
+  }
+
+  const graduated = snapshot.catalogue.filter((m) => isGraduated(snapshot, m.id)).length;
+
+  return (
+    <div className="comp">
+      <h2>Catalogue des méthodes</h2>
+      <p className="muted">
+        Les méthodes de combat (MITRE + couche maison). {graduated} sur {snapshot.catalogue.length}{" "}
+        graduée(s) : prouvée(s) sur un terrain et inscrite(s) au playbook.
+      </p>
+      <table className="runs">
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Nom</th>
+            <th>Tactique</th>
+            <th>Couche</th>
+            <th>État</th>
+          </tr>
+        </thead>
+        <tbody>
+          {snapshot.catalogue.map((m) => {
+            const grad = snapshot.playbook.find((p) => p.method === m.id);
+            return (
+              <tr key={m.id} data-method={m.id}>
+                <td>
+                  <code className="mid">{m.id}</code>
+                </td>
+                <td>{m.name}</td>
+                <td className="muted-cell">{m.tactic}</td>
+                <td>
+                  <span className="layer">{m.layer}</span>
+                </td>
+                <td>
+                  {grad ? (
+                    <span className="grad" title={`${grad.terrain} · ${grad.seeds} graines`}>
+                      graduée {grad.proficiency.toFixed(2)}
+                    </span>
+                  ) : (
+                    <span className="muted-cell">à explorer</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <h2>Les rangs et leurs compétences</h2>
+      <p className="muted">
+        Chaque rang maîtrise un socle ; l&apos;élite les maîtrise presque toutes et n&apos;est
+        appelée que pour l&apos;assaut difficile.
+      </p>
+      <div className="ranks">
+        {snapshot.roster.map((r) => (
+          <div className="rank" key={r.rank} data-rank={r.rank}>
+            <div className="rank-head">
+              <span className="rank-name">{r.rank}</span>
+              <span className="muted-cell">{r.masters.length} méthodes</span>
+            </div>
+            <div className="chips">
+              {r.masters.map((id) => (
+                <span className={isGraduated(snapshot, id) ? "chip chip-grad" : "chip"} key={id}>
+                  {id}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2>
+        Assaut sur {snapshot.assault.objective} — {snapshot.assault.objectiveName}
+      </h2>
+      <p className="muted">
+        Chaque méthode est confiée au rang le plus bas qui la maîtrise ; l&apos;élite prend le reste.
+      </p>
+      <table className="runs">
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Nom</th>
+            <th>Confiée à</th>
+          </tr>
+        </thead>
+        <tbody>
+          {snapshot.assault.steps.map((s) => (
+            <tr key={s.method} data-step={s.method}>
+              <td>
+                <code className="mid">{s.method}</code>
+              </td>
+              <td>{s.name}</td>
+              <td>
+                <span className="rank-name">{s.rank}</span>
+                {s.escalated && <span className="esc"> escaladé</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={snapshot.assault.covered ? "verdict ok" : "verdict bad"}>
+        {snapshot.assault.covered
+          ? "COUVERT : la chaîne est dans la compétence de l'armée"
+          : "MANQUE : une compétence à découvrir et entraîner"}
+      </p>
+    </div>
+  );
+}
