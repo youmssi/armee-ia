@@ -61,4 +61,5 @@ starts only when its dependencies are merged.
 | [ARM-52](ARM-52-console-adversary-chain.md) | surface the adaptive adversary's chain in the console | 7 | done |
 | [ARM-53](ARM-53-unreachable-vs-wrong-password.md) | the adversary tells an unreachable host from a wrong password | 7 | done |
 | [ARM-54](ARM-54-console-killchain-tail.md) | the console shows the shared kill-chain tail | 7 | done |
-| [ARM-55](ARM-55-hq-run-summary.md) | the général's roll-up: a per-run summary in hq | 7 | in review |
+| [ARM-55](ARM-55-hq-run-summary.md) | the général's roll-up: a per-run summary in hq | 7 | done |
+| [ARM-56](ARM-56-console-command-view.md) | the général's command view in the console | 7 | in review |

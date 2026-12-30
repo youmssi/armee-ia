@@ -427,6 +427,93 @@ ol.log .when {
   color: #4a5b7c;
 }
 
+.rollup {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #22304d;
+  border-radius: 10px;
+  background: #0f1626;
+}
+
+.rollup-title {
+  display: block;
+  font-weight: 700;
+  color: #d7e0f2;
+}
+
+.rollup-sub {
+  display: block;
+  font-size: 12px;
+  color: #8ea2c0;
+  margin-bottom: 10px;
+}
+
+.rollup-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 640px) {
+  .rollup-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rollup-cols h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fb2d4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rollup-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rollup-bars li {
+  display: grid;
+  grid-template-columns: 120px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.rollup-label {
+  color: #c7d2e6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rollup-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #16203a;
+  overflow: hidden;
+}
+
+.rollup-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #4a7cff;
+  min-width: 2px;
+}
+
+.rollup-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #9fb2d4;
+}
+
 .livemap-bar {
   display: flex;
   flex-wrap: wrap;

@@ -66,6 +66,64 @@ export function useHqRuns(
   return { runs, ok };
 }
 
+/** The général's roll-up of a run, from GET /v1/runs/{id}/summary — mirrors hq's RunSummary. */
+export interface RunSummary extends RunInfo {
+  byType: Record<string, number>;
+  byHost: Record<string, number>;
+}
+
+export type SummaryFetcher = (url: string, runId: string) => Promise<RunSummary>;
+
+/** The default fetcher for a run's summary, over hq's HTTP API. */
+export const defaultSummaryFetcher: SummaryFetcher = async (url, runId) => {
+  const base = url.replace(/\/$/, "");
+  const res = await fetch(`${base}/v1/runs/${encodeURIComponent(runId)}/summary`);
+  if (!res.ok) throw new Error(`hq ${res.status}`);
+  return (await res.json()) as RunSummary;
+};
+
+/** Poll hq for one run's roll-up while it is selected. Returns the summary (or null) and
+ * whether hq answered. A null runId means "nothing selected" — the hook does nothing. The
+ * fetcher is injectable so the panel is tested without a network. */
+export function useHqSummary(
+  url: string | null,
+  runId: string | null,
+  opts?: { intervalMs?: number; fetcher?: SummaryFetcher },
+): { summary: RunSummary | null; ok: boolean } {
+  const intervalMs = opts?.intervalMs ?? 2000;
+  const fetcher = opts?.fetcher ?? defaultSummaryFetcher;
+  const [summary, setSummary] = useState<RunSummary | null>(null);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    if (!url || !runId) {
+      setSummary(null);
+      setOk(false);
+      return;
+    }
+    let alive = true;
+    const tick = async () => {
+      try {
+        const s = await fetcher(url, runId);
+        if (alive) {
+          setSummary(s);
+          setOk(true);
+        }
+      } catch {
+        if (alive) setOk(false);
+      }
+    };
+    void tick();
+    const handle = setInterval(() => void tick(), intervalMs);
+    return () => {
+      alive = false;
+      clearInterval(handle);
+    };
+  }, [url, runId, intervalMs, fetcher]);
+
+  return { summary, ok };
+}
+
 /** One streamed record — a telemetry event or an attack_step ground-truth row. */
 export type RunRecord = Record<string, unknown> & { ts?: number; type?: string };
 
