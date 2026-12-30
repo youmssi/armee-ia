@@ -24,4 +24,5 @@ starts only when its dependencies are merged.
 | [ARM-15](ARM-15-benign-db-client.md) | A legitimate database client, and treasure_intact means the attacker got in | 1 | done |
 | [ARM-16](ARM-16-console-map.md) | The console, part 1: a live map of the terrain | 6 | done |
 | [ARM-17](ARM-17-console-app.md) | The console app (Next.js): the terrain map as a live React view | 6 | done |
-| [ARM-18](ARM-18-console-episode.md) | Capture a run as an episode, and list the runs in the console | 6 | in review |
+| [ARM-18](ARM-18-console-episode.md) | Capture a run as an episode, and list the runs in the console | 6 | done |
+| [ARM-19](ARM-19-console-replay.md) | Replay a run on the map: the attack and the defence unfolding | 6 | in review |

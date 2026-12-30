@@ -12,8 +12,17 @@ import {
   ZONE_TINT,
 } from "@/lib/terrain";
 
+export type HostStatus = "normal" | "compromised" | "isolated";
+
+export interface TerrainOverlay {
+  statusByHost: Record<string, HostStatus>;
+  alerted: string[];
+}
+
 export interface TerrainMapProps {
   topology: Topology;
+  /** Optional replay state: paint hosts compromised / isolated, and pulse the alerted ones. */
+  overlay?: TerrainOverlay;
 }
 
 /**
@@ -21,7 +30,7 @@ export interface TerrainMapProps {
  * faint links between hosts that share a zone, the army sidecars each host carries, and the
  * reference defender over all. Pure and presentational — a later story drives it with run events.
  */
-export function TerrainMap({ topology }: TerrainMapProps) {
+export function TerrainMap({ topology, overlay }: TerrainMapProps) {
   const hosts = topology.hosts;
   const pos = computePositions(hosts);
   const links = computeLinks(hosts, pos);
@@ -93,6 +102,9 @@ export function TerrainMap({ topology }: TerrainMapProps) {
             const r = spec.r;
             const cars = sidecarsFor(host.role);
             const { x, y } = pos[name];
+            const status = overlay?.statusByHost[name] ?? "normal";
+            const alerted = overlay?.alerted.includes(name) ?? false;
+            const nodeOpacity = status === "isolated" ? 0.4 : 1;
             return (
               <g key={name}>
                 <g
@@ -101,8 +113,25 @@ export function TerrainMap({ topology }: TerrainMapProps) {
                   data-role={host.role}
                   data-zones={Object.keys(host.addresses).join(",")}
                   data-sidecars={cars.join(",")}
+                  data-status={status}
                   transform={`translate(${x},${y})`}
+                  opacity={nodeOpacity}
                 >
+                  {alerted && (
+                    <circle r={r + 16} fill="none" stroke="#f5c542" strokeWidth={2.5} opacity={0.85} />
+                  )}
+                  {status === "compromised" && (
+                    <circle r={r + 11} fill="none" stroke="#ff5468" strokeWidth={3} opacity={0.95} />
+                  )}
+                  {status === "isolated" && (
+                    <circle
+                      r={r + 11}
+                      fill="none"
+                      stroke="#8ea2c0"
+                      strokeWidth={2}
+                      strokeDasharray="5 4"
+                    />
+                  )}
                   <circle r={r + 10} fill={spec.color} opacity={0.14} />
                   <circle r={r} fill={spec.color} opacity={0.9} stroke="#0c1326" strokeWidth={2} />
                   <text y={-(r + 10)} textAnchor="middle" className="hname">

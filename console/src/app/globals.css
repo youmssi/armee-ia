@@ -147,3 +147,111 @@ table.runs .bad {
   color: #ff5468;
   font-weight: 600;
 }
+
+table.runs a {
+  color: #8ab4ff;
+  text-decoration: none;
+}
+
+table.runs a:hover {
+  text-decoration: underline;
+}
+
+.back {
+  color: #8ea2c0;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: #e8edf7;
+}
+
+.replay {
+  padding: 0 28px 40px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 16px;
+}
+
+.controls button {
+  background: #16213b;
+  color: #e8edf7;
+  border: 1px solid #27324f;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #1d2a47;
+}
+
+.controls input[type="range"] {
+  flex: 1;
+  accent-color: #8ab4ff;
+}
+
+.controls .clock {
+  font-variant-numeric: tabular-nums;
+  color: #8ea2c0;
+  font-size: 13px;
+  min-width: 92px;
+  text-align: right;
+}
+
+.replay-body {
+  margin-top: 8px;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  padding: 10px 12px;
+  background: #0d152a;
+  border: 1px solid #19233c;
+  border-radius: 8px;
+}
+
+.caption .ok {
+  color: #4fd1a1;
+  font-weight: 600;
+}
+
+.caption .bad {
+  color: #ff5468;
+  font-weight: 600;
+}
+
+ol.log {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 13px;
+}
+
+ol.log li {
+  display: flex;
+  gap: 12px;
+  padding: 5px 12px;
+  border-bottom: 1px solid #141d33;
+}
+
+ol.log li.def {
+  color: #f5c542;
+}
+
+ol.log .when {
+  color: #8ea2c0;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
