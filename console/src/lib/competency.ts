@@ -94,6 +94,11 @@ export const AdversaryStepSchema = z.object({
   escalatesWhen: z.string().nullable(),
 });
 
+export const AdversaryTailStepSchema = z.object({
+  technique: z.string(),
+  name: z.string(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -114,6 +119,8 @@ export const CompetencySnapshotSchema = z.object({
   campaign: CampaignSchema.nullable().default(null),
   // The adaptive adversary's chain of strategies (ARM-50/51), absent before ARM-52.
   adversaryChain: z.array(AdversaryStepSchema).default([]),
+  // The shared kill-chain tail both strategies converge into (ARM-54), absent before it.
+  adversaryTail: z.array(AdversaryTailStepSchema).default([]),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;

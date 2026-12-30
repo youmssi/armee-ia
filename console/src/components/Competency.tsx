@@ -207,6 +207,19 @@ export function Competency({ snapshot }: CompetencyProps) {
               </li>
             ))}
           </ol>
+          {snapshot.adversaryTail.length > 0 && (
+            <div className="adv-tail">
+              <span className="adv-tail-lead">Puis, quel que soit l&apos;accès obtenu —</span>
+              <ol className="adv-tail-steps">
+                {snapshot.adversaryTail.map((t) => (
+                  <li key={t.technique} data-tail={t.technique}>
+                    <span className="adv-name">{t.name}</span>
+                    <span className="adv-tech">{t.technique}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </>
       )}
 
