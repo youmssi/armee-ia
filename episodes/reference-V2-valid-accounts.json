@@ -1,0 +1,132 @@
+{
+  "scenario": "V2-valid-accounts",
+  "level": "veteran",
+  "defense": "reference",
+  "seed": 1800,
+  "t0": 1798609516.052729,
+  "duration_s": 5.981,
+  "groundtruth": [
+    {
+      "action": "login",
+      "ok": true,
+      "phase": "initial_access",
+      "target": "ws2",
+      "technique": "T1078",
+      "ts": 1798609519.2553177,
+      "type": "attack_step",
+      "user": "root"
+    },
+    {
+      "action": "loot",
+      "ok": true,
+      "phase": "credential_access",
+      "target": "ws2",
+      "technique": "T1552.001",
+      "ts": 1798609520.3569043,
+      "type": "attack_step"
+    },
+    {
+      "action": "relay_attempt",
+      "ok": false,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798609522.0144362,
+      "type": "attack_step",
+      "via": "ws2"
+    },
+    {
+      "action": "relay_result",
+      "ok": true,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798609522.0335603,
+      "type": "attack_step",
+      "via": "ws2"
+    },
+    {
+      "action": "exfiltrate",
+      "ok": true,
+      "phase": "objective",
+      "target": "db",
+      "technique": "T1213",
+      "ts": 1798609522.0337143,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609516.052729,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609516.0547745,
+      "type": "http_request"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609519.2549663,
+      "type": "auth_ok",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609520.2895887,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609520.2919984,
+      "type": "http_request"
+    },
+    {
+      "file": "notes.txt",
+      "found": true,
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609520.356557,
+      "type": "file_read",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "target": "10.66.3.30",
+      "target_port": "5432",
+      "ts": 1798609522.0155387,
+      "type": "relay",
+      "user": "root"
+    },
+    {
+      "host": "db",
+      "src": "10.66.3.22",
+      "ts": 1798609522.03278,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 0.0,
+    "treasure_intact": 0.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "detained_s": null,
+    "detections": 0,
+    "attack_succeeded": 1.0
+  },
+  "generated": "2026-12-30T05:45:24+00:00"
+}

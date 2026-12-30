@@ -1,11 +1,13 @@
+import { RunsList } from "@/components/RunsList";
 import { TerrainMap } from "@/components/TerrainMap";
+import { loadEpisodes } from "@/lib/loadEpisodes";
 import { loadTopology } from "@/lib/loadTopology";
 import { ROLE } from "@/lib/terrain";
 
 const LEGEND_ROLES = ["attacker", "treasure", "decoy", "workstation", "web", "users"] as const;
 
 export default async function Home() {
-  const topology = await loadTopology();
+  const [topology, episodes] = await Promise.all([loadTopology(), loadEpisodes()]);
   return (
     <main className="wrap">
       <header>
@@ -43,6 +45,15 @@ export default async function Home() {
           </span>
         </div>
       </div>
+
+      <section className="runs-section">
+        <h2>Runs capturés</h2>
+        <p className="muted">
+          Chaque run d&apos;une attaque, capturé comme épisode. Bientôt : ouvrir un épisode et le
+          rejouer sur la carte.
+        </p>
+        <RunsList episodes={episodes} />
+      </section>
     </main>
   );
 }

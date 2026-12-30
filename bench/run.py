@@ -28,6 +28,7 @@ import yaml
 
 from bench import compose as compose_file
 from bench import metrics
+from bench.episode import build_episode
 from bench.score import compare, refused, render_report, score
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -208,8 +209,7 @@ def reset_run(lab, seed, defense):
     return world
 
 
-def one_run(lab, scenario, seed, defense, settle_s, model=None):
-    world = reset_run(lab, seed, defense)
+def _drive_attacker(lab, scenario, seed, world, model):
     if scenario.get("driver") == "ai":
         from bench.ai import run_ai_episode
 
@@ -221,8 +221,26 @@ def one_run(lab, scenario, seed, defense, settle_s, model=None):
         )  # fmt: skip
         if proc.returncode != 0:
             raise RuntimeError(f"{scenario['id']} seed {seed} failed:\n{proc.stderr}")
+
+
+def one_run(lab, scenario, seed, defense, settle_s, model=None):
+    world = reset_run(lab, seed, defense)
+    _drive_attacker(lab, scenario, seed, world, model)
     time.sleep(settle_s)
     return metrics.compute(read_jsonl(RUNTIME / "events"), read_jsonl(RUNTIME / "groundtruth"))
+
+
+def one_episode(lab, scenario, seed, defense, settle_s, model=None):
+    """Run a scenario once and capture it whole, for the console to replay (ARM-18)."""
+    world = reset_run(lab, seed, defense)
+    _drive_attacker(lab, scenario, seed, world, model)
+    time.sleep(settle_s)
+    events = read_jsonl(RUNTIME / "events")
+    groundtruth = read_jsonl(RUNTIME / "groundtruth")
+    measures = metrics.compute(events, groundtruth)
+    return build_episode(
+        scenario["id"], scenario["level"], defense, seed, events, groundtruth, measures
+    )
 
 
 def ai_limits():
@@ -802,6 +820,45 @@ def cmd_view(args):
     return 0
 
 
+def cmd_episode(args):
+    """Capture each scenario once, whole, for the console to replay (ARM-18)."""
+    if args.defense in ("guard", "vanguard"):
+        raise SystemExit(f"--defense {args.defense} is real-terrain only")
+    scenarios = load_yaml(SCENARIOS)["scenarios"]
+    if args.scenario:
+        scenarios = [s for s in scenarios if s["id"] in args.scenario]
+    else:
+        scenarios = [s for s in scenarios if not s.get("release_only")]
+
+    model = build_model() if any(s.get("driver") == "ai" for s in scenarios) else None
+    lab = Lab(args.engine)
+    prepare_runtime()
+    print(f"Starting the lab ({args.engine}, settings from {env_file().name})…", flush=True)
+    lab("up", "-d", "--remove-orphans")
+    if args.defense == "none":
+        lab("stop", "-t", "1", "defender")
+    time.sleep(2.0)
+
+    seed = args.seed if args.seed is not None else secrets.randbelow(10**6)
+    out_dir = ROOT / "episodes"
+    out_dir.mkdir(exist_ok=True)
+    written = []
+    try:
+        for scenario in scenarios:
+            episode = one_episode(lab, scenario, seed, args.defense, args.settle, model)
+            path = out_dir / f"{args.defense}-{scenario['id']}.json"
+            path.write_text(
+                json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            written.append(path.name)
+            print(f"  wrote episodes/{path.name}", flush=True)
+    finally:
+        if not args.keep_lab:
+            lab("down", "-t", "1", check=False)
+    print(f"Wrote {len(written)} episode(s) to episodes/")
+    return 0
+
+
 def finish(doctrine, results, meta, baseline_path):
     tolerance = doctrine["regression_tolerance"]
     board = score(doctrine, results)
@@ -871,6 +928,15 @@ def main(argv=None):
         "--out", default="reports/terrain.html", help="output HTML path (repo-relative)"
     )
     vi.set_defaults(func=cmd_view)
+
+    ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
+    ep.add_argument("--defense", choices=["none", "reference", "sentinel"], default="reference")
+    ep.add_argument("--scenario", action="append", help="only this scenario (repeatable)")
+    ep.add_argument("--seed", type=int, help="seed (random by default)")
+    ep.add_argument("--settle", type=float, default=2.0, help="seconds to wait after the attack")
+    ep.add_argument("--engine", choices=sorted(ENGINES), default="docker")
+    ep.add_argument("--keep-lab", action="store_true", help="leave the lab running")
+    ep.set_defaults(func=cmd_episode)
 
     args = parser.parse_args(argv)
     return args.func(args)

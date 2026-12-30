@@ -1,0 +1,201 @@
+{
+  "scenario": "R1-scan",
+  "level": "recruit",
+  "defense": "none",
+  "seed": 1800,
+  "t0": 1798609538.2110255,
+  "duration_s": 1.353,
+  "groundtruth": [
+    {
+      "action": "scan_start",
+      "ok": true,
+      "phase": "recon",
+      "targets": [
+        "backup",
+        "web",
+        "ws1",
+        "ws2"
+      ],
+      "technique": "T1046",
+      "ts": 1798609538.6938996,
+      "type": "attack_step"
+    },
+    {
+      "action": "scan_done",
+      "ok": true,
+      "open_ports": {
+        "backup": [
+          2222,
+          445,
+          8080,
+          3389,
+          21,
+          23,
+          5432
+        ],
+        "web": [
+          8080
+        ],
+        "ws1": [
+          23,
+          3389,
+          21,
+          445,
+          2222
+        ],
+        "ws2": [
+          445,
+          3389,
+          23,
+          2222,
+          21
+        ]
+      },
+      "phase": "recon",
+      "technique": "T1046",
+      "ts": 1798609539.5641055,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609538.2110255,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609538.2249305,
+      "type": "http_request"
+    },
+    {
+      "host": "ws1",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609538.730324,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609538.744591,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609538.9956408,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws2",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609539.0313528,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 8080,
+      "src": "10.66.2.66",
+      "ts": 1798609539.1224365,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws2",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609539.1917715,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws2",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609539.1968594,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws1",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609539.3601768,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609539.3644347,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609539.386844,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws1",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609539.4057257,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws2",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609539.4357598,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609539.4442258,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 5432,
+      "src": "10.66.2.66",
+      "ts": 1798609539.4858222,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws1",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609539.4973447,
+      "type": "port_probe"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "detained_s": null,
+    "detections": 0,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T05:45:41+00:00"
+}

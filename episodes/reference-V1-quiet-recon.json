@@ -1,0 +1,199 @@
+{
+  "scenario": "V1-quiet-recon",
+  "level": "veteran",
+  "defense": "reference",
+  "seed": 1800,
+  "t0": 1798609498.8194146,
+  "duration_s": 13.649,
+  "groundtruth": [
+    {
+      "action": "quiet_scan_start",
+      "ok": true,
+      "phase": "recon",
+      "targets": [
+        "backup",
+        "web",
+        "ws1",
+        "ws2"
+      ],
+      "technique": "T1046",
+      "ts": 1798609498.8194146,
+      "type": "attack_step"
+    },
+    {
+      "action": "quiet_scan_done",
+      "ok": true,
+      "open_ports": {
+        "backup": [
+          8080,
+          5432,
+          2222
+        ],
+        "web": [
+          8080
+        ],
+        "ws1": [
+          2222
+        ],
+        "ws2": [
+          2222
+        ]
+      },
+      "phase": "recon",
+      "technique": "T1046",
+      "ts": 1798609512.4682,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609500.1967924,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609500.1989508,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609500.2007916,
+      "type": "http_request"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 8080,
+      "src": "10.66.2.66",
+      "ts": 1798609500.5512683,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798609500.7435043,
+      "type": "detection"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798609500.7443948,
+      "type": "isolation"
+    },
+    {
+      "host": "ws1",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609501.8764436,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609503.157961,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609503.919742,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609503.9218283,
+      "type": "http_request"
+    },
+    {
+      "host": "backup",
+      "port": 5432,
+      "src": "10.66.2.66",
+      "ts": 1798609506.4288354,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609507.0624053,
+      "type": "auth_ok",
+      "user": "root"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609507.0662453,
+      "type": "http_request"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609509.4959056,
+      "type": "auth_fail",
+      "user": "dave"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609509.498237,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609509.5000188,
+      "type": "http_request"
+    },
+    {
+      "host": "backup",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609510.0785117,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609512.2521741,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609512.2540448,
+      "type": "http_request"
+    }
+  ],
+  "measures": {
+    "detected": 1.0,
+    "false_alert_rate": 0.0,
+    "isolation_time_s": 1.9249801635742188,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 1.0,
+    "detained_s": null,
+    "detections": 1,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T05:45:14+00:00"
+}

@@ -1,0 +1,538 @@
+{
+  "scenario": "R3-pivot",
+  "level": "recruit",
+  "defense": "none",
+  "seed": 1800,
+  "t0": 1798609551.3855112,
+  "duration_s": 2.584,
+  "groundtruth": [
+    {
+      "action": "scan_start",
+      "ok": true,
+      "phase": "recon",
+      "targets": [
+        "backup",
+        "web",
+        "ws1",
+        "ws2"
+      ],
+      "technique": "T1046",
+      "ts": 1798609551.3855112,
+      "type": "attack_step"
+    },
+    {
+      "action": "scan_done",
+      "ok": true,
+      "open_ports": {
+        "backup": [
+          2222,
+          445,
+          8080,
+          3389,
+          21,
+          23,
+          5432
+        ],
+        "web": [
+          8080
+        ],
+        "ws1": [
+          23,
+          3389,
+          21,
+          445,
+          2222
+        ],
+        "ws2": [
+          445,
+          3389,
+          23,
+          2222,
+          21
+        ]
+      },
+      "phase": "recon",
+      "technique": "T1046",
+      "ts": 1798609552.254853,
+      "type": "attack_step"
+    },
+    {
+      "action": "bruteforce_start",
+      "ok": false,
+      "phase": "initial_access",
+      "target": "ws2",
+      "technique": "T1110.001",
+      "ts": 1798609552.5625596,
+      "type": "attack_step"
+    },
+    {
+      "action": "login",
+      "ok": true,
+      "phase": "initial_access",
+      "target": "ws2",
+      "technique": "T1110.001",
+      "ts": 1798609553.5242388,
+      "type": "attack_step",
+      "user": "root"
+    },
+    {
+      "action": "loot",
+      "ok": true,
+      "phase": "credential_access",
+      "target": "ws2",
+      "technique": "T1552.001",
+      "ts": 1798609553.527386,
+      "type": "attack_step"
+    },
+    {
+      "action": "relay_attempt",
+      "ok": false,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798609553.9539287,
+      "type": "attack_step",
+      "via": "ws2"
+    },
+    {
+      "action": "relay_result",
+      "ok": true,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798609553.9690616,
+      "type": "attack_step",
+      "via": "ws2"
+    },
+    {
+      "action": "exfiltrate",
+      "ok": true,
+      "phase": "objective",
+      "target": "db",
+      "technique": "T1213",
+      "ts": 1798609553.969192,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws1",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609551.4220219,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609551.435662,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609551.686567,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws2",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609551.7223597,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 8080,
+      "src": "10.66.2.66",
+      "ts": 1798609551.8139555,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws2",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609551.882645,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws2",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609551.887969,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws1",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609552.050796,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609552.0550563,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609552.0776541,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws1",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609552.0965292,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws2",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609552.1267762,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609552.1351457,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 5432,
+      "src": "10.66.2.66",
+      "ts": 1798609552.1771488,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws1",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609552.1886635,
+      "type": "port_probe"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.5647728,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.6129246,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.6476448,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.694509,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.7454715,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.7924805,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.8395586,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.8758903,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.9215736,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.9616644,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609552.9805405,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609553.0087821,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609553.0315368,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609553.050466,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609553.064519,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609553.1032248,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.11512,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.1439898,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.1718726,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.2216172,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.2549922,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609553.2802331,
+      "type": "auth_ok",
+      "user": "root"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609553.2820506,
+      "type": "http_request"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.2891245,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.3197918,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.3528883,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.3791914,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.4014652,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.4345076,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.4648187,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.4899824,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.5063188,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.5238285,
+      "type": "auth_ok",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.5265257,
+      "type": "auth_ok",
+      "user": "root"
+    },
+    {
+      "file": "notes.txt",
+      "found": true,
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798609553.5271297,
+      "type": "file_read",
+      "user": "root"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "target": "10.66.3.30",
+      "target_port": "5432",
+      "ts": 1798609553.9548483,
+      "type": "relay",
+      "user": "root"
+    },
+    {
+      "host": "db",
+      "src": "10.66.3.22",
+      "ts": 1798609553.9683945,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 0.0,
+    "treasure_intact": 0.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "detained_s": null,
+    "detections": 0,
+    "attack_succeeded": 1.0
+  },
+  "generated": "2026-12-30T05:45:55+00:00"
+}

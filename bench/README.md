@@ -8,6 +8,8 @@ python -m bench run --defense reference --reps 30 --label v1-reference \
     --baseline results/v0-reference.json      # exit 1 if a score drops
 python -m bench score results/v0-reference.json --baseline results/v0-none.json
 python -m bench compose                         # regenerate lab/compose.yaml
+python -m bench view --out reports/terrain.html # the terrain map (console snapshot)
+python -m bench episode --defense reference     # capture each run for the console to replay
 ```
 
 `run` options: `--defense none|reference`, `--terrain synthetic|real`,

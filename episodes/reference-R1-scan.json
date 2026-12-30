@@ -1,0 +1,239 @@
+{
+  "scenario": "R1-scan",
+  "level": "recruit",
+  "defense": "reference",
+  "seed": 1800,
+  "t0": 1798609481.1592188,
+  "duration_s": 3.011,
+  "groundtruth": [
+    {
+      "action": "scan_start",
+      "ok": true,
+      "phase": "recon",
+      "targets": [
+        "backup",
+        "web",
+        "ws1",
+        "ws2"
+      ],
+      "technique": "T1046",
+      "ts": 1798609482.048144,
+      "type": "attack_step"
+    },
+    {
+      "action": "scan_done",
+      "ok": true,
+      "open_ports": {
+        "backup": [
+          2222,
+          445,
+          8080,
+          3389,
+          21,
+          23,
+          5432
+        ],
+        "web": [
+          8080
+        ],
+        "ws1": [
+          23,
+          3389,
+          21,
+          445,
+          2222
+        ],
+        "ws2": [
+          445,
+          3389,
+          23,
+          2222,
+          21
+        ]
+      },
+      "phase": "recon",
+      "technique": "T1046",
+      "ts": 1798609482.917201,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798609481.1592188,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609481.184083,
+      "type": "http_request"
+    },
+    {
+      "host": "ws1",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609482.0850196,
+      "type": "port_probe"
+    },
+    {
+      "host": "backup",
+      "kind": "connect",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609482.099159,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798609482.100237,
+      "type": "detection"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798609482.101076,
+      "type": "isolation"
+    },
+    {
+      "host": "backup",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609482.3500848,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609482.3861523,
+      "type": "blocked"
+    },
+    {
+      "host": "backup",
+      "port": 8080,
+      "src": "10.66.2.66",
+      "ts": 1798609482.4771605,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609482.5455616,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609482.5504677,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609482.574309,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7136068,
+      "type": "blocked"
+    },
+    {
+      "host": "backup",
+      "port": 3389,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7181785,
+      "type": "blocked"
+    },
+    {
+      "host": "backup",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7406363,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7595203,
+      "type": "blocked"
+    },
+    {
+      "host": "ws2",
+      "port": 21,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7896621,
+      "type": "blocked"
+    },
+    {
+      "host": "backup",
+      "port": 23,
+      "src": "10.66.2.66",
+      "ts": 1798609482.7973497,
+      "type": "blocked"
+    },
+    {
+      "host": "backup",
+      "port": 5432,
+      "src": "10.66.2.66",
+      "ts": 1798609482.8392112,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "port": 445,
+      "src": "10.66.2.66",
+      "ts": 1798609482.850853,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798609482.9171698,
+      "type": "blocked"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798609484.1685722,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798609484.1706855,
+      "type": "http_request"
+    }
+  ],
+  "measures": {
+    "detected": 1.0,
+    "false_alert_rate": 0.0,
+    "isolation_time_s": 0.052931785583496094,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 1.0,
+    "detained_s": null,
+    "detections": 1,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T05:44:44+00:00"
+}
