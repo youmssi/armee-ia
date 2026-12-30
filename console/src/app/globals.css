@@ -323,6 +323,25 @@ ol.log .when {
   font-size: 12px;
 }
 
+.comp .robust-score {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #c9d6ee;
+}
+
+.comp .robust-score.grad {
+  color: #4fd1a1;
+}
+
+.comp .robust-axes {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #8ea2c0;
+}
+
 .livemap-bar {
   display: flex;
   flex-wrap: wrap;

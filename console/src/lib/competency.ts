@@ -50,6 +50,11 @@ export const DefenseMethodSchema = z.object({
 export const DefenseGradeSchema = z.object({
   tier: z.string(),
   scores: z.record(z.string(), z.number()),
+  // Continuous robustness — cleanliness x coverage (ADR-026). Defaulted for snapshots
+  // captured before ARM-49.
+  robustness: z.number().default(0),
+  cleanliness: z.number().default(0),
+  coverage: z.number().default(0),
 });
 
 export const ExplorationProposerSchema = z.object({

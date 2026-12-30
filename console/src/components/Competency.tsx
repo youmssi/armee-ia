@@ -328,12 +328,16 @@ export function Competency({ snapshot }: CompetencyProps) {
               <h2>Proficiency démontrée par tier</h2>
               <p className="muted">
                 Chaque tier de défense, noté sur ses runs capturés — une posture ne compte que là où
-                sa mesure était éligible, donc une étape jamais atteinte ne vaut pas maîtrise.
+                sa mesure était éligible, donc une étape jamais atteinte ne vaut pas maîtrise. La{" "}
+                <strong>robustesse</strong> combine propreté (élimine les faux positifs) et
+                couverture (couvre les attaques réelles) — leur moyenne harmonique, donc une défense
+                ne peut pas briller en n&apos;étant que propre ou qu&apos;agressive.
               </p>
               <table className="runs">
                 <thead>
                   <tr>
                     <th>Tier</th>
+                    <th>Robustesse</th>
                     {defense.map((d) => (
                       <th key={d.id}>{d.posture}</th>
                     ))}
@@ -344,6 +348,14 @@ export function Competency({ snapshot }: CompetencyProps) {
                     <tr key={g.tier} data-tier={g.tier}>
                       <td>
                         <span className="rank-name">{g.tier}</span>
+                      </td>
+                      <td data-robustness={g.robustness.toFixed(2)}>
+                        <span className={g.robustness >= 0.7 ? "robust-score grad" : "robust-score"}>
+                          {g.robustness.toFixed(2)}
+                        </span>
+                        <span className="robust-axes">
+                          propreté {g.cleanliness.toFixed(2)} · couverture {g.coverage.toFixed(2)}
+                        </span>
                       </td>
                       {defense.map((d) => {
                         const v = g.scores[d.id];

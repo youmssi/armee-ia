@@ -134,6 +134,13 @@ posture counts only on a scenario where its measure is [eligible](scenarios.yaml
 attack never reached never counts as mastery. The no-defence tier masters nothing; the reference tier
 demonstrates five of the six postures.
 
+Each tier also carries one continuous **robustness** in `[0,1]`
+([ADR-026](../docs/adr/026-robustness-score.md)): the harmonic mean of *cleanliness*
+(`1 - mean(false_alert_rate)` — it eliminates false positives) and *coverage* (its mean posture
+proficiency — it covers real attacks). Harmonic, so a tier can't win by being only clean or only
+aggressive: the no-defence tier is clean yet reads `0.00` because it covers nothing. It is a
+reporting figure; releases are still gated by the doctrine comparison, not by it.
+
 The exploration engine's third proposer is the reasoning tier: `python -m bench elite` has a local
 LLM (Ollama) *propose* candidates, which the same multi-seed gate then decides — the elite proposes,
 the measurement promotes. `--fake` runs it offline with a canned proposal; `--model <name>` uses a

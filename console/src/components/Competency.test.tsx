@@ -26,8 +26,8 @@ const SNAPSHOT: CompetencySnapshot = {
     { id: "D-LEURRE", name: "Deception", posture: "leurre", layer: "network", measure: "deception_detected", doctrine: "a decoy betrays the intruder" },
   ],
   defenseGrades: [
-    { tier: "none", scores: { "D-LEURRE": 0 } },
-    { tier: "reference", scores: { "D-LEURRE": 1 } },
+    { tier: "none", scores: { "D-LEURRE": 0 }, robustness: 0, cleanliness: 1, coverage: 0 },
+    { tier: "reference", scores: { "D-LEURRE": 1 }, robustness: 1, cleanliness: 1, coverage: 1 },
   ],
   exploration: [
     {
@@ -90,6 +90,17 @@ describe("Competency", () => {
     const { container } = render(<Competency snapshot={SNAPSHOT} />);
     expect(container.querySelector('[data-tier="none"]')?.textContent).toContain("0.00");
     expect(container.querySelector('[data-tier="reference"]')?.textContent).toContain("1.00");
+  });
+
+  it("surfaces each tier's robustness, coupling cleanliness with coverage", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    // the no-defence tier is clean but covers nothing -> robustness 0
+    const none = container.querySelector('[data-tier="none"] [data-robustness]');
+    expect(none?.getAttribute("data-robustness")).toBe("0.00");
+    expect(none?.textContent).toContain("couverture 0.00");
+    // the reference tier is clean AND covers -> robustness 1
+    const ref = container.querySelector('[data-tier="reference"] [data-robustness]');
+    expect(ref?.getAttribute("data-robustness")).toBe("1.00");
   });
 
   it("links each method to its training ground", () => {
