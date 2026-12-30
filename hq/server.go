@@ -14,6 +14,7 @@ func NewServer(hub *Hub) http.Handler {
 	mux.HandleFunc("GET /v1/runs", handleList(hub))
 	mux.HandleFunc("POST /v1/runs/{id}/events", handleIngest(hub))
 	mux.HandleFunc("POST /v1/runs/{id}/finish", handleFinish(hub))
+	mux.HandleFunc("GET /v1/runs/{id}/summary", handleSummary(hub))
 	mux.HandleFunc("GET /v1/runs/{id}/stream", handleStream(hub))
 	return withCORS(mux)
 }
@@ -69,6 +70,19 @@ func handleFinish(hub *Hub) http.HandlerFunc {
 		}
 		run.Finish()
 		writeJSON(w, http.StatusOK, run.Info())
+	}
+}
+
+// handleSummary returns the général's roll-up of one run: its info plus the events
+// broken down by type and by host.
+func handleSummary(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		run, ok := hub.Get(r.PathValue("id"))
+		if !ok {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such run"})
+			return
+		}
+		writeJSON(w, http.StatusOK, run.Summary())
 	}
 }
 

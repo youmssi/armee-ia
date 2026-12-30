@@ -37,6 +37,65 @@ func recv(t *testing.T, ch <-chan string) string {
 	}
 }
 
+func TestSummaryRollsUpByTypeAndHost(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	events := []string{
+		`{"type":"auth_fail","host":"ws2"}`,
+		`{"type":"auth_fail","host":"ws2"}`,
+		`{"type":"auth_ok","host":"ws2","user":"admin"}`,
+		`{"type":"treasure_read","host":"backup"}`,
+	}
+	for _, e := range events {
+		resp, err := http.Post(ts.URL+"/v1/runs/sum1/events?scenario=R2&defense=none",
+			"application/json", strings.NewReader(e))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+
+	resp, err := http.Get(ts.URL + "/v1/runs/sum1/summary")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("summary status = %d, want 200", resp.StatusCode)
+	}
+	var sum RunSummary
+	if err := json.NewDecoder(resp.Body).Decode(&sum); err != nil {
+		t.Fatal(err)
+	}
+	if sum.ID != "sum1" || sum.Scenario != "R2" || sum.Events != 4 {
+		t.Fatalf("summary info = %+v", sum.RunInfo)
+	}
+	if sum.ByType["auth_fail"] != 2 || sum.ByType["auth_ok"] != 1 ||
+		sum.ByType["treasure_read"] != 1 {
+		t.Fatalf("byType = %v, want auth_fail:2 auth_ok:1 treasure_read:1", sum.ByType)
+	}
+	if sum.ByHost["ws2"] != 3 || sum.ByHost["backup"] != 1 {
+		t.Fatalf("byHost = %v, want ws2:3 backup:1", sum.ByHost)
+	}
+}
+
+func TestSummaryForUnknownRunIs404(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	resp, err := http.Get(ts.URL + "/v1/runs/nope/summary")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("summary status = %d, want 404", resp.StatusCode)
+	}
+}
+
 func TestIngestCreatesRunAndLists(t *testing.T) {
 	hub := NewHub()
 	ts := httptest.NewServer(NewServer(hub))

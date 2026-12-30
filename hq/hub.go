@@ -55,6 +55,50 @@ func (r *Run) Info() RunInfo {
 	}
 }
 
+// RunSummary is the général's roll-up of a run: its RunInfo plus the events broken
+// down by type (auth_ok, auth_fail, ...) and by host — the shape of a run at a glance,
+// so an operator sees where the activity landed without reading every event.
+type RunSummary struct {
+	RunInfo
+	ByType map[string]int `json:"byType"`
+	ByHost map[string]int `json:"byHost"`
+}
+
+// Summary rolls the run's events up by type and by host. Events that do not parse, or
+// carry no type/host, are counted only in the total (Events), not in the breakdowns.
+func (r *Run) Summary() RunSummary {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	byType := make(map[string]int)
+	byHost := make(map[string]int)
+	for _, ev := range r.events {
+		var f struct {
+			Type string `json:"type"`
+			Host string `json:"host"`
+		}
+		if err := json.Unmarshal(ev, &f); err != nil {
+			continue
+		}
+		if f.Type != "" {
+			byType[f.Type]++
+		}
+		if f.Host != "" {
+			byHost[f.Host]++
+		}
+	}
+	return RunSummary{
+		RunInfo: RunInfo{
+			ID:       r.ID,
+			Scenario: r.Scenario,
+			Defense:  r.Defense,
+			Status:   r.status,
+			Events:   len(r.events),
+		},
+		ByType: byType,
+		ByHost: byHost,
+	}
+}
+
 // Append records an event and fans it out to every live subscriber. A subscriber
 // that has fallen behind by more than subBuffer events drops this one rather than
 // blocking the producer.
