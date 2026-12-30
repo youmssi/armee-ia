@@ -9,8 +9,13 @@ kept in memory; persistence and the bus come later, behind the same routes.
 
 ```bash
 go run ./hq/cmd/hq            # listens on :8081 (override with HQ_ADDR)
-go test ./hq/...              # unit + httptest
+HQ_DATA_DIR=./hq-data go run ./hq/cmd/hq   # persist runs; history survives a restart
+go test ./hq/...             # unit + httptest
 ```
+
+Without `HQ_DATA_DIR` hq keeps runs in memory. With it, each run is an append-only
+JSONL file under the directory, reloaded on startup (ADR-025) — a database and the bus
+sit behind the same `Store` interface later.
 
 ## API (under `/v1`)
 

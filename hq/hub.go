@@ -6,6 +6,7 @@ package hq
 
 import (
 	"encoding/json"
+	"log"
 	"sync"
 )
 
@@ -38,6 +39,7 @@ type Run struct {
 	status string
 	events []Event
 	subs   map[chan Event]struct{}
+	store  Store // optional; persists events and finish write-through
 }
 
 // Info returns a point-in-time summary of the run.
@@ -63,6 +65,11 @@ func (r *Run) Append(ev Event) {
 		return
 	}
 	r.events = append(r.events, ev)
+	if r.store != nil {
+		if err := r.store.AppendEvent(r.ID, ev); err != nil {
+			log.Printf("hq: persist event for run %s: %v", r.ID, err)
+		}
+	}
 	for ch := range r.subs {
 		select {
 		case ch <- ev:
@@ -80,6 +87,11 @@ func (r *Run) Finish() {
 		return
 	}
 	r.status = statusDone
+	if r.store != nil {
+		if err := r.store.FinishRun(r.ID); err != nil {
+			log.Printf("hq: persist finish for run %s: %v", r.ID, err)
+		}
+	}
 	for ch := range r.subs {
 		close(ch)
 		delete(r.subs, ch)
@@ -124,11 +136,41 @@ type Hub struct {
 	mu    sync.Mutex
 	runs  map[string]*Run
 	order []string
+	store Store // optional; nil means in-memory only
 }
 
-// NewHub returns an empty hub.
+// NewHub returns an empty, in-memory hub.
 func NewHub() *Hub {
 	return &Hub{runs: make(map[string]*Run)}
+}
+
+// NewHubWithStore returns a hub backed by store, preloaded with the runs the store
+// holds (so hq's history survives a restart). New runs and events are persisted
+// write-through.
+func NewHubWithStore(store Store) (*Hub, error) {
+	h := NewHub()
+	h.store = store
+	loaded, err := store.LoadAll()
+	if err != nil {
+		return nil, err
+	}
+	for _, sr := range loaded {
+		status := sr.Status
+		if status == "" {
+			status = statusRunning
+		}
+		h.runs[sr.ID] = &Run{
+			ID:       sr.ID,
+			Scenario: sr.Scenario,
+			Defense:  sr.Defense,
+			status:   status,
+			events:   sr.Events,
+			subs:     make(map[chan Event]struct{}),
+			store:    store,
+		}
+		h.order = append(h.order, sr.ID)
+	}
+	return h, nil
 }
 
 // Ensure returns the run with this id, creating it (running, no events) the first
@@ -145,6 +187,12 @@ func (h *Hub) Ensure(id, scenario, defense string) *Run {
 		Defense:  defense,
 		status:   statusRunning,
 		subs:     make(map[chan Event]struct{}),
+		store:    h.store,
+	}
+	if h.store != nil {
+		if err := h.store.CreateRun(id, scenario, defense); err != nil {
+			log.Printf("hq: persist new run %s: %v", id, err)
+		}
 	}
 	h.runs[id] = r
 	h.order = append(h.order, id)
