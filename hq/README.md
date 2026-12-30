@@ -35,3 +35,10 @@ curl -s -X POST ':8081/v1/runs/demo/events' -d '{"type":"port_probe","host":"ws1
 
 The stream prints the replayed event first, then `port_probe` the moment it is
 posted.
+
+To feed it a whole captured run instead of hand-posting events, use the bench
+emitter, which paces an episode onto this surface by its own timestamps:
+
+```bash
+python -m bench emit episodes/none-R3-pivot.json --hq http://localhost:8081 --speed 8
+```

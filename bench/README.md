@@ -30,6 +30,11 @@ everything from `metrics.py` onward is unchanged. Regenerate its compose with
 `episodes/real-<defense>-<scenario>.json`, tagged `terrain: "real"` so the console never
 confuses a real run with its synthetic rehearsal (ARM-20).
 
+`emit` streams a captured episode to **hq**'s live surface as a run, paced by its own
+timestamps, so the console can watch it unfold live (ADR-025):
+`python -m bench emit episodes/none-R3-pivot.json --hq http://localhost:8081 --speed 8`.
+The committed episode stays the offline fallback; `emit` just replays it onto the wire.
+
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent
 on a workstation, and its report is reduced by [`caldera.py`](caldera.py) to the same
