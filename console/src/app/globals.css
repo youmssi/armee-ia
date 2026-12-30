@@ -227,6 +227,26 @@ table.runs a:hover {
   text-align: right;
 }
 
+.controls .speeds {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.controls .speeds .spd {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: #0f1830;
+  border: 1px solid #22304d;
+  color: #9fb2d4;
+}
+
+.controls .speeds .spd-on {
+  background: #1b2a4d;
+  border-color: #4f7ad1;
+  color: #cfe0ff;
+}
+
 .replay-body {
   margin-top: 8px;
 }
