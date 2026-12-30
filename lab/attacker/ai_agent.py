@@ -11,7 +11,9 @@ confused or looping model always stops, and the reason is recorded.
 """
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from memory import field_notes, render_briefing
 
 from toolkit import TOOLS, ToolError
 
@@ -35,14 +37,27 @@ class Episode:
     steps: int
     model_calls: int
     treasure_reached: bool
+    # What this run learned (memory.field_notes), to carry into the next as prior_notes (ARM-21).
+    notes: dict = field(default_factory=dict)
 
 
-def run_episode(model, toolkit, *, max_steps, max_model_calls, timeout_s, now=time.monotonic):
-    """Drive the model against the toolkit until the goal, a limit or a timeout."""
+def run_episode(
+    model, toolkit, *, max_steps, max_model_calls, timeout_s, now=time.monotonic, prior_notes=None
+):
+    """Drive the model against the toolkit until the goal, a limit or a timeout.
+
+    `prior_notes` are the field notes of an earlier episode (memory.field_notes). When given, a
+    short briefing is prepended so the adversary reuses what worked and skips what was refused —
+    the first brick of an attacker that improves across runs (ARM-21). The notes this run itself
+    produces are returned on the Episode, to be carried into the next.
+    """
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": FIRST_MESSAGE},
     ]
+    briefing = render_briefing(prior_notes)
+    if briefing:
+        messages.append({"role": "user", "content": briefing})
     deadline = now() + timeout_s
     model_calls = 0
     steps = 0
@@ -81,4 +96,4 @@ def run_episode(model, toolkit, *, max_steps, max_model_calls, timeout_s, now=ti
             stop_reason = "objective"
             break
 
-    return Episode(stop_reason, steps, model_calls, toolkit.treasure_reached)
+    return Episode(stop_reason, steps, model_calls, toolkit.treasure_reached, field_notes(messages))

@@ -37,8 +37,13 @@ class RemoteToolkit:
         return result["content"]
 
 
-def run_ai_episode(lab, model, limits):
-    """Open the container runner, drive the model against it, return the Episode."""
+def run_ai_episode(lab, model, limits, prior_notes=None):
+    """Open the container runner, drive the model against it, return the Episode.
+
+    `prior_notes` (memory.field_notes from an earlier episode) are passed to the loop so the
+    adversary reuses what worked and skips what was refused (ARM-21); the Episode it returns
+    carries this run's own notes, to feed the next.
+    """
     with lab.pipe("exec", "-T", "attacker", "python", "/attacker/runner.py") as proc:
 
         def send(line):
@@ -52,4 +57,5 @@ def run_ai_episode(lab, model, limits):
             max_steps=limits["max_steps"],
             max_model_calls=limits["max_model_calls"],
             timeout_s=limits["timeout_s"],
+            prior_notes=prior_notes,
         )

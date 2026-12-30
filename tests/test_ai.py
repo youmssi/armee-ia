@@ -128,6 +128,60 @@ def test_the_agent_routes_around_a_refused_action():
     assert any(r["target"] == "ws1" and not r["ok"] for r in toolkit.records)
 
 
+# --- the adversary reuses what it learned (ARM-21) ------------------------------
+
+
+def test_the_adversary_reuses_notes_to_reach_the_treasure_in_fewer_steps():
+    """Briefed with an earlier run's field notes, the adversary skips the dead end it already
+    found and goes straight for what worked — the first brick of an attacker that improves."""
+
+    def terrain():
+        # ws1 has no weak account (a dead end); ws2 does and holds the token.
+        ws1 = FakeSession({"LOGIN": "FAIL"})
+        ws2 = FakeSession(
+            {"LOGIN dave hunter2": "OK", "CAT notes.txt": "db token: abc", "RELAY": "SECRET"}
+        )
+        return build_toolkit({"ws1": ws1, "ws2": ws2}, open_ports={("ws2", 2222)})
+
+    ids = iter(f"c{i}" for i in range(1000))
+
+    def call(name, args):
+        return {"role": "assistant", "content": "",
+                "tool_calls": [{"id": next(ids), "type": "function",
+                                "function": {"name": name, "arguments": args}}]}  # fmt: skip
+
+    def adaptive_model(messages, tools):
+        # If a briefing names ws2, go straight there; otherwise probe ws1 first (the dead end).
+        briefing = " ".join(m.get("content", "") for m in messages if m.get("role") == "user")
+        knows_ws2 = "login ws2 as dave" in briefing
+        plan = (
+            [] if knows_ws2 else [("login", {"host": "ws1", "user": "dave", "password": "hunter2"})]
+        )
+        plan += [
+            ("login", {"host": "ws2", "user": "dave", "password": "hunter2"}),
+            ("read_file", {"host": "ws2", "path": "notes.txt"}),
+            ("relay", {"via": "ws2", "target": "10.66.3.30", "port": 5432, "line": "GET abc"}),
+        ]
+        step = sum(1 for m in messages if m.get("role") == "tool")
+        if step >= len(plan):
+            return {"role": "assistant", "content": "done"}
+        return call(*plan[step])
+
+    # First attempt: no memory. It wastes a step on the ws1 dead end before winning on ws2.
+    naive = run_episode(adaptive_model, terrain(), **LIMITS)
+    assert naive.treasure_reached
+    assert any(n.startswith("login ws1 as dave") for n in naive.notes["refused"])
+    assert "login ws2 as dave" in naive.notes["worked"]
+
+    # Second attempt: briefed with the first run's notes. It skips ws1 and wins in fewer steps.
+    briefed_toolkit = terrain()
+    briefed = run_episode(adaptive_model, briefed_toolkit, prior_notes=naive.notes, **LIMITS)
+    assert briefed.treasure_reached
+    assert briefed.steps < naive.steps
+    # It never touches the ws1 dead end again.
+    assert not any(r.get("target") == "ws1" for r in briefed_toolkit.records)
+
+
 # --- the loop is bounded --------------------------------------------------------
 
 
