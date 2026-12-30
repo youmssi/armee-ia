@@ -133,22 +133,36 @@ const (
 
 // Hub holds every run hq knows about, newest last.
 type Hub struct {
-	mu    sync.Mutex
-	runs  map[string]*Run
-	order []string
-	store Store // optional; nil means in-memory only
+	mu      sync.Mutex
+	runs    map[string]*Run
+	order   []string
+	store   Store // optional; nil means in-memory only
+	maxRuns int   // retention: keep at most this many runs (0 = unlimited)
+}
+
+// HubOption configures a hub.
+type HubOption func(*Hub)
+
+// WithMaxRuns keeps at most n runs, evicting the oldest (and deleting its stored file)
+// when a new run pushes past the cap. n <= 0 means unlimited.
+func WithMaxRuns(n int) HubOption {
+	return func(h *Hub) { h.maxRuns = n }
 }
 
 // NewHub returns an empty, in-memory hub.
-func NewHub() *Hub {
-	return &Hub{runs: make(map[string]*Run)}
+func NewHub(opts ...HubOption) *Hub {
+	h := &Hub{runs: make(map[string]*Run)}
+	for _, o := range opts {
+		o(h)
+	}
+	return h
 }
 
 // NewHubWithStore returns a hub backed by store, preloaded with the runs the store
 // holds (so hq's history survives a restart). New runs and events are persisted
-// write-through.
-func NewHubWithStore(store Store) (*Hub, error) {
-	h := NewHub()
+// write-through. Retention is enforced on load, so lowering the cap prunes old files.
+func NewHubWithStore(store Store, opts ...HubOption) (*Hub, error) {
+	h := NewHub(opts...)
 	h.store = store
 	loaded, err := store.LoadAll()
 	if err != nil {
@@ -170,7 +184,26 @@ func NewHubWithStore(store Store) (*Hub, error) {
 		}
 		h.order = append(h.order, sr.ID)
 	}
+	h.enforceRetentionLocked()
 	return h, nil
+}
+
+// enforceRetentionLocked evicts the oldest runs beyond maxRuns, deleting their stored
+// files. The caller holds h.mu (or is the single-threaded constructor).
+func (h *Hub) enforceRetentionLocked() {
+	if h.maxRuns <= 0 {
+		return
+	}
+	for len(h.order) > h.maxRuns {
+		oldest := h.order[0]
+		h.order = h.order[1:]
+		delete(h.runs, oldest)
+		if h.store != nil {
+			if err := h.store.Delete(oldest); err != nil {
+				log.Printf("hq: delete evicted run %s: %v", oldest, err)
+			}
+		}
+	}
 }
 
 // Ensure returns the run with this id, creating it (running, no events) the first
@@ -196,6 +229,7 @@ func (h *Hub) Ensure(id, scenario, defense string) *Run {
 	}
 	h.runs[id] = r
 	h.order = append(h.order, id)
+	h.enforceRetentionLocked()
 	return r
 }
 

@@ -18,6 +18,7 @@ type Store interface {
 	AppendEvent(id string, ev Event) error
 	FinishRun(id string) error
 	LoadAll() ([]StoredRun, error)
+	Delete(id string) error
 }
 
 // StoredRun is a run read back from a Store.
@@ -103,6 +104,20 @@ func (s *FileStore) AppendEvent(id string, ev Event) error {
 // FinishRun appends the finish marker.
 func (s *FileStore) FinishRun(id string) error {
 	return s.appendLine(id, fileLine{K: "st", Status: statusDone})
+}
+
+// Delete removes a run's file. A missing file is not an error (already gone).
+func (s *FileStore) Delete(id string) error {
+	path, err := s.path(id)
+	if err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }
 
 // LoadAll reads every run file back, oldest file first.

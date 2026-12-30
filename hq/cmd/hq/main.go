@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/youmssi/armee-ia/hq"
 )
@@ -22,7 +23,15 @@ func main() {
 		if err != nil {
 			log.Fatalf("hq: open data dir %s: %v", dir, err)
 		}
-		hub, err = hq.NewHubWithStore(store)
+		var opts []hq.HubOption
+		if max := os.Getenv("HQ_MAX_RUNS"); max != "" {
+			n, err := strconv.Atoi(max)
+			if err != nil {
+				log.Fatalf("hq: HQ_MAX_RUNS must be an integer, got %q", max)
+			}
+			opts = append(opts, hq.WithMaxRuns(n))
+		}
+		hub, err = hq.NewHubWithStore(store, opts...)
 		if err != nil {
 			log.Fatalf("hq: load runs from %s: %v", dir, err)
 		}

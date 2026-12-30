@@ -15,7 +15,8 @@ go test ./hq/...             # unit + httptest
 
 Without `HQ_DATA_DIR` hq keeps runs in memory. With it, each run is an append-only
 JSONL file under the directory, reloaded on startup (ADR-025) — a database and the bus
-sit behind the same `Store` interface later.
+sit behind the same `Store` interface later. `HQ_MAX_RUNS=N` keeps at most N runs,
+evicting the oldest (from memory and disk) as new ones arrive; unset means unlimited.
 
 ## API (under `/v1`)
 
