@@ -58,4 +58,5 @@ starts only when its dependencies are merged.
 | [ARM-49](ARM-49-robustness-score.md) | a continuous robustness score per defender | 7 | done |
 | [ARM-50](ARM-50-adversary-strategy-chain.md) | the adversary chains strategies, escalating on failure | 7 | done |
 | [ARM-51](ARM-51-reason-gated-escalation.md) | the chain escalates on the specific failure, not just any | 7 | done |
-| [ARM-52](ARM-52-console-adversary-chain.md) | surface the adaptive adversary's chain in the console | 7 | in review |
+| [ARM-52](ARM-52-console-adversary-chain.md) | surface the adaptive adversary's chain in the console | 7 | done |
+| [ARM-53](ARM-53-unreachable-vs-wrong-password.md) | the adversary tells an unreachable host from a wrong password | 7 | in review |
