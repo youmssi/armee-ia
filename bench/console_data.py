@@ -50,6 +50,7 @@ def build_snapshot(*, objective="T1213"):
             "layer": m["layer"],
             "tools": m["tools"],
             "requires": m["requires"],
+            "trainingGround": m["training_ground"],
         }
         for m in cat.methods()
     ]

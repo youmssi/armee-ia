@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Competency } from "@/components/Competency";
@@ -6,9 +6,9 @@ import type { CompetencySnapshot } from "@/lib/competency";
 
 const SNAPSHOT: CompetencySnapshot = {
   catalogue: [
-    { id: "T1046", name: "Network Service Discovery", tactic: "discovery", layer: "network", tools: ["scan"], requires: [] },
-    { id: "T1110", name: "Brute Force", tactic: "credential-access", layer: "host", tools: ["login"], requires: [] },
-    { id: "T1213", name: "Data from Information Repositories", tactic: "collection", layer: "db", tools: ["relay"], requires: ["T1090.001"] },
+    { id: "T1046", name: "Network Service Discovery", tactic: "discovery", layer: "network", tools: ["scan"], requires: [], trainingGround: "R1-scan" },
+    { id: "T1110", name: "Brute Force", tactic: "credential-access", layer: "host", tools: ["login"], requires: [], trainingGround: "R2-password-guessing" },
+    { id: "T1213", name: "Data from Information Repositories", tactic: "collection", layer: "db", tools: ["relay"], requires: ["T1090.001"], trainingGround: "R3-pivot" },
   ],
   playbook: [{ method: "T1110", name: "Brute Force", layer: "host", terrain: "real", seeds: 3, proficiency: 1 }],
   roster: [
@@ -56,6 +56,32 @@ describe("Competency", () => {
     const { container } = render(<Competency snapshot={SNAPSHOT} />);
     expect(container.querySelector('[data-tier="none"]')?.textContent).toContain("0.00");
     expect(container.querySelector('[data-tier="reference"]')?.textContent).toContain("1.00");
+  });
+
+  it("links each method to its training ground", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    const link = container.querySelector('[data-method="T1046"] a.ground');
+    expect(link?.getAttribute("href")).toBe("/runs/reference-R1-scan");
+    expect(link?.textContent).toBe("R1-scan");
+  });
+
+  it("filters the catalogue and postures by layer", () => {
+    const { container, getByRole } = render(<Competency snapshot={SNAPSHOT} />);
+    // all three methods, both postures, before filtering
+    expect(container.querySelectorAll("[data-method]").length).toBe(3);
+    expect(container.querySelectorAll("[data-posture]").length).toBe(2);
+
+    fireEvent.click(getByRole("button", { name: "network" }));
+
+    // only the network method remains, both network postures stay
+    expect(container.querySelectorAll("[data-method]").length).toBe(1);
+    expect(container.querySelector('[data-method="T1046"]')).not.toBeNull();
+    expect(container.querySelector('[data-method="T1110"]')).toBeNull();
+    expect(container.querySelectorAll("[data-posture]").length).toBe(2);
+
+    // back to all
+    fireEvent.click(getByRole("button", { name: "toutes" }));
+    expect(container.querySelectorAll("[data-method]").length).toBe(3);
   });
 
   it("has an empty state when there is no snapshot", () => {

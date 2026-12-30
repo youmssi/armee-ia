@@ -29,7 +29,9 @@ same model backs the generated static snapshot (`python -m bench view`).
   contained and alerted, with the event log and the outcome.
 - The army's competence, from the snapshot the bench writes (`python -m bench console-data`): the
   catalogue of methods (which are graduated), the ranks and what each masters, and an assault
-  showing how the hierarchy covers an objective — escalating the hard methods to the elite.
+  showing how the hierarchy covers an objective — escalating the hard methods to the elite. Filter
+  it by layer to scope both the attacker catalogue and the defensive postures at once, and open a
+  method's training ground to jump to the captured run that proves it.
 
 ## Where it is going
 
