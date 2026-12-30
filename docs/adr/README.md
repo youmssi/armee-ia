@@ -28,3 +28,5 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [020](020-console-app.md) | The console becomes a Next.js app, replay first | accepted |
 | [021](021-episode-artifact.md) | A run captured whole — the episode artifact | accepted |
 | [022](022-adversary-memory.md) | The adversary remembers — field notes carried between episodes | accepted |
+| [023](023-competency-model.md) | The competency model — a catalogue of methods and a proficiency sheet per unit | accepted |
+| [024](024-exploration-engine.md) | The exploration engine — one loop, pluggable proposers, measured promotion | accepted |

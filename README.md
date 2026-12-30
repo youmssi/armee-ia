@@ -158,6 +158,14 @@ the console, [ADR-019](docs/adr/019-console-terrain-map.md)):
 python -m bench view --out reports/terrain.html   # open it in a browser
 ```
 
+See the army's **combat methods** — the catalogue of techniques (MITRE ATT&CK),
+each with its layer, tools and training ground, and a check that it stays sound
+([ADR-023](docs/adr/023-competency-model.md)):
+
+```bash
+python -m bench catalogue
+```
+
 Or run the console — the web app that shows the same map live, and will replay an
 attack over it ([`console/`](console/README.md), [ADR-020](docs/adr/020-console-app.md)):
 

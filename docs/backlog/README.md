@@ -27,4 +27,5 @@ starts only when its dependencies are merged.
 | [ARM-18](ARM-18-console-episode.md) | Capture a run as an episode, and list the runs in the console | 6 | done |
 | [ARM-19](ARM-19-console-replay.md) | Replay a run on the map: the attack and the defence unfolding | 6 | done |
 | [ARM-20](ARM-20-real-episodes.md) | Capture a real-terrain run as an episode: the console replays a real attack | 6 | done |
-| [ARM-21](ARM-21-adversary-memory.md) | The adversary remembers: field notes carried between episodes | 7 | in review |
+| [ARM-21](ARM-21-adversary-memory.md) | The adversary remembers: field notes carried between episodes | 7 | done |
+| [ARM-22](ARM-22-competency-core.md) | The competency core: a catalogue of methods and a proficiency sheet per unit | 7 | in review |
