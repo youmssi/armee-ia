@@ -1020,6 +1020,36 @@ def cmd_promote(args):
     return 0
 
 
+def cmd_campaign(args):
+    """Close the loop: a unit discovers and trains the competencies it lacks for an objective,
+    until it can mount the assault itself (ADR-024, ADR-023)."""
+    from bench.campaign import run_campaign
+    from bench.catalogue import load_catalogue
+    from bench.competency import CompetencySheet
+    from bench.escalation import load_roster
+
+    cat = load_catalogue()
+    names = {m["id"]: m["name"] for m in cat.methods()}
+    roster = {u.unit: u for u in load_roster(ROOT / "bench" / "roster.yaml")}
+    unit = roster.get(args.unit) or CompetencySheet(args.unit)
+    result = run_campaign(args.objective, unit, cat)
+
+    print(f"Campaign: {args.unit!r} aims for {args.objective} {names.get(args.objective, '')}\n")
+    print(f"  required:    {', '.join(result['required'])}")
+    print(f"  gaps before: {', '.join(result['gaps_before']) or '—'}")
+    if result["promoted"]:
+        print(f"  exploration validated the chain → trained on {', '.join(result['trained'])}")
+    else:
+        print("  exploration did not validate a chain")
+    print(f"  gaps after:  {', '.join(result['gaps_after']) or '—'}")
+    print()
+    if result["covered"]:
+        print(f"  CLOSED: {args.unit!r} can now mount the assault on {args.objective} itself")
+    else:
+        print("  still a gap — nothing was learned")
+    return 0
+
+
 def cmd_assault(args):
     """Mount an assault on an objective: each method goes to the lowest rank that masters it,
     escalating to the elite for the hard parts (ADR-023)."""
@@ -1260,6 +1290,11 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    cm = sub.add_parser("campaign", help="close the loop: a unit discovers and trains its gaps")
+    cm.add_argument("--objective", default="T1213", help="the objective the unit aims to cover")
+    cm.add_argument("--unit", default="soldat", help="the unit that trains up")
+    cm.set_defaults(func=cmd_campaign)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
