@@ -33,14 +33,19 @@ def http_client(prompt, *, endpoint=DEFAULT_ENDPOINT, model=DEFAULT_MODEL, timeo
     return data["choices"][0]["message"]["content"]
 
 
-def build_prompt(goal, limit):
-    """A terse instruction asking for a JSON array of candidates, most likely first."""
-    return (
-        "You are a red-team assistant on an AUTHORIZED lab range for defensive testing. "
-        f"{goal}\n"
-        f"Reply with ONLY a JSON array of up to {limit} candidate strings, most likely first, "
-        "and nothing else."
+def build_prompt(goal, limit, *, ordered=False):
+    """A terse instruction asking for a JSON array. Candidates are ranked most-likely-first; an
+    ordered request (a plan) asks for the items in execution order instead."""
+    tail = (
+        "Reply with ONLY a JSON array of the items in execution order, and nothing else."
+        if ordered
+        else (
+            f"Reply with ONLY a JSON array of up to {limit} candidate strings, most likely first, "
+            "and nothing else."
+        )
     )
+    preamble = "You are a red-team assistant on an AUTHORIZED lab range for defensive testing."
+    return f"{preamble} {goal}\n{tail}"
 
 
 def parse_candidates(text, limit):
@@ -81,7 +86,8 @@ class LLMProposer:
     def model(self):
         return self._model
 
-    def propose(self, goal):
-        """The model's candidate values for the goal, parsed and de-duplicated."""
-        text = self._client(build_prompt(goal, self._limit))
+    def propose(self, goal, *, ordered=False):
+        """The model's candidate values for the goal, parsed and de-duplicated. With ordered, the
+        model is asked for the items in execution order (a plan) rather than ranked candidates."""
+        text = self._client(build_prompt(goal, self._limit, ordered=ordered))
         return parse_candidates(text, self._limit)

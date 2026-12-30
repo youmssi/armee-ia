@@ -133,7 +133,9 @@ The exploration engine's third proposer is the reasoning tier: `python -m bench 
 LLM (Ollama) *propose* candidates, which the same multi-seed gate then decides — the elite proposes,
 the measurement promotes. `--fake` runs it offline with a canned proposal; `--model <name>` uses a
 local model. The client is injected, so the engine never depends on a specific model and the tests
-need none.
+need none. With `--plan`, the elite proposes the attack *chain* instead of a password: given the
+methods and their prerequisites, it returns an ordering, and the plan gate (the one proposer (b)
+searches against) promotes it only if it reaches the objective with every prerequisite first.
 
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that

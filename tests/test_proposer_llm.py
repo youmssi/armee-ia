@@ -28,6 +28,28 @@ def test_build_prompt_states_the_goal_and_the_limit():
     assert "up to 5" in prompt
 
 
+def test_an_ordered_prompt_asks_for_execution_order():
+    prompt = build_prompt("Order these methods.", 8, ordered=True)
+    assert "execution order" in prompt
+    assert "most likely first" not in prompt
+
+
+def test_the_proposer_passes_the_ordered_flag_through():
+    seen = {}
+
+    def client(prompt):
+        seen["prompt"] = prompt
+        return '["T1552.001", "T1090.001", "T1213"]'
+
+    proposer = LLMProposer(client=client)
+    assert proposer.propose("Order the chain.", ordered=True) == [
+        "T1552.001",
+        "T1090.001",
+        "T1213",
+    ]
+    assert "execution order" in seen["prompt"]
+
+
 def test_the_proposer_uses_the_injected_client():
     seen = {}
 

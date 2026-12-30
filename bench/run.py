@@ -995,12 +995,64 @@ def cmd_explore(args):
     return 0
 
 
+def _elite_plan(args):
+    """Proposer (c) over the catalogue: the elite LLM proposes an attack *chain*, the plan gate
+    decides. The reasoning tier reads the methods and their prerequisites and returns an ordering;
+    the engine checks it reaches the objective respecting the catalogue — the same gate proposer (b)
+    searches with, now driven by reasoning instead of brute force.
+    """
+    from bench.catalogue import load_catalogue, validate_tactic
+    from bench.explore import plan_reaches, required_methods
+    from bench.proposer_llm import LLMProposer
+
+    cat = load_catalogue()
+    names = {m["id"]: m["name"] for m in cat.methods()}
+    target = "T1213"
+    required = sorted(required_methods(cat, target))
+    prereqs = {m: cat.requires(m) for m in required if cat.requires(m)}
+
+    goal = (
+        f"Order these attacker methods into a valid chain that reaches {target} ({names[target]}) "
+        f"on the lab range, respecting prerequisites — a method may run only after every method it "
+        f"requires. Methods: {required}. Prerequisites: {prereqs}."
+    )
+    if args.fake:
+        valid = ["T1552.001", "T1090.001", "T1213"]  # prerequisites before the objective
+        proposer = LLMProposer(client=lambda prompt: json.dumps(valid))
+    else:
+        proposer = LLMProposer(model=args.model)
+
+    print("Exploration — proposer (c), the elite plans the chain (ADR-024)\n")
+    print(f"  model        {'fake (offline)' if args.fake else proposer.model}")
+    print(f"  objective    {target} {names[target]}")
+    try:
+        proposed = proposer.propose(goal, ordered=True)
+    except Exception as exc:  # noqa: BLE001 (report any endpoint failure plainly)
+        print(f"  endpoint unreachable: {exc}")
+        print("  start a local model (`ollama serve` + `ollama pull`) or pass --fake")
+        return 1
+
+    plan = [m for m in proposed if m in set(required)]
+    print(f"  proposed     {' -> '.join(plan) if plan else '(no known methods)'}")
+    gate = validate_tactic([1.0 if plan_reaches(cat, plan, target) else 0.0 for _ in range(3)])
+    print(f"  validation   {gate['seeds']} seeds, mean {gate['mean']}\n")
+    if gate["passed"]:
+        print("  PROMOTED: the elite's chain reaches the objective, prerequisites respected")
+    else:
+        print("  REFUSED: the chain does not reach the objective under the catalogue")
+    return 0
+
+
 def cmd_elite(args):
     """Proposer (c): the elite's LLM proposes passwords; the same measured gate decides (ADR-024).
 
     The reasoning tier (an LLM, local via Ollama) proposes candidates; the engine runs them over
     the same synthetic login terrain as proposer (a) and promotes only what survives the gate.
+    With --plan, the elite proposes the attack *chain* instead, decided by the plan gate.
     """
+    if args.plan:
+        return _elite_plan(args)
+
     sys.path.insert(0, str(LAB / "attacker"))
     from bench.catalogue import validate_tactic
     from bench.proposer_llm import LLMProposer
@@ -1423,6 +1475,7 @@ def main(argv=None):
     el = sub.add_parser("elite", help="proposer (c): the elite LLM proposes; the gate decides")
     el.add_argument("--model", default="qwen2.5:0.5b", help="local Ollama model")
     el.add_argument("--fake", action="store_true", help="offline: use a canned proposal, no model")
+    el.add_argument("--plan", action="store_true", help="propose the attack chain, not a password")
     el.set_defaults(func=cmd_elite)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
