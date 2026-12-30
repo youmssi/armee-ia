@@ -21,8 +21,16 @@ def test_the_defense_catalogue_is_sound():
 
 def test_integrity_catches_an_unknown_measure():
     broken = DefenseCatalogue(
-        [{"id": "D-X", "name": "X", "layer": "host", "measure": "not_a_measure",
-          "grade": "ratio", "training_ground": "R1-scan"}]
+        [
+            {
+                "id": "D-X",
+                "name": "X",
+                "layer": "host",
+                "measure": "not_a_measure",
+                "grade": "ratio",
+                "training_ground": "R1-scan",
+            }
+        ]
     )
     problems = broken.check_integrity(scenarios={"R1-scan"})
     assert any("unknown measure" in p for p in problems)
@@ -30,8 +38,16 @@ def test_integrity_catches_an_unknown_measure():
 
 def test_integrity_catches_an_unknown_training_ground():
     broken = DefenseCatalogue(
-        [{"id": "D-X", "name": "X", "layer": "host", "measure": "detected",
-          "grade": "ratio", "training_ground": "NOPE"}]
+        [
+            {
+                "id": "D-X",
+                "name": "X",
+                "layer": "host",
+                "measure": "detected",
+                "grade": "ratio",
+                "training_ground": "NOPE",
+            }
+        ]
     )
     problems = broken.check_integrity(scenarios={"R1-scan"})
     assert any("unknown training ground" in p for p in problems)
@@ -39,8 +55,14 @@ def test_integrity_catches_an_unknown_training_ground():
 
 def test_a_defended_run_masters_the_postures_an_undefended_one_masters_none():
     cat = load_defense_catalogue()
-    defended = {"foothold_contained": 1.0, "isolated_before_move": 1.0, "treasure_intact": 1.0,
-                "detected": 1.0, "deception_detected": 1.0, "detained_s": 12.0}
+    defended = {
+        "foothold_contained": 1.0,
+        "isolated_before_move": 1.0,
+        "treasure_intact": 1.0,
+        "detected": 1.0,
+        "deception_detected": 1.0,
+        "detained_s": 12.0,
+    }
     scored = defender_competency(defended, cat)
     assert all(v == 1.0 for v in scored.values())
     assert scored["D-EPUISER"] == 1.0  # held: the tarpit detained the scanner
@@ -70,12 +92,21 @@ def test_tier_grading_only_counts_a_posture_where_its_measure_is_eligible():
         "pivot": {"detected", "treasure_intact"},  # eligible here
     }
     episodes = [
-        {"defense": "none", "scenario": "scan-only",
-         "measures": {"detected": 0.0, "treasure_intact": 1.0}},
-        {"defense": "none", "scenario": "pivot",
-         "measures": {"detected": 0.0, "treasure_intact": 0.0}},
-        {"defense": "reference", "scenario": "pivot",
-         "measures": {"detected": 1.0, "treasure_intact": 1.0}},
+        {
+            "defense": "none",
+            "scenario": "scan-only",
+            "measures": {"detected": 0.0, "treasure_intact": 1.0},
+        },
+        {
+            "defense": "none",
+            "scenario": "pivot",
+            "measures": {"detected": 0.0, "treasure_intact": 0.0},
+        },
+        {
+            "defense": "reference",
+            "scenario": "pivot",
+            "measures": {"detected": 1.0, "treasure_intact": 1.0},
+        },
     ]
     grades = tier_competency(episodes, cat, scenario_measures)
     assert grades["none"]["D-TRESOR"] == 0.0  # not over-credited by the unreached scan
@@ -102,14 +133,23 @@ def test_robustness_couples_clean_alerts_with_real_attack_coverage():
     sm = {"pivot": {"detected", "treasure_intact"}}
     episodes = [
         # catches the attack, keeps the treasure, never cries wolf -> near 1
-        {"defense": "clean", "scenario": "pivot",
-         "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.0}},
+        {
+            "defense": "clean",
+            "scenario": "pivot",
+            "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.0},
+        },
         # just as effective, but half its alerts are false -> dragged down
-        {"defense": "noisy", "scenario": "pivot",
-         "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.5}},
+        {
+            "defense": "noisy",
+            "scenario": "pivot",
+            "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.5},
+        },
         # never alerts and the attacker wins -> no coverage -> 0
-        {"defense": "silent", "scenario": "pivot",
-         "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": None}},
+        {
+            "defense": "silent",
+            "scenario": "pivot",
+            "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": None},
+        },
     ]
     r = tier_robustness(episodes, cat, sm)
 
@@ -128,8 +168,11 @@ def test_robustness_is_zero_when_coverage_is_zero_however_clean():
     cat = load_defense_catalogue()
     sm = {"pivot": {"detected", "treasure_intact"}}
     episodes = [
-        {"defense": "quiet", "scenario": "pivot",
-         "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": 0.0}},
+        {
+            "defense": "quiet",
+            "scenario": "pivot",
+            "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": 0.0},
+        },
     ]
     r = tier_robustness(episodes, cat, sm)
     assert r["quiet"]["cleanliness"] == pytest.approx(1.0)
