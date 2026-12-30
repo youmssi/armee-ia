@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 
+import { FleetRollup } from "@/components/FleetRollup";
 import { LiveRun } from "@/components/LiveRun";
 import { LiveRuns } from "@/components/LiveRuns";
 import { Replay } from "@/components/Replay";
 import { RunRollup } from "@/components/RunRollup";
 import { TerrainMap } from "@/components/TerrainMap";
 import { type Episode, episodeId } from "@/lib/episode";
-import type { RunsFetcher, SummaryFetcher } from "@/lib/live";
+import type { FleetFetcher, RunsFetcher, SummaryFetcher } from "@/lib/live";
 import type { Topology } from "@/lib/terrain";
 
 export interface LiveMapProps {
@@ -20,6 +21,8 @@ export interface LiveMapProps {
   runsFetcher?: RunsFetcher;
   /** Test seam: inject the summary fetcher for the roll-up. */
   summaryFetcher?: SummaryFetcher;
+  /** Test seam: inject the fleet fetcher for the battlefield roll-up. */
+  fleetFetcher?: FleetFetcher;
 }
 
 /**
@@ -33,6 +36,7 @@ export function LiveMap({
   hqUrl,
   runsFetcher,
   summaryFetcher,
+  fleetFetcher,
 }: LiveMapProps) {
   const [selId, setSelId] = useState<string>("");
   const [liveRunId, setLiveRunId] = useState<string | null>(null);
@@ -40,6 +44,8 @@ export function LiveMap({
 
   return (
     <div className="livemap">
+      {hqUrl && <FleetRollup url={hqUrl} fetcher={fleetFetcher} />}
+
       {hqUrl && (
         <LiveRuns
           url={hqUrl}

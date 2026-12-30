@@ -81,6 +81,73 @@ func TestSummaryRollsUpByTypeAndHost(t *testing.T) {
 	}
 }
 
+func TestFleetAggregatesAcrossRuns(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	post := func(run, scenario, defense, ev string) {
+		resp, err := http.Post(
+			ts.URL+"/v1/runs/"+run+"/events?scenario="+scenario+"&defense="+defense,
+			"application/json", strings.NewReader(ev))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+	post("a", "R2", "none", `{"type":"auth_fail","host":"ws2"}`)
+	post("a", "R2", "none", `{"type":"auth_ok","host":"ws2"}`)
+	post("b", "R3", "vanguard", `{"type":"scan","host":"ws1"}`)
+	post("c", "R2", "vanguard", `{"type":"scan","host":"ws1"}`)
+	// finish one run, so running/done split is exercised
+	resp, err := http.Post(ts.URL+"/v1/runs/b/finish", "application/json", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+
+	resp, err = http.Get(ts.URL + "/v1/summary")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("fleet status = %d, want 200", resp.StatusCode)
+	}
+	var f FleetSummary
+	if err := json.NewDecoder(resp.Body).Decode(&f); err != nil {
+		t.Fatal(err)
+	}
+	if f.Runs != 3 || f.Running != 2 || f.Done != 1 || f.Events != 4 {
+		t.Fatalf("fleet totals = %+v, want runs:3 running:2 done:1 events:4", f)
+	}
+	if f.ByScenario["R2"] != 2 || f.ByScenario["R3"] != 1 {
+		t.Fatalf("byScenario = %v, want R2:2 R3:1", f.ByScenario)
+	}
+	if f.ByDefense["none"] != 1 || f.ByDefense["vanguard"] != 2 {
+		t.Fatalf("byDefense = %v, want none:1 vanguard:2", f.ByDefense)
+	}
+}
+
+func TestFleetIsEmptyWithNoRuns(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	resp, err := http.Get(ts.URL + "/v1/summary")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var f FleetSummary
+	if err := json.NewDecoder(resp.Body).Decode(&f); err != nil {
+		t.Fatal(err)
+	}
+	if f.Runs != 0 || f.Events != 0 || len(f.ByScenario) != 0 {
+		t.Fatalf("empty fleet = %+v", f)
+	}
+}
+
 func TestSummaryForUnknownRunIs404(t *testing.T) {
 	hub := NewHub()
 	ts := httptest.NewServer(NewServer(hub))

@@ -285,6 +285,45 @@ func (h *Hub) Get(id string) (*Run, bool) {
 	return r, ok
 }
 
+// FleetSummary is the général's view of the whole battlefield: how many runs hq holds,
+// how many are still running, the total events across them, and the runs broken down by
+// scenario and by defense.
+type FleetSummary struct {
+	Runs       int            `json:"runs"`
+	Running    int            `json:"running"`
+	Done       int            `json:"done"`
+	Events     int            `json:"events"`
+	ByScenario map[string]int `json:"byScenario"`
+	ByDefense  map[string]int `json:"byDefense"`
+}
+
+// Fleet aggregates every run hq knows about into one battlefield-wide roll-up.
+func (h *Hub) Fleet() FleetSummary {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := FleetSummary{
+		ByScenario: make(map[string]int),
+		ByDefense:  make(map[string]int),
+	}
+	for _, id := range h.order {
+		info := h.runs[id].Info()
+		out.Runs++
+		out.Events += info.Events
+		if info.Status == statusRunning {
+			out.Running++
+		} else {
+			out.Done++
+		}
+		if info.Scenario != "" {
+			out.ByScenario[info.Scenario]++
+		}
+		if info.Defense != "" {
+			out.ByDefense[info.Defense]++
+		}
+	}
+	return out
+}
+
 // List returns a summary of every run, in the order it first appeared.
 func (h *Hub) List() []RunInfo {
 	h.mu.Lock()

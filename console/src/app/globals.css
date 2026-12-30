@@ -427,6 +427,84 @@ ol.log .when {
   color: #4a5b7c;
 }
 
+.fleet {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid #22304d;
+  border-radius: 10px;
+  background: #0f1626;
+}
+
+.fleet-title {
+  display: block;
+  font-weight: 700;
+  color: #d7e0f2;
+  margin-bottom: 8px;
+}
+
+.fleet-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+
+.fleet-stat {
+  font-size: 13px;
+  color: #8ea2c0;
+}
+
+.fleet-stat b {
+  font-size: 18px;
+  color: #d7e0f2;
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+
+.fleet-breakdowns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fleet-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fleet-lead {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f82a6;
+  min-width: 92px;
+}
+
+.fleet-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fleet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #141d33;
+  border: 1px solid #22304d;
+  color: #c7d2e6;
+}
+
+.fleet-chip b {
+  color: #4a7cff;
+  font-variant-numeric: tabular-nums;
+}
+
 .rollup {
   margin-top: 12px;
   padding: 12px 14px;
