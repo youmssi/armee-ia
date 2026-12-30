@@ -388,6 +388,63 @@ ol.log .when {
   border-bottom: 1px dashed #3a4f7a;
 }
 
+.props {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 8px;
+}
+
+.props .prop {
+  flex: 1 1 260px;
+  min-width: 240px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0f1830;
+  border: 1px solid #22304d;
+}
+
+.props .prop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.props .prop-tag {
+  font-variant-numeric: tabular-nums;
+  color: #6f83a8;
+  font-size: 12px;
+}
+
+.props .prop-title {
+  font-weight: 600;
+  color: #e8edf7;
+  font-size: 14px;
+  flex: 1;
+}
+
+.props .prop-live {
+  color: #8ab4ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.props .prop-goal {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.props .prop-found {
+  font-size: 12px;
+}
+
+.props .bad {
+  color: #ff8a8a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .comp .ground:hover {
   color: #cfe0ff;
   border-bottom-color: #8ab4ff;

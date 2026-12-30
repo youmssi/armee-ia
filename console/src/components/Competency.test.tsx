@@ -29,6 +29,28 @@ const SNAPSHOT: CompetencySnapshot = {
     { tier: "none", scores: { "D-LEURRE": 0 } },
     { tier: "reference", scores: { "D-LEURRE": 1 } },
   ],
+  exploration: [
+    {
+      id: "a",
+      kind: "param-search",
+      title: "Recherche de paramètre",
+      goal: "un mot de passe",
+      discovered: "password=hunter2",
+      tried: 6,
+      seeds: 3,
+      mean: 1,
+      promoted: true,
+    },
+    {
+      id: "c",
+      kind: "llm-reasoning",
+      title: "Raisonnement de l'élite",
+      goal: "T1213 ou un mot de passe",
+      engine: "Ollama (modèle local)",
+      note: "lancez bench elite",
+      promoted: null,
+    },
+  ],
 };
 
 describe("Competency", () => {
@@ -82,6 +104,13 @@ describe("Competency", () => {
     // back to all
     fireEvent.click(getByRole("button", { name: "toutes" }));
     expect(container.querySelectorAll("[data-method]").length).toBe(3);
+  });
+
+  it("surfaces the exploration proposers, with the live tier enfichable", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    expect(container.querySelector('[data-proposer="a"]')?.textContent).toContain("password=hunter2");
+    expect(container.querySelector('[data-proposer="a"]')?.textContent).toContain("promu");
+    expect(container.querySelector('[data-proposer="c"]')?.textContent).toContain("enfichable");
   });
 
   it("has an empty state when there is no snapshot", () => {

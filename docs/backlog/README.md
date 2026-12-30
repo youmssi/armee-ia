@@ -44,4 +44,5 @@ starts only when its dependencies are merged.
 | [ARM-35](ARM-35-console-interactive.md) | Interactive console panels (filter, open a ground) | 7 | done |
 | [ARM-36](ARM-36-live-map-replay.md) | Replay an episode on the live map | 7 | done |
 | [ARM-37](ARM-37-elite-plans.md) | The elite plans the chain (proposer c over the catalogue) | 7 | done |
-| [ARM-38](ARM-38-replay-speed.md) | Speed controls on the replay timeline | 7 | in review |
+| [ARM-38](ARM-38-replay-speed.md) | Speed controls on the replay timeline | 7 | done |
+| [ARM-39](ARM-39-console-exploration.md) | Surface the exploration engine in the console | 7 | in review |

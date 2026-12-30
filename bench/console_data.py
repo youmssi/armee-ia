@@ -9,7 +9,7 @@ import json
 from bench.catalogue import CATALOGUE_PATH, load_catalogue
 from bench.defense import load_defense_catalogue, load_scenario_measures, tier_competency
 from bench.escalation import assault, load_roster
-from bench.explore import required_methods
+from bench.explore import explore, explore_plans, plan_reaches, required_methods
 from bench.promote import read_playbook
 
 HERE = CATALOGUE_PATH.parent
@@ -33,6 +33,58 @@ def _load_episode_measures(episodes_dir=EPISODES_DIR):
                 }
             )
     return episodes
+
+
+def _build_exploration(cat, names, *, objective="T1213"):
+    """How the army discovers and promotes a tactic — the three proposers of the one engine
+    (ADR-024), surfaced for the console. Proposers (a) and (b) are deterministic, so their real
+    discovered-and-promoted results are computed here; (c) is the reasoning tier, run live against a
+    local model via `bench elite`, so it is shown as the mechanism, not a baked result.
+    """
+    secret = "hunter2"
+    space = {
+        "user": ["dave"],
+        "password": ["letmein", "s3cret", "hunter2", "000000", "password", "qwerty"],
+    }
+    a = explore(space, lambda c, seed: 1.0 if c["password"] == secret else 0.0)
+
+    b = explore_plans(
+        cat, objective, lambda plan, seed: 1.0 if plan_reaches(cat, plan, objective) else 0.0
+    )
+
+    return [
+        {
+            "id": "a",
+            "kind": "param-search",
+            "title": "Recherche de paramètre",
+            "goal": "un mot de passe (T1110 sur le terrain de login)",
+            "discovered": f"password={a['best']['password']}",
+            "tried": a["tried"],
+            "seeds": a["validation"]["seeds"],
+            "mean": a["validation"]["mean"],
+            "promoted": a["promoted"],
+        },
+        {
+            "id": "b",
+            "kind": "plan-search",
+            "title": "Recherche de plan",
+            "goal": f"{objective} {names.get(objective, '')}",
+            "discovered": " → ".join(b["best"]) if b["best"] else "",
+            "tried": b["tried"],
+            "seeds": b["validation"]["seeds"],
+            "mean": b["validation"]["mean"],
+            "promoted": b["promoted"],
+        },
+        {
+            "id": "c",
+            "kind": "llm-reasoning",
+            "title": "Raisonnement de l'élite",
+            "goal": f"{objective} {names.get(objective, '')} ou un mot de passe",
+            "engine": "Ollama (modèle local)",
+            "note": "l'élite propose, le même portail décide — lancez `bench elite`",
+            "promoted": None,
+        },
+    ]
 
 
 def build_snapshot(*, objective="T1213"):
@@ -90,6 +142,7 @@ def build_snapshot(*, objective="T1213"):
             for m in defense.methods()
         ],
         "defenseGrades": _defender_grades(defense),
+        "exploration": _build_exploration(cat, names, objective=objective),
     }
 
 

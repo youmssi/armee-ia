@@ -26,3 +26,8 @@ def test_the_snapshot_carries_the_whole_competency_state():
     tiers = {g["tier"]: g["scores"] for g in snap["defenseGrades"]}
     assert all(v == 0.0 for v in tiers["none"].values())
     assert tiers["reference"].get("D-ALERTE") == 1.0
+    # the exploration proposers: (a)/(b) are deterministic and promoted, (c) is the live tier.
+    props = {p["id"]: p for p in snap["exploration"]}
+    assert props["a"]["discovered"] == "password=hunter2" and props["a"]["promoted"] is True
+    assert "T1213" in props["b"]["discovered"] and props["b"]["promoted"] is True
+    assert props["c"]["promoted"] is None
