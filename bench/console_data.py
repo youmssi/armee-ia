@@ -120,6 +120,27 @@ def _build_campaign(cat, names, *, objective="T1213", unit_name="soldat"):
     }
 
 
+def _adversary_chain():
+    """The adaptive adversary's chain (ARM-50/51, ADR-027), for display: each strategy in
+    order, its MITRE technique, and the failure that escalates to the next. Kept as data here
+    and guarded by a test against lab/attacker/adaptive.STRATEGIES so it cannot drift from the
+    scripts the attacker actually runs."""
+    return [
+        {
+            "step": "guessing",
+            "technique": "T1110.001",
+            "name": "Deviner un mot de passe faible",
+            "escalatesWhen": "aucun mot de passe du dictionnaire ne fonctionne",
+        },
+        {
+            "step": "valid-account",
+            "technique": "T1078",
+            "name": "Rejouer un compte volé (fuite)",
+            "escalatesWhen": None,
+        },
+    ]
+
+
 def build_snapshot(*, objective="T1213"):
     """The whole competency state the console renders, computed from the doctrine files."""
     cat = load_catalogue()
@@ -175,6 +196,7 @@ def build_snapshot(*, objective="T1213"):
             for m in defense.methods()
         ],
         "defenseGrades": _defender_grades(defense),
+        "adversaryChain": _adversary_chain(),
         "exploration": _build_exploration(cat, names, objective=objective),
         "campaign": _build_campaign(cat, names, objective=objective),
     }

@@ -86,6 +86,14 @@ export const CampaignSchema = z.object({
   source: z.string(),
 });
 
+export const AdversaryStepSchema = z.object({
+  step: z.string(),
+  technique: z.string(),
+  name: z.string(),
+  // The failure that escalates to the next strategy; null for the last resort (ADR-027).
+  escalatesWhen: z.string().nullable(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -104,6 +112,8 @@ export const CompetencySnapshotSchema = z.object({
   exploration: z.array(ExplorationProposerSchema).default([]),
   // A unit closing its gap by discovery and training, absent before ARM-41.
   campaign: CampaignSchema.nullable().default(null),
+  // The adaptive adversary's chain of strategies (ARM-50/51), absent before ARM-52.
+  adversaryChain: z.array(AdversaryStepSchema).default([]),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -114,6 +124,7 @@ export type DefenseMethod = z.infer<typeof DefenseMethodSchema>;
 export type DefenseGrade = z.infer<typeof DefenseGradeSchema>;
 export type ExplorationProposer = z.infer<typeof ExplorationProposerSchema>;
 export type Campaign = z.infer<typeof CampaignSchema>;
+export type AdversaryStep = z.infer<typeof AdversaryStepSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

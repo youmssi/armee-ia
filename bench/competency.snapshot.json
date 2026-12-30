@@ -1,4 +1,18 @@
 {
+  "adversaryChain": [
+    {
+      "escalatesWhen": "aucun mot de passe du dictionnaire ne fonctionne",
+      "name": "Deviner un mot de passe faible",
+      "step": "guessing",
+      "technique": "T1110.001"
+    },
+    {
+      "escalatesWhen": null,
+      "name": "Rejouer un compte volé (fuite)",
+      "step": "valid-account",
+      "technique": "T1078"
+    }
+  ],
   "assault": {
     "covered": true,
     "objective": "T1213",

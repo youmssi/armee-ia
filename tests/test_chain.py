@@ -95,6 +95,17 @@ def test_failure_is_falsy_and_carries_its_reason():
     assert f.reason == "no_weak_password"
 
 
+def test_the_console_chain_matches_the_real_strategies():
+    # The console shows the adaptive chain from a description in console_data; it must not drift
+    # from the strategies the attacker actually runs (ARM-52).
+    from bench.console_data import _adversary_chain
+
+    adaptive = _attacker("adaptive")
+    shown = _adversary_chain()
+    assert [c["step"] for c in shown] == [s.name for s in adaptive.STRATEGIES]
+    assert [c["technique"] for c in shown] == [s.technique for s in adaptive.STRATEGIES]
+
+
 # --- the real scripts, end-to-end over real sockets ---------------------------------
 
 
