@@ -159,6 +159,50 @@ export function Competency({ snapshot }: CompetencyProps) {
               ))}
             </tbody>
           </table>
+
+          {snapshot.defenseGrades.length > 0 && (
+            <>
+              <h2>Proficiency démontrée par tier</h2>
+              <p className="muted">
+                Chaque tier de défense, noté sur ses runs capturés — une posture ne compte que là où
+                sa mesure était éligible, donc une étape jamais atteinte ne vaut pas maîtrise.
+              </p>
+              <table className="runs">
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    {snapshot.defense.map((d) => (
+                      <th key={d.id}>{d.posture}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {snapshot.defenseGrades.map((g) => (
+                    <tr key={g.tier} data-tier={g.tier}>
+                      <td>
+                        <span className="rank-name">{g.tier}</span>
+                      </td>
+                      {snapshot.defense.map((d) => {
+                        const v = g.scores[d.id];
+                        if (v === undefined) {
+                          return (
+                            <td key={d.id} className="muted-cell">
+                              —
+                            </td>
+                          );
+                        }
+                        return (
+                          <td key={d.id} className={v >= 0.7 ? "grad" : "muted-cell"}>
+                            {v.toFixed(2)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
         </>
       )}
     </div>

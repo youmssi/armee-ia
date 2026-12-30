@@ -10,8 +10,10 @@ import yaml
 from bench import metrics
 from bench.catalogue import LAYERS
 
-DEFENSE_CATALOGUE_PATH = Path(__file__).resolve().parent / "defense_catalogue.yaml"
-SCENARIOS_PATH = Path(__file__).resolve().parent / "scenarios.yaml"
+HERE = Path(__file__).resolve().parent
+DEFENSE_CATALOGUE_PATH = HERE / "defense_catalogue.yaml"
+SCENARIOS_PATH = HERE / "scenarios.yaml"
+SCENARIOS_REAL_PATH = HERE / "scenarios-real.yaml"
 GRADES = {"ratio", "held"}
 
 # The keys metrics.compute actually returns — the only measures a method may be graded by.
@@ -83,3 +85,36 @@ def defender_competency(measures, catalogue):
         if graded is not None:
             scored[m["id"]] = graded
     return scored
+
+
+def load_scenario_measures(*, synthetic=SCENARIOS_PATH, real=SCENARIOS_REAL_PATH):
+    """Each scenario's eligible measures — what it is allowed to produce. A posture is graded on a
+    run only where its measure is eligible, so a stage the attack never reached never counts."""
+    eligible = {}
+    for path in (synthetic, real):
+        if path and Path(path).exists():
+            data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+            for s in data["scenarios"]:
+                eligible[s["id"]] = set(s.get("measures") or [])
+    return eligible
+
+
+def tier_competency(episodes, catalogue, scenario_measures):
+    """Per defense tier, the proficiency demonstrated on each posture — counting a run only where
+    the posture's measure is eligible for that scenario, and taking the best demonstrated on an
+    eligible ground. `episodes` are dicts with keys defense, scenario, measures.
+    """
+    collected = {}
+    for ep in episodes:
+        eligible = scenario_measures.get(ep["scenario"], set())
+        for m in catalogue.methods():
+            if m["measure"] not in eligible:
+                continue
+            graded = _grade(m, ep["measures"].get(m["measure"]))
+            if graded is None:
+                continue
+            collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append(graded)
+    return {
+        tier: {mid: max(vals) for mid, vals in postures.items()}
+        for tier, postures in collected.items()
+    }

@@ -925,6 +925,30 @@ def cmd_defense_catalogue(args):
     return 0
 
 
+def cmd_defender_grades(args):
+    """Grade each defense tier on the postures it demonstrated, from the captured runs, counting a
+    posture only where its measure was eligible for the scenario (ARM-32)."""
+    from bench.console_data import _load_episode_measures
+    from bench.defense import load_defense_catalogue, load_scenario_measures, tier_competency
+
+    cat = load_defense_catalogue()
+    grades = tier_competency(_load_episode_measures(), cat, load_scenario_measures())
+    if not grades:
+        print("No captured runs to grade. Generate some with `python -m bench episode`.")
+        return 0
+
+    postures = [m["id"] for m in cat.methods()]
+    print("Defender proficiency by tier (best demonstrated on an eligible ground)\n")
+    print(f"    {'tier':<12} " + "  ".join(p.replace('D-', '') for p in postures))
+    for tier in sorted(grades):
+        cells = []
+        for p in postures:
+            v = grades[tier].get(p)
+            cells.append("  —  " if v is None else f"{v:>4.2f}")
+        print(f"    {tier:<12} " + "  ".join(cells))
+    return 0
+
+
 def cmd_explore(args):
     """Demonstrate proposer (a): search a login password space on a synthetic terrain (ADR-024).
 
@@ -1339,6 +1363,9 @@ def main(argv=None):
 
     df = sub.add_parser("defense-catalogue", help="render the defender's methods; check it sound")
     df.set_defaults(func=cmd_defense_catalogue)
+
+    dg = sub.add_parser("defender-grades", help="grade each defense tier on its eligible measures")
+    dg.set_defaults(func=cmd_defender_grades)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(

@@ -124,6 +124,11 @@ postures the army fields (containment, early isolation, treasure protection, det
 exhaustion), each graded by the real measure it moves — so a defending unit earns proficiency from a
 defended run, just as the attacker side earns it on a training ground.
 
+`python -m bench defender-grades` scores each defense tier from the captured runs — honestly: a
+posture counts only on a scenario where its measure is [eligible](scenarios.yaml), so a stage the
+attack never reached never counts as mastery. The no-defence tier masters nothing; the reference tier
+demonstrates five of the six postures.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule
