@@ -158,6 +158,13 @@ the console, [ADR-019](docs/adr/019-console-terrain-map.md)):
 python -m bench view --out reports/terrain.html   # open it in a browser
 ```
 
+Or run the console — the web app that shows the same map live, and will replay an
+attack over it ([`console/`](console/README.md), [ADR-020](docs/adr/020-console-app.md)):
+
+```bash
+cd console && npm install && npm run dev        # http://localhost:3000
+```
+
 ## Roadmap
 
 | Phase | Goal | Status |

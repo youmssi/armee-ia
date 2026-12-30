@@ -25,3 +25,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [017](017-legitimate-users-on-the-real-terrain.md) | Legitimate users on the real terrain make the false-alert rate real | accepted |
 | [018](018-legitimate-database-client.md) | A legitimate database client, and treasure_intact means the attacker got in | accepted |
 | [019](019-console-terrain-map.md) | The console starts as a standalone terrain map rendered from the topology | accepted |
+| [020](020-console-app.md) | The console becomes a Next.js app, replay first | accepted |
