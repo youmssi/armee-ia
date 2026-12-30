@@ -790,6 +790,18 @@ def cmd_compose(args):
     return 0
 
 
+def cmd_view(args):
+    """Render the terrain map (the console, ARM-16) to a standalone HTML file."""
+    from bench import console
+    from lab.shared import topology
+
+    out = (ROOT / args.out).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(console.render_map(topology.TOPOLOGY), encoding="utf-8")
+    print(f"Wrote {out.relative_to(ROOT)}")
+    return 0
+
+
 def finish(doctrine, results, meta, baseline_path):
     tolerance = doctrine["regression_tolerance"]
     board = score(doctrine, results)
@@ -853,6 +865,12 @@ def main(argv=None):
     co = sub.add_parser("compose", help="regenerate the compose file from the topology")
     co.add_argument("--real", action="store_true", help="the real terrain (lab/real/compose.yaml)")
     co.set_defaults(func=cmd_compose)
+
+    vi = sub.add_parser("view", help="render the terrain map (console) to a standalone HTML file")
+    vi.add_argument(
+        "--out", default="reports/terrain.html", help="output HTML path (repo-relative)"
+    )
+    vi.set_defaults(func=cmd_view)
 
     args = parser.parse_args(argv)
     return args.func(args)

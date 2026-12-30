@@ -150,6 +150,14 @@ The report lands in `reports/try-reference.md`. Add `--engine podman` to use
 Podman. How the lab and the bench work: [`lab/`](lab/README.md),
 [`bench/`](bench/README.md).
 
+See the terrain as a map — zones, machines, and the army's agents on them,
+rendered from the topology into one self-contained HTML file (the first piece of
+the console, [ADR-019](docs/adr/019-console-terrain-map.md)):
+
+```bash
+python -m bench view --out reports/terrain.html   # open it in a browser
+```
+
 ## Roadmap
 
 | Phase | Goal | Status |

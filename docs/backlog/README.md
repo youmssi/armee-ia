@@ -21,4 +21,5 @@ starts only when its dependencies are merged.
 | [ARM-12](ARM-12-real-decoy.md) | Deception on the real terrain: the decoy host as a tripwire | 1 | done |
 | [ARM-13](ARM-13-tarpit.md) | Exhaust the enemy: a tarpit that detains the scanner | 1 | done |
 | [ARM-14](ARM-14-legitimate-users.md) | Legitimate users on the real terrain: a real false-alert rate | 1 | done |
-| [ARM-15](ARM-15-benign-db-client.md) | A legitimate database client, and treasure_intact means the attacker got in | 1 | in review |
+| [ARM-15](ARM-15-benign-db-client.md) | A legitimate database client, and treasure_intact means the attacker got in | 1 | done |
+| [ARM-16](ARM-16-console-map.md) | The console, part 1: a live map of the terrain | 6 | in review |
