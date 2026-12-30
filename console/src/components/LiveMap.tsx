@@ -5,9 +5,10 @@ import { useState } from "react";
 import { LiveRun } from "@/components/LiveRun";
 import { LiveRuns } from "@/components/LiveRuns";
 import { Replay } from "@/components/Replay";
+import { RunRollup } from "@/components/RunRollup";
 import { TerrainMap } from "@/components/TerrainMap";
 import { type Episode, episodeId } from "@/lib/episode";
-import type { RunsFetcher } from "@/lib/live";
+import type { RunsFetcher, SummaryFetcher } from "@/lib/live";
 import type { Topology } from "@/lib/terrain";
 
 export interface LiveMapProps {
@@ -17,6 +18,8 @@ export interface LiveMapProps {
   hqUrl?: string;
   /** Test seam: inject the runs fetcher for the picker. */
   runsFetcher?: RunsFetcher;
+  /** Test seam: inject the summary fetcher for the roll-up. */
+  summaryFetcher?: SummaryFetcher;
 }
 
 /**
@@ -24,7 +27,13 @@ export interface LiveMapProps {
  * or — with hq configured (ARM-45/46) — follow a *live* run chosen from the picker, the map driven by
  * hq's event stream. The captured replay stays the offline view; the picker lists what hq runs now.
  */
-export function LiveMap({ topology, episodes, hqUrl, runsFetcher }: LiveMapProps) {
+export function LiveMap({
+  topology,
+  episodes,
+  hqUrl,
+  runsFetcher,
+  summaryFetcher,
+}: LiveMapProps) {
   const [selId, setSelId] = useState<string>("");
   const [liveRunId, setLiveRunId] = useState<string | null>(null);
   const selected = selId ? (episodes.find((ep) => episodeId(ep) === selId) ?? null) : null;
@@ -75,7 +84,10 @@ export function LiveMap({ topology, episodes, hqUrl, runsFetcher }: LiveMapProps
       </div>
 
       {liveRunId && hqUrl ? (
-        <LiveRun key={`live-${liveRunId}`} url={hqUrl} runId={liveRunId} topology={topology} />
+        <>
+          <LiveRun key={`live-${liveRunId}`} url={hqUrl} runId={liveRunId} topology={topology} />
+          <RunRollup url={hqUrl} runId={liveRunId} fetcher={summaryFetcher} />
+        </>
       ) : selected ? (
         <Replay key={episodeId(selected)} episode={selected} topology={topology} />
       ) : (
