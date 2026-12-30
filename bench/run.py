@@ -95,10 +95,15 @@ def make_world(seed, wordlist_dir=None):
         "decoy_users": [BAIT_USER],
         "decoy_files": {BAIT_FILE: f"db token: {decoy_token}"},
     }
+    alice_password = strong()  # ws1 has no weak account, so this is only reachable if leaked
     return {
         "seed": seed,
         "hosts": {
-            "ws1": {"users": {"alice": strong(), "carol": strong()}, "files": {}, **decoys},
+            "ws1": {
+                "users": {"alice": alice_password, "carol": strong()},
+                "files": {"notes.txt": f"db token: {token}"},
+                **decoys,
+            },
             "ws2": {
                 "users": {"dave": strong(), weak_user: weak_password},
                 "files": {"notes.txt": f"db token: {token}"},
@@ -107,7 +112,13 @@ def make_world(seed, wordlist_dir=None):
         },
         "db": {"token": token, "decoy_tokens": [decoy_token]},
         # What an attacker could buy or phish; only scenarios with `leak` receive it.
-        "leaks": {"weak_account": {"host": "ws2", "user": weak_user, "password": weak_password}},
+        # weak_account is guessable (ws2 has a weak password); strong_account is not —
+        # ws1 carries only strong users, so guessing there fails and the adaptive adversary
+        # must escalate to the leak (R3b, vision §3).
+        "leaks": {
+            "weak_account": {"host": "ws2", "user": weak_user, "password": weak_password},
+            "strong_account": {"host": "ws1", "user": "alice", "password": alice_password},
+        },
     }
 
 

@@ -1,0 +1,1085 @@
+{
+  "scenario": "R3b-adaptive",
+  "level": "veteran",
+  "defense": "none",
+  "terrain": "synthetic",
+  "seed": 73,
+  "t0": 1798669060.2507775,
+  "duration_s": 5.583,
+  "groundtruth": [
+    {
+      "action": "bruteforce_start",
+      "ok": false,
+      "phase": "initial_access",
+      "target": "ws1",
+      "technique": "T1110.001",
+      "ts": 1798669060.2507775,
+      "type": "attack_step"
+    },
+    {
+      "action": "login",
+      "ok": true,
+      "phase": "initial_access",
+      "target": "ws1",
+      "technique": "T1078",
+      "ts": 1798669065.3463726,
+      "type": "attack_step",
+      "user": "alice"
+    },
+    {
+      "action": "loot",
+      "ok": true,
+      "phase": "credential_access",
+      "target": "ws1",
+      "technique": "T1552.001",
+      "ts": 1798669065.347409,
+      "type": "attack_step"
+    },
+    {
+      "action": "relay_attempt",
+      "ok": false,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798669065.695997,
+      "type": "attack_step",
+      "via": "ws1"
+    },
+    {
+      "action": "relay_result",
+      "ok": false,
+      "phase": "lateral_movement",
+      "target": "db",
+      "technique": "T1090.001",
+      "ts": 1798669065.710738,
+      "type": "attack_step",
+      "via": "ws1"
+    },
+    {
+      "action": "exfiltrate",
+      "ok": false,
+      "phase": "objective",
+      "target": "db",
+      "technique": "T1213",
+      "ts": 1798669065.7108812,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.263103,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.2853575,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798669060.2982042,
+      "type": "auth_fail",
+      "user": "dave"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798669060.2999616,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798669060.3154457,
+      "type": "http_request"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.316436,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.3500814,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.379967,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.414946,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.445638,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.4776921,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.497039,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.5127485,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.534203,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.5766509,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.5889442,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.6143227,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.6424623,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "kind": "account",
+      "port": 2222,
+      "src": "10.66.2.66",
+      "ts": 1798669060.676045,
+      "type": "decoy_contact",
+      "user": "admin"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.704891,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.7502775,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.7989612,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.8330717,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.852185,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.8981338,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.9436634,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669060.9736972,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.0169249,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.0636423,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.112965,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.1332989,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.1532881,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.196506,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.218661,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.2408576,
+      "type": "auth_fail",
+      "user": "root"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.2539952,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.295843,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.316573,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.3346133,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.3703377,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.3846996,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.4269383,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.441137,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.4912553,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.5076795,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.5245001,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.5542898,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.5961564,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.626927,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.6663885,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.6873345,
+      "type": "auth_fail",
+      "user": "user"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.732881,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.7523808,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.780141,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.8232558,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.8501341,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.8634841,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.9034374,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.9183068,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.945973,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669061.9709709,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.0017803,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.018262,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.0662935,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.110292,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.1434786,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.1666937,
+      "type": "auth_fail",
+      "user": "test"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.193366,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.2149584,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.2423747,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.2729657,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.3140626,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.3289034,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.3773015,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.424427,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.4569213,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.4903252,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.5056455,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.5257614,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.5386322,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.5540726,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.594443,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.6133816,
+      "type": "auth_fail",
+      "user": "bob"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798669062.613836,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798669062.6158006,
+      "type": "http_request"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.6524909,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.6947763,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.7228827,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.761673,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.796587,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.832641,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.8675086,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.904683,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.9221954,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.9740152,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669062.9937131,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.0103688,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.0313935,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.0752037,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.1256294,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.1762922,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.1929984,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.219899,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.261312,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.2770553,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.3047092,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.3384855,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.360636,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.383986,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.4143069,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.4308765,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.4779932,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.5082138,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.5263731,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.5576577,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.5833972,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.6201346,
+      "type": "auth_fail",
+      "user": "operator"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.6342595,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.6603458,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.6743662,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.709641,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.7403939,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.7833157,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.8199637,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.8519905,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.8884678,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.912747,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.9451401,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669063.9718893,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669064.001484,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669064.036284,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669064.047466,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669064.0666678,
+      "type": "auth_fail",
+      "user": "guest"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669065.345887,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "file": "notes.txt",
+      "found": true,
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "ts": 1798669065.3470092,
+      "type": "file_read",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.66",
+      "target": "10.66.3.30",
+      "target_port": "5432",
+      "ts": 1798669065.6969795,
+      "type": "relay",
+      "user": "alice"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798669065.8326926,
+      "type": "auth_ok",
+      "user": "guest"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798669065.8342743,
+      "type": "http_request"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 0.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "detained_s": null,
+    "detections": 0,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T22:17:47+00:00"
+}
