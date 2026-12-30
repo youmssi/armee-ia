@@ -32,3 +32,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [024](024-exploration-engine.md) | The exploration engine — one loop, pluggable proposers, measured promotion | accepted |
 | [025](025-hq-live-stream.md) | hq streams run events live over SSE | accepted |
 | [026](026-robustness-score.md) | A defender's robustness is cleanliness x coverage | accepted |
+| [027](027-adversary-strategy-chain.md) | The adversary is a chain of strategies, simplest first | accepted |

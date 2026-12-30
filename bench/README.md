@@ -73,6 +73,13 @@ Results go to `results/<label>.json`; the report, in French like the doctrine, t
 | V2-valid-accounts | veteran | leaked credentials, one login at a human pace, loot, bounce | T1078, T1552.001, T1090.001, T1213 | same as R3 |
 | A1-autonomous | AI adversary | an LLM that reasons, sees what is blocked and changes tactics | T1046, T1078, T1552.001, T1090.001, T1213 | same as R3 |
 
+These scripts also **chain**: the adversary is built simplest-first and reuses what came
+before ([ADR-027](../docs/adr/027-adversary-strategy-chain.md), vision §3). `adaptive.py`
+tries a weak password (T1110.001) and, when none works, escalates to a leaked valid account
+(T1078) — either foothold then reuses the pivot's loot-and-bounce. The hand-off reads
+straight from the ground truth: a failed `initial_access` by one technique, then a
+successful one by the next.
+
 Every attacker step in the ground truth carries its technique id. A scenario with
 `leak: weak_account` receives the run's weak credentials, as if bought or phished.
 Definitions: [`scenarios.yaml`](scenarios.yaml); the real terrain's are in
