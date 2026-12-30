@@ -67,4 +67,31 @@ describe("TerrainMap", () => {
     // a host with no overlay entry stays normal
     expect(container.querySelector('[data-host="db"]')?.getAttribute("data-status")).toBe("normal");
   });
+
+  it("draws the attacker beam between two known hosts", () => {
+    const { container } = render(
+      <TerrainMap
+        topology={fixture}
+        overlay={{
+          statusByHost: {},
+          alerted: [],
+          path: { from: "attacker", to: "ws2" },
+        }}
+      />,
+    );
+    const beam = container.querySelector(".attack-path");
+    expect(beam?.getAttribute("data-from")).toBe("attacker");
+    expect(beam?.getAttribute("data-to")).toBe("ws2");
+    expect(container.querySelector(".attack-path .beam")).not.toBeNull();
+  });
+
+  it("draws no beam when a path endpoint is unknown", () => {
+    const { container } = render(
+      <TerrainMap
+        topology={fixture}
+        overlay={{ statusByHost: {}, alerted: [], path: { from: "attacker", to: "ghost" } }}
+      />,
+    );
+    expect(container.querySelector(".attack-path")).toBeNull();
+  });
 });
