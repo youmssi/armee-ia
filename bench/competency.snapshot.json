@@ -175,6 +175,9 @@
   ],
   "defenseGrades": [
     {
+      "cleanliness": 1.0,
+      "coverage": 0.0,
+      "robustness": 0.0,
       "scores": {
         "D-ALERTE": 0.0,
         "D-CHASSE": 0.0,
@@ -184,6 +187,9 @@
       "tier": "none"
     },
     {
+      "cleanliness": 1.0,
+      "coverage": 1.0,
+      "robustness": 1.0,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -194,6 +200,9 @@
       "tier": "reference"
     },
     {
+      "cleanliness": 1.0,
+      "coverage": 1.0,
+      "robustness": 1.0,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,

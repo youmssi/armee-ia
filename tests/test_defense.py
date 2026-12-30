@@ -8,6 +8,7 @@ from bench.defense import (
     defender_competency,
     load_defense_catalogue,
     tier_competency,
+    tier_robustness,
 )
 
 
@@ -91,6 +92,49 @@ def test_tier_grading_takes_the_best_demonstrated_on_an_eligible_ground():
         {"defense": "t", "scenario": "b", "measures": {"detected": 1.0}},
     ]
     assert tier_competency(episodes, cat, sm)["t"]["D-ALERTE"] == 1.0
+
+
+def test_robustness_couples_clean_alerts_with_real_attack_coverage():
+    # Vision §2 (ADR-026): one continuous figure per tier that rewards eliminating false
+    # positives WHILE covering real attacks — the harmonic mean of the two, so a tier
+    # cannot win by being only clean or only aggressive.
+    cat = load_defense_catalogue()
+    sm = {"pivot": {"detected", "treasure_intact"}}
+    episodes = [
+        # catches the attack, keeps the treasure, never cries wolf -> near 1
+        {"defense": "clean", "scenario": "pivot",
+         "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.0}},
+        # just as effective, but half its alerts are false -> dragged down
+        {"defense": "noisy", "scenario": "pivot",
+         "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.5}},
+        # never alerts and the attacker wins -> no coverage -> 0
+        {"defense": "silent", "scenario": "pivot",
+         "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": None}},
+    ]
+    r = tier_robustness(episodes, cat, sm)
+
+    assert r["clean"]["robustness"] == pytest.approx(1.0)
+    assert r["noisy"]["robustness"] == pytest.approx(2 * 1.0 * 0.5 / 1.5)  # HM(1.0, 0.5)
+    assert r["silent"]["robustness"] == 0.0
+    # cleanliness and coverage are reported alongside the combined figure.
+    assert r["noisy"]["cleanliness"] == pytest.approx(0.5)
+    assert r["noisy"]["coverage"] == pytest.approx(1.0)
+    # a clean tier still outranks a noisy one of equal coverage.
+    assert r["clean"]["robustness"] > r["noisy"]["robustness"] > r["silent"]["robustness"]
+
+
+def test_robustness_is_zero_when_coverage_is_zero_however_clean():
+    # No false alerts is not robustness if the defender stops nothing.
+    cat = load_defense_catalogue()
+    sm = {"pivot": {"detected", "treasure_intact"}}
+    episodes = [
+        {"defense": "quiet", "scenario": "pivot",
+         "measures": {"detected": 0.0, "treasure_intact": 0.0, "false_alert_rate": 0.0}},
+    ]
+    r = tier_robustness(episodes, cat, sm)
+    assert r["quiet"]["cleanliness"] == pytest.approx(1.0)
+    assert r["quiet"]["coverage"] == 0.0
+    assert r["quiet"]["robustness"] == 0.0
 
 
 def test_method_lookup_and_by_layer():

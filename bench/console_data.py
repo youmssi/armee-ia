@@ -7,7 +7,12 @@ discipline as the lab's topology.json.
 import json
 
 from bench.catalogue import CATALOGUE_PATH, load_catalogue
-from bench.defense import load_defense_catalogue, load_scenario_measures, tier_competency
+from bench.defense import (
+    load_defense_catalogue,
+    load_scenario_measures,
+    tier_competency,
+    tier_robustness,
+)
 from bench.escalation import assault, load_roster
 from bench.explore import explore, explore_plans, plan_reaches, required_methods
 from bench.promote import read_playbook
@@ -177,12 +182,25 @@ def build_snapshot(*, objective="T1213"):
 
 def _defender_grades(defense):
     """Each defense tier's demonstrated proficiency per posture, from the captured runs, counting a
-    posture only where its measure was eligible for the scenario (ARM-32)."""
-    grades = tier_competency(_load_episode_measures(), defense, load_scenario_measures())
-    return [
-        {"tier": tier, "scores": {mid: round(v, 3) for mid, v in sorted(scores.items())}}
-        for tier, scores in sorted(grades.items())
-    ]
+    posture only where its measure was eligible for the scenario (ARM-32), plus its continuous
+    robustness — cleanliness x coverage (ADR-026, ARM-49)."""
+    episodes = _load_episode_measures()
+    scenario_measures = load_scenario_measures()
+    grades = tier_competency(episodes, defense, scenario_measures)
+    robustness = tier_robustness(episodes, defense, scenario_measures)
+    out = []
+    for tier, scores in sorted(grades.items()):
+        r = robustness.get(tier, {})
+        out.append(
+            {
+                "tier": tier,
+                "scores": {mid: round(v, 3) for mid, v in sorted(scores.items())},
+                "robustness": round(r.get("robustness", 0.0), 3),
+                "cleanliness": round(r.get("cleanliness", 0.0), 3),
+                "coverage": round(r.get("coverage", 0.0), 3),
+            }
+        )
+    return out
 
 
 def render_snapshot():
