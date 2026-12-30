@@ -20,3 +20,5 @@ def test_the_snapshot_carries_the_whole_competency_state():
     # the exfil objective escalates its pivot to the elite.
     pivot = next(s for s in snap["assault"]["steps"] if s["method"] == "T1090.001")
     assert pivot["rank"] == "elite" and pivot["escalated"]
+    # the defender side is mirrored in too.
+    assert {d["id"] for d in snap["defense"]} >= {"D-COUPE-FEU", "D-LEURRE", "D-EPUISER"}

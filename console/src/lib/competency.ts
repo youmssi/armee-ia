@@ -36,6 +36,15 @@ export const AssaultStepSchema = z.object({
   escalated: z.boolean(),
 });
 
+export const DefenseMethodSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  posture: z.string(),
+  layer: z.string(),
+  measure: z.string(),
+  doctrine: z.string(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -46,12 +55,15 @@ export const CompetencySnapshotSchema = z.object({
     covered: z.boolean(),
     steps: z.array(AssaultStepSchema),
   }),
+  // The defender side may be absent in snapshots written before ARM-31.
+  defense: z.array(DefenseMethodSchema).default([]),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
 export type PlaybookEntry = z.infer<typeof PlaybookEntrySchema>;
 export type RosterRank = z.infer<typeof RosterRankSchema>;
 export type AssaultStep = z.infer<typeof AssaultStepSchema>;
+export type DefenseMethod = z.infer<typeof DefenseMethodSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

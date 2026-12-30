@@ -7,6 +7,7 @@ discipline as the lab's topology.json.
 import json
 
 from bench.catalogue import CATALOGUE_PATH, load_catalogue
+from bench.defense import load_defense_catalogue
 from bench.escalation import assault, load_roster
 from bench.explore import required_methods
 from bench.promote import read_playbook
@@ -22,6 +23,7 @@ def build_snapshot(*, objective="T1213"):
     cat = load_catalogue()
     names = {m["id"]: m["name"] for m in cat.methods()}
     roster = load_roster(ROSTER_PATH)
+    defense = load_defense_catalogue()
 
     catalogue = [
         {
@@ -58,6 +60,17 @@ def build_snapshot(*, objective="T1213"):
             "covered": result["covered"],
             "steps": steps,
         },
+        "defense": [
+            {
+                "id": m["id"],
+                "name": m["name"],
+                "posture": m["posture"],
+                "layer": m["layer"],
+                "measure": m["measure"],
+                "doctrine": m["doctrine"],
+            }
+            for m in defense.methods()
+        ],
     }
 
 

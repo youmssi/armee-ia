@@ -123,6 +123,44 @@ export function Competency({ snapshot }: CompetencyProps) {
           ? "COUVERT : la chaîne est dans la compétence de l'armée"
           : "MANQUE : une compétence à découvrir et entraîner"}
       </p>
+
+      {snapshot.defense.length > 0 && (
+        <>
+          <h2>Postures défensives</h2>
+          <p className="muted">
+            Le miroir côté défenseur : chaque posture que l&apos;armée tient, notée par la mesure
+            réelle qu&apos;elle déplace sur un run défendu.
+          </p>
+          <table className="runs">
+            <thead>
+              <tr>
+                <th>Posture</th>
+                <th>Nom</th>
+                <th>Couche</th>
+                <th>Notée par</th>
+                <th>Doctrine</th>
+              </tr>
+            </thead>
+            <tbody>
+              {snapshot.defense.map((d) => (
+                <tr key={d.id} data-posture={d.id}>
+                  <td>
+                    <span className="rank-name">{d.posture}</span>
+                  </td>
+                  <td>{d.name}</td>
+                  <td>
+                    <span className="layer">{d.layer}</span>
+                  </td>
+                  <td>
+                    <code className="mid">{d.measure}</code>
+                  </td>
+                  <td className="muted-cell">{d.doctrine}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
     </div>
   );
 }
