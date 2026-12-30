@@ -70,6 +70,8 @@ export function useHqRuns(
 export interface RunSummary extends RunInfo {
   byType: Record<string, number>;
   byHost: Record<string, number>;
+  /** The run's outcome, present once it has finished (treasure_intact, detected, ...). */
+  measures?: Record<string, number>;
 }
 
 export type SummaryFetcher = (url: string, runId: string) => Promise<RunSummary>;
@@ -96,11 +98,7 @@ export function useHqSummary(
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
-    if (!url || !runId) {
-      setSummary(null);
-      setOk(false);
-      return;
-    }
+    if (!url || !runId) return; // nothing selected — the inactive result is derived below
     let alive = true;
     const tick = async () => {
       try {
@@ -121,7 +119,10 @@ export function useHqSummary(
     };
   }, [url, runId, intervalMs, fetcher]);
 
-  return { summary, ok };
+  // Derive the inactive state rather than resetting it synchronously in the effect, so a
+  // deselect never shows a stale run's roll-up and the effect holds no cascading setState.
+  const active = Boolean(url && runId);
+  return { summary: active ? summary : null, ok: active ? ok : false };
 }
 
 /** The général's battlefield-wide roll-up, from GET /v1/summary — mirrors hq's FleetSummary. */

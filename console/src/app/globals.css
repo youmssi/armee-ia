@@ -526,6 +526,67 @@ ol.log .when {
   margin-bottom: 10px;
 }
 
+.rollup-verdict {
+  margin-bottom: 14px;
+}
+
+.rollup-verdict h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9fb2d4;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rollup-verdict ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rollup-verdict li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid #27324d;
+  background: #141b2e;
+  color: #c7d4ea;
+}
+
+.rollup-verdict-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5b6b86;
+}
+
+.rollup-verdict li[data-good="true"] {
+  border-color: #1f5c3a;
+  background: #11241a;
+  color: #7ee0a6;
+}
+
+.rollup-verdict li[data-good="true"] .rollup-verdict-dot {
+  background: #3fcf79;
+}
+
+.rollup-verdict li[data-good="false"] {
+  border-color: #6a2230;
+  background: #27141a;
+  color: #f0a0ad;
+}
+
+.rollup-verdict li[data-good="false"] .rollup-verdict-dot {
+  background: #e8536b;
+}
+
 .rollup-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;

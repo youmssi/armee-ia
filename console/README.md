@@ -35,7 +35,9 @@ same model backs the generated static snapshot (`python -m bench view`).
   hq's event stream (`EventSource`) instead of a captured file. Unset, the console stays fully static
   (replay only), so the committed snapshot and episodes remain the offline view. Beside the live map,
   the **général's command view** rolls the followed run up by event type and by host (from
-  `GET /v1/runs/{id}/summary`), so the shape of a run reads at a glance. Above the map, a
+  `GET /v1/runs/{id}/summary`), so the shape of a run reads at a glance. Once the run has
+  finished it leads with a **verdict** — treasure held, intruder seen, move contained — read
+  from the run's outcome measures. Above the map, a
   **fleet roll-up** (from `GET /v1/summary`) surveys the whole battlefield: how many runs, how
   many live, total events, and the runs by scenario and by defense.
 - The army's competence, from the snapshot the bench writes (`python -m bench console-data`): the

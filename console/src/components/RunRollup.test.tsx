@@ -42,6 +42,32 @@ describe("RunRollup", () => {
     expect(busiest.style.width).toBe("100%");
   });
 
+  it("renders the général's verdict from the run's outcome measures", async () => {
+    // treasure held, but the (none) defender neither saw nor contained the intrusion
+    const withMeasures: RunSummary = {
+      ...SUMMARY,
+      measures: { treasure_intact: 1, detected: 0, isolated_before_move: 0, false_alert_rate: 0 },
+    };
+    const fetcher = vi.fn().mockResolvedValue(withMeasures);
+    const { container } = render(
+      <RunRollup url="http://hq" runId="demo" fetcher={fetcher} />,
+    );
+    await waitFor(() =>
+      expect(container.querySelector(".rollup-verdict")).not.toBeNull(),
+    );
+
+    const treasure = container.querySelector('[data-verdict="treasure_intact"]');
+    expect(treasure?.getAttribute("data-good")).toBe("true");
+    expect(treasure?.textContent).toContain("Trésor tenu");
+
+    const detected = container.querySelector('[data-verdict="detected"]');
+    expect(detected?.getAttribute("data-good")).toBe("false");
+    expect(detected?.textContent).toContain("Passé inaperçu");
+
+    // false_alert_rate is not a verdict chip — only the curated binaries are shown
+    expect(container.querySelector('[data-verdict="false_alert_rate"]')).toBeNull();
+  });
+
   it("stays quiet when hq is unreachable", async () => {
     const fetcher = vi.fn().mockRejectedValue(new Error("down"));
     const { container } = render(<RunRollup url="http://hq" runId="demo" fetcher={fetcher} />);

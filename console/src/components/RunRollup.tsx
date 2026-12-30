@@ -9,6 +9,37 @@ export interface RunRollupProps {
   fetcher?: SummaryFetcher;
 }
 
+/**
+ * The général's verdict on a finished run, read from its outcome measures. Each is binary
+ * (threshold 0.5) and judged from the defender's side: did we hold the crown jewels, did we
+ * see the intruder, did we contain the move. Only measures the run actually carries are shown.
+ */
+const VERDICTS: { key: string; held: string; lost: string; goodHeld: boolean }[] = [
+  { key: "treasure_intact", held: "Trésor tenu", lost: "Trésor pris", goodHeld: true },
+  { key: "detected", held: "Intrus repéré", lost: "Passé inaperçu", goodHeld: true },
+  { key: "isolated_before_move", held: "Isolé à temps", lost: "Rebond libre", goodHeld: true },
+];
+
+function Verdict({ measures }: { measures: Record<string, number> }) {
+  const chips = VERDICTS.filter((v) => v.key in measures).map((v) => {
+    const held = measures[v.key] >= 0.5;
+    const good = held === v.goodHeld;
+    return (
+      <li key={v.key} data-verdict={v.key} data-good={good}>
+        <span className="rollup-verdict-dot" />
+        {held ? v.held : v.lost}
+      </li>
+    );
+  });
+  if (chips.length === 0) return null;
+  return (
+    <section className="rollup-verdict">
+      <h4>Verdict</h4>
+      <ul>{chips}</ul>
+    </section>
+  );
+}
+
 /** A labelled bar row, widths relative to the largest count so the shape reads at a glance. */
 function Bars({ counts, max }: { counts: Record<string, number>; max: number }) {
   const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -45,6 +76,7 @@ export function RunRollup({ url, runId, fetcher }: RunRollupProps) {
       <span className="rollup-sub">
         {summary.events} événements · {summary.scenario} · {summary.defense}
       </span>
+      {summary.measures && <Verdict measures={summary.measures} />}
       <div className="rollup-cols">
         <section>
           <h4>Par type</h4>
