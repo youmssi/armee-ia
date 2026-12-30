@@ -1,0 +1,37 @@
+# hq
+
+The headquarters (Go). The first live surface of the army: it holds the runs
+being executed and streams their events to clients as they happen
+([ADR-025](../docs/adr/025-hq-live-stream.md)). This is an early cut — runs are
+kept in memory; persistence and the bus come later, behind the same routes.
+
+## Run
+
+```bash
+go run ./hq/cmd/hq            # listens on :8081 (override with HQ_ADDR)
+go test ./hq/...              # unit + httptest
+```
+
+## API (under `/v1`)
+
+| Route | Does |
+| --- | --- |
+| `GET /v1/healthz` | liveness |
+| `GET /v1/runs` | the runs hq knows, newest last (scenario, defense, status, event count) |
+| `POST /v1/runs/{id}/events?scenario=&defense=` | ingest one event (flat JSON, as in an episode); creates the run on first sight |
+| `POST /v1/runs/{id}/finish` | mark the run done |
+| `GET /v1/runs/{id}/stream` | **SSE**: the events so far, then each new one live, until the run finishes |
+
+## See it stream
+
+```bash
+HQ_ADDR=:8081 go run ./hq/cmd/hq &
+# create the run, then tail its live stream
+curl -s -X POST ':8081/v1/runs/demo/events?scenario=R3-pivot&defense=vanguard' \
+  -d '{"type":"auth_ok","host":"ws1"}'
+curl -sN :8081/v1/runs/demo/stream &        # replays auth_ok, then follows
+curl -s -X POST ':8081/v1/runs/demo/events' -d '{"type":"port_probe","host":"ws1"}'
+```
+
+The stream prints the replayed event first, then `port_probe` the moment it is
+posted.

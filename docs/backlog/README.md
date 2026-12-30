@@ -48,4 +48,5 @@ starts only when its dependencies are merged.
 | [ARM-39](ARM-39-console-exploration.md) | Surface the exploration engine in the console | 7 | done |
 | [ARM-40](ARM-40-elite-campaign.md) | The elite drives the gap-closing campaign | 7 | done |
 | [ARM-41](ARM-41-console-campaign.md) | Surface the self-improvement campaign in the console | 7 | done |
-| [ARM-42](ARM-42-attack-beam.md) | Animate the attacker's path on the replay | 7 | in review |
+| [ARM-42](ARM-42-attack-beam.md) | Animate the attacker's path on the replay | 7 | done |
+| [ARM-43](ARM-43-hq-live-stream.md) | hq live surface: the SSE run-event stream | 7 | in review |
