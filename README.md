@@ -171,7 +171,8 @@ a synthetic terrain, finds the credential that works, and promotes it only if it
 across seeds ([ADR-024](docs/adr/024-exploration-engine.md)):
 
 ```bash
-python -m bench explore
+python -m bench explore                            # proposer (a): parameter search
+python -m bench plan                               # proposer (b): discover the attack chain
 ```
 
 Or run the console — the web app that shows the same map live, and will replay an

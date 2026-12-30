@@ -942,6 +942,39 @@ def cmd_explore(args):
     return 0
 
 
+def cmd_plan(args):
+    """Demonstrate proposer (b): discover the attack chain through the catalogue (ADR-024).
+
+    The engine searches the orderings of the methods that reach the objective and keeps the one
+    that respects the catalogue's prerequisites — the chain is discovered, not hard-coded.
+    """
+    from bench.catalogue import load_catalogue
+    from bench.explore import explore_plans, plan_reaches, required_methods
+
+    cat = load_catalogue()
+    names = {m["id"]: m["name"] for m in cat.methods()}
+    target = "T1213"
+
+    def evaluate(plan, seed):
+        return 1.0 if plan_reaches(cat, plan, target) else 0.0
+
+    result = explore_plans(cat, target, evaluate)
+    print("Exploration — proposer (b), plan search (ADR-024)\n")
+    print(f"  goal         {target} {names[target]}")
+    print(f"  methods      {', '.join(sorted(required_methods(cat, target)))}")
+    print(f"  evaluated    {result['tried']} orderings on the explore seed")
+    chain = " -> ".join(f"{m}" for m in result["best"])
+    print(f"  discovered   {chain}")
+    gate = result["validation"]
+    print(f"  validation   {gate['seeds']} seeds, mean {gate['mean']}")
+    print()
+    if result["promoted"]:
+        print("  PROMOTED: a valid chain, reproducible across seeds")
+    else:
+        print("  REFUSED: no ordering reached the goal")
+    return 0
+
+
 def cmd_episode(args):
     """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
     if args.terrain == "real":
@@ -1102,6 +1135,9 @@ def main(argv=None):
 
     ex = sub.add_parser("explore", help="proposer (a): search a tactic on a synthetic terrain")
     ex.set_defaults(func=cmd_explore)
+
+    pl = sub.add_parser("plan", help="proposer (b): discover the attack chain via the catalogue")
+    pl.set_defaults(func=cmd_plan)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
