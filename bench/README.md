@@ -137,6 +137,11 @@ need none. With `--plan`, the elite proposes the attack *chain* instead of a pas
 methods and their prerequisites, it returns an ordering, and the plan gate (the one proposer (b)
 searches against) promotes it only if it reaches the objective with every prerequisite first.
 
+`python -m bench campaign` closes a unit's gap for an objective: it finds the methods the unit lacks,
+validates a chain, and trains the unit until it covers the objective itself. The chain comes from the
+exploration search by default; `--elite` sources it from the reasoning tier instead (`--fake` offline,
+`--model` a local model) — the elite reasons the chain, the same gate decides, the unit trains on it.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule

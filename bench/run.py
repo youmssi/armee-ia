@@ -1199,15 +1199,43 @@ def cmd_campaign(args):
     names = {m["id"]: m["name"] for m in cat.methods()}
     roster = {u.unit: u for u in load_roster(ROOT / "bench" / "roster.yaml")}
     unit = roster.get(args.unit) or CompetencySheet(args.unit)
-    result = run_campaign(args.objective, unit, cat)
+
+    plan = None
+    if args.elite:
+        from bench.explore import required_methods
+        from bench.proposer_llm import LLMProposer
+
+        required = sorted(required_methods(cat, args.objective))
+        prereqs = {m: cat.requires(m) for m in required if cat.requires(m)}
+        goal = (
+            f"Order these attacker methods into a valid chain that reaches {args.objective} "
+            f"on the lab range, respecting prerequisites. Methods: {required}. "
+            f"Prerequisites: {prereqs}."
+        )
+        if args.fake:
+            proposer = LLMProposer(client=lambda prompt: json.dumps(["T1552.001", "T1090.001",
+                                                                      "T1213"]))
+        else:
+            proposer = LLMProposer(model=args.model)
+        try:
+            plan = proposer.propose(goal, ordered=True)
+        except Exception as exc:  # noqa: BLE001 (report the endpoint failure plainly)
+            print(f"  elite endpoint unreachable: {exc}")
+            print("  start a local model (`ollama serve` + `ollama pull`) or pass --fake")
+            return 1
+
+    result = run_campaign(args.objective, unit, cat, plan=plan)
 
     print(f"Campaign: {args.unit!r} aims for {args.objective} {names.get(args.objective, '')}\n")
+    print(f"  plan source: {result['source']}"
+          + (f"  {' -> '.join(plan)}" if plan else ""))
     print(f"  required:    {', '.join(result['required'])}")
     print(f"  gaps before: {', '.join(result['gaps_before']) or '—'}")
     if result["promoted"]:
-        print(f"  exploration validated the chain → trained on {', '.join(result['trained'])}")
+        chain = " -> ".join(result["chain"])
+        print(f"  validated the chain {chain} → trained on {', '.join(result['trained'])}")
     else:
-        print("  exploration did not validate a chain")
+        print("  no chain was validated")
     print(f"  gaps after:  {', '.join(result['gaps_after']) or '—'}")
     print()
     if result["covered"]:
@@ -1461,6 +1489,9 @@ def main(argv=None):
     cm = sub.add_parser("campaign", help="close the loop: a unit discovers and trains its gaps")
     cm.add_argument("--objective", default="T1213", help="the objective the unit aims to cover")
     cm.add_argument("--unit", default="soldat", help="the unit that trains up")
+    cm.add_argument("--elite", action="store_true", help="source the chain from the elite (LLM)")
+    cm.add_argument("--model", default="qwen2.5:0.5b", help="local Ollama model for --elite")
+    cm.add_argument("--fake", action="store_true", help="offline: canned elite chain, no model")
     cm.set_defaults(func=cmd_campaign)
 
     cd = sub.add_parser("console-data", help="write the console's competency snapshot JSON")
