@@ -5,6 +5,9 @@
 import type { Episode } from "@/lib/episode";
 import type { Topology } from "@/lib/terrain";
 
+/** The slice of a run the state functions read — a captured episode or a live run. */
+export type RunTimeline = Pick<Episode, "t0" | "events" | "groundtruth">;
+
 export type HostStatus = "normal" | "compromised" | "isolated";
 
 export interface ReplayState {
@@ -40,7 +43,7 @@ export function resolveHost(
 
 const FOOTHOLD_PHASES = new Set(["initial_access", "lateral_movement"]);
 
-export function stateAt(episode: Episode, topology: Topology, t: number): ReplayState {
+export function stateAt(episode: RunTimeline, topology: Topology, t: number): ReplayState {
   const index = addressIndex(topology);
   const cut = episode.t0 + t;
 
@@ -79,8 +82,26 @@ export function stateAt(episode: Episode, topology: Topology, t: number): Replay
   return { t, statusByHost, alerted: [...alerted], lastEvent };
 }
 
+/** A one-line description of an event for the caption and the log, shared by the
+ * captured replay and the live view. */
+export function describeEvent(
+  topology: Topology,
+  index: Record<string, string>,
+  event: Episode["events"][number],
+): string {
+  const from = resolveHost(topology, index, event.src) ?? event.src;
+  const to = event.target_host ?? undefined;
+  const arrow = from && to ? `${from} → ${to}` : (from ?? "");
+  const rule = event.rule ? ` · ${event.rule}` : "";
+  return `${event.type}${arrow ? ` (${arrow})` : ""}${rule}`;
+}
+
 /** The events at or before t, newest first, for the log panel. */
-export function eventsUpTo(episode: Episode, t: number, limit = 40): Episode["events"] {
+export function eventsUpTo(
+  episode: Pick<Episode, "t0" | "events">,
+  t: number,
+  limit = 40,
+): Episode["events"] {
   const cut = episode.t0 + t;
   const seen = episode.events.filter((e) => e.ts <= cut);
   return seen.slice(-limit).reverse();

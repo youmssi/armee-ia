@@ -4,24 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { TerrainMap } from "@/components/TerrainMap";
 import { attackSucceeded, type Episode, wasDetected } from "@/lib/episode";
-import { addressIndex, eventsUpTo, resolveHost, stateAt } from "@/lib/replay";
+import { addressIndex, describeEvent, eventsUpTo, resolveHost, stateAt } from "@/lib/replay";
 import type { Topology } from "@/lib/terrain";
 
 export interface ReplayProps {
   episode: Episode;
   topology: Topology;
-}
-
-function describe(
-  topology: Topology,
-  index: Record<string, string>,
-  event: Episode["events"][number],
-): string {
-  const from = resolveHost(topology, index, event.src) ?? event.src;
-  const to = event.target_host ?? undefined;
-  const arrow = from && to ? `${from} → ${to}` : (from ?? "");
-  const rule = event.rule ? ` · ${event.rule}` : "";
-  return `${event.type}${arrow ? ` (${arrow})` : ""}${rule}`;
 }
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
@@ -131,7 +119,7 @@ export function Replay({ episode, topology }: ReplayProps) {
           {state.lastEvent ? (
             <span>
               <strong>{(state.lastEvent.ts - episode.t0).toFixed(1)}s</strong> ·{" "}
-              {describe(topology, index, state.lastEvent)}
+              {describeEvent(topology, index, state.lastEvent)}
             </span>
           ) : (
             <span className="muted">Terrain calme — l&apos;attaque n&apos;a pas commencé.</span>
@@ -146,7 +134,7 @@ export function Replay({ episode, topology }: ReplayProps) {
           {log.map((e, i) => (
             <li key={`${e.ts}-${i}`} data-type={e.type} className={e.host === "defender" ? "def" : ""}>
               <span className="when">{(e.ts - episode.t0).toFixed(1)}s</span>
-              <span className="what">{describe(topology, index, e)}</span>
+              <span className="what">{describeEvent(topology, index, e)}</span>
             </li>
           ))}
         </ol>

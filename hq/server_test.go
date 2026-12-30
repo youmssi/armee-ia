@@ -11,11 +11,13 @@ import (
 	"time"
 )
 
-func readFrames(body io.Reader, out chan<- string) {
+// readLines pushes every non-blank SSE line (data and event lines) to out, so a
+// test can assert both the data frames and the named end event.
+func readLines(body io.Reader, out chan<- string) {
 	sc := bufio.NewScanner(body)
 	for sc.Scan() {
-		if line := sc.Text(); strings.HasPrefix(line, "data: ") {
-			out <- strings.TrimPrefix(line, "data: ")
+		if line := sc.Text(); line != "" {
+			out <- line
 		}
 	}
 	close(out)
@@ -26,11 +28,11 @@ func recv(t *testing.T, ch <-chan string) string {
 	select {
 	case v, ok := <-ch:
 		if !ok {
-			t.Fatal("stream closed before an expected frame")
+			t.Fatal("stream closed before an expected line")
 		}
 		return v
 	case <-time.After(2 * time.Second):
-		t.Fatal("timed out waiting for an SSE frame")
+		t.Fatal("timed out waiting for an SSE line")
 		return ""
 	}
 }
@@ -87,27 +89,45 @@ func TestStreamReplaysThenStreamsLiveThenEnds(t *testing.T) {
 		t.Fatalf("content-type = %q, want text/event-stream", ct)
 	}
 
-	frames := make(chan string, 8)
-	go readFrames(resp.Body, frames)
+	lines := make(chan string, 16)
+	go readLines(resp.Body, lines)
 
-	if got := recv(t, frames); got != `{"type":"auth_ok"}` {
-		t.Fatalf("replay frame = %s", got)
+	if got := recv(t, lines); got != `data: {"type":"auth_ok"}` {
+		t.Fatalf("replay line = %s", got)
 	}
 
 	run.Append(json.RawMessage(`{"type":"port_probe"}`))
-	if got := recv(t, frames); got != `{"type":"port_probe"}` {
-		t.Fatalf("live frame = %s", got)
+	if got := recv(t, lines); got != `data: {"type":"port_probe"}` {
+		t.Fatalf("live line = %s", got)
 	}
 
-	// Finishing the run closes the stream.
+	// Finishing the run emits an explicit end event, then closes the stream.
 	run.Finish()
+	if got := recv(t, lines); got != "event: end" {
+		t.Fatalf("expected the end event after finish, got %q", got)
+	}
+	// The end event's data line, then the stream closes.
+	_ = recv(t, lines)
 	select {
-	case _, ok := <-frames:
+	case _, ok := <-lines:
 		if ok {
-			t.Fatal("expected the stream to end after finish")
+			t.Fatal("expected the stream to close after the end event")
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatal("stream did not end after the run finished")
+		t.Fatal("stream did not close after the run finished")
+	}
+}
+
+func TestResponsesAllowCrossOriginReads(t *testing.T) {
+	ts := httptest.NewServer(NewServer(NewHub()))
+	defer ts.Close()
+	resp, err := http.Get(ts.URL + "/v1/runs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "*" {
+		t.Fatalf("Access-Control-Allow-Origin = %q, want *", got)
 	}
 }
 

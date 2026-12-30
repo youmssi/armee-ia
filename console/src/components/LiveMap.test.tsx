@@ -45,4 +45,21 @@ describe("LiveMap", () => {
     expect(container.querySelector(".replay")).toBeNull();
     expect(queryByText("▶ Lire")).toBeNull();
   });
+
+  it("offers a live-follow toggle only when hq is configured and a run is chosen", () => {
+    const { getByLabelText, queryByText, rerender } = render(
+      <LiveMap topology={TOPOLOGY} episodes={[EPISODE]} />,
+    );
+    fireEvent.change(getByLabelText("Choisir un épisode à rejouer"), {
+      target: { value: "reference-R3-pivot" },
+    });
+    // no hqUrl: no live option
+    expect(queryByText("suivre en direct (hq)")).toBeNull();
+
+    rerender(<LiveMap topology={TOPOLOGY} episodes={[EPISODE]} hqUrl="http://hq:8081" />);
+    fireEvent.change(getByLabelText("Choisir un épisode à rejouer"), {
+      target: { value: "reference-R3-pivot" },
+    });
+    expect(queryByText("suivre en direct (hq)")).not.toBeNull();
+  });
 });

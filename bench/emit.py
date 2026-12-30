@@ -19,21 +19,27 @@ def run_id(episode):
 
 
 def emit_episode(episode, post, finish, *, speed=1.0, sleep=time.sleep, max_gap=2.0):
-    """Emit every event of `episode` in timeline order, then finish the run.
+    """Emit the whole run timeline in order, then finish the run.
 
-    `post(event)` ships one event; `finish()` closes the run. Between two events it
-    sleeps their real time gap divided by `speed` (clamped to `max_gap` seconds).
-    Returns the number of events emitted.
+    The timeline is the episode's telemetry events *and* its ground truth (the
+    attacker's own `attack_step` records), merged by timestamp — so a live consumer
+    knows which hosts the attacker actually took, exactly as the replay does from the
+    captured episode. `post(record)` ships one record; `finish()` closes the run.
+    Between two records it sleeps their real time gap divided by `speed` (clamped to
+    `max_gap` seconds). Returns the number of records emitted.
     """
-    events = sorted(episode["events"], key=lambda e: e.get("ts", 0.0))
+    records = sorted(
+        [*episode.get("events", []), *episode.get("groundtruth", [])],
+        key=lambda r: r.get("ts", 0.0),
+    )
     prev = None
-    for event in events:
-        ts = event.get("ts", 0.0)
+    for record in records:
+        ts = record.get("ts", 0.0)
         if prev is not None and speed > 0:
             gap = (ts - prev) / speed
             if gap > 0:
                 sleep(min(gap, max_gap))
-        post(event)
+        post(record)
         prev = ts
     finish()
-    return len(events)
+    return len(records)
