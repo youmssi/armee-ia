@@ -55,6 +55,19 @@ class CompetencySheet:
         return cls(record["unit"], record.get("proficiency"))
 
 
+def train_on_playbook(sheet, playbook, *, terrain=None):
+    """Train a unit on the playbook: for each graduated tactic (optionally only those on `terrain`),
+    move the unit's proficiency toward the level the tactic reached on its training ground.
+
+    This is the transmission the hierarchy is built on — once a tactic is in the playbook, any unit
+    that needs it comes and trains, and its competency grows toward the mastered level. Pure.
+    """
+    for entry in playbook:
+        if terrain is None or entry.get("terrain") == terrain:
+            sheet.train(entry["method"], entry["proficiency"])
+    return sheet
+
+
 def load_sheets(path):
     """Read a JSONL file of competency sheets, one unit per line, into {unit: CompetencySheet}."""
     sheets = {}

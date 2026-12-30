@@ -1020,6 +1020,34 @@ def cmd_promote(args):
     return 0
 
 
+def cmd_train(args):
+    """Train a unit on the playbook: its competency grows toward the mastered level (ADR-023)."""
+    from bench.competency import CompetencySheet, load_sheets, save_sheets, train_on_playbook
+    from bench.promote import read_playbook
+
+    playbook = read_playbook(ROOT / "bench" / "playbooks.yaml")
+    if not playbook:
+        print("The playbook is empty — promote a tactic first (bench promote).")
+        return 1
+    sheets_path = ROOT / "bench" / "sheets.jsonl"
+    sheets = load_sheets(sheets_path) if sheets_path.exists() else {}
+    sheet = sheets.get(args.unit) or CompetencySheet(args.unit)
+    before = sheet.mastered()
+
+    for _ in range(args.rounds):
+        train_on_playbook(sheet, playbook)
+    sheets[args.unit] = sheet
+    save_sheets(sheets_path, sheets)
+
+    print(f"Training {args.unit!r} on the playbook ({len(playbook)} graduated tactics)\n")
+    for entry in playbook:
+        print(f"  {entry['method']} {entry['name']:<28} proficiency "
+              f"{sheet.proficiency_of(entry['method'])}")
+    print(f"\n  mastered before: {', '.join(before) or '—'}")
+    print(f"  mastered after:  {', '.join(sheet.mastered()) or '—'}")
+    return 0
+
+
 def cmd_episode(args):
     """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
     if args.terrain == "real":
@@ -1194,6 +1222,11 @@ def main(argv=None):
     pr.add_argument("--engine", choices=sorted(ENGINES), default="docker")
     pr.add_argument("--keep-lab", action="store_true", help="leave the real terrain running")
     pr.set_defaults(func=cmd_promote)
+
+    tr = sub.add_parser("train", help="train a unit on the playbook; its competency grows")
+    tr.add_argument("--unit", default="recrue", help="the unit to train")
+    tr.add_argument("--rounds", type=int, default=1, help="training rounds")
+    tr.set_defaults(func=cmd_train)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
