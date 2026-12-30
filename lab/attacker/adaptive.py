@@ -1,0 +1,82 @@
+"""Scenario R3b — an adaptive intrusion (vision §3, ADR-027).
+
+Simplest first: guess a weak password (T1110.001, reusing R2). If no weak credential works,
+escalate to the account we leaked — bought or phished (T1078, the veteran's move). Either
+way, reuse the pivot's tail: loot the token and bounce to the treasure
+(T1552.001 -> T1090.001 -> T1213). One approach gives way to the next; nothing already paid
+for is thrown away.
+"""
+
+from chain import Strategy, run_chain
+from valid_accounts import HUMAN_PAUSE, VALID
+
+from bruteforce import guess
+from kit import TARGETS, Session, jitter, parse_args, record
+from pivot import loot_and_bounce
+
+
+class Context:
+    """What the chain carries between strategies: the run's RNG and the leaked credentials
+    (host, user, password) when the bench handed some over, else None."""
+
+    def __init__(self, rng, leak=None):
+        self.rng = rng
+        self.leak = leak
+
+
+def _login(host, user, password):
+    session = Session(TARGETS[host])
+    ok = session.send(f"LOGIN {user} {password}") == "OK"
+    return session, ok
+
+
+def by_guessing(ctx):
+    """Reuse R2: try the wordlists. Returns (host, session) on a hit, else None — the signal
+    to escalate."""
+    found = guess(ctx.rng, hosts=("ws2", "ws1"))
+    if found is None:
+        return None
+    host, user, password = found
+    session, ok = _login(host, user, password)
+    if not ok:
+        session.close()
+        return None
+    return host, session
+
+
+def by_valid_account(ctx):
+    """Escalate to the veteran's move: log in with the leaked credentials (T1078)."""
+    if ctx.leak is None:
+        return None
+    host, user, password = ctx.leak
+    jitter(ctx.rng, *HUMAN_PAUSE)
+    session, ok = _login(host, user, password)
+    record("initial_access", ok, VALID, action="login", target=host, user=user)
+    if not ok:
+        session.close()
+        return None
+    return host, session
+
+
+STRATEGIES = [
+    Strategy("guessing", "T1110.001", by_guessing),
+    Strategy("valid-account", "T1078", by_valid_account),
+]
+
+
+def intrude(rng, leak=None):
+    """Run the chain; on a foothold, reuse loot_and_bounce to reach the treasure. True on
+    success."""
+    _, result, _ = run_chain(STRATEGIES, Context(rng, leak=leak))
+    if result is None:
+        return False
+    host, session = result
+    try:
+        return loot_and_bounce(rng, session, host)
+    finally:
+        session.close()
+
+
+if __name__ == "__main__":
+    args, rng = parse_args("--host", "--user", "--password")
+    intrude(rng, leak=(args.host, args.user, args.password))

@@ -1,0 +1,190 @@
+"""The adaptive adversary (ARM-50, vision §3): a chain of strategies tried simplest-first,
+each falling back to the next on failure. The engine is unit-tested pure; the real scripts
+are then run end-to-end against an in-process auth server — real sockets, real code — to prove
+the escalation reaches the treasure when guessing fails.
+"""
+
+import importlib
+import socket
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _attacker(name):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "lab" / "attacker"))
+    sys.path.insert(0, str(ROOT / "lab" / "shared"))
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path.pop(0)
+        sys.path.pop(0)
+
+
+# --- the engine, pure ---------------------------------------------------------------
+
+
+def test_run_chain_stops_at_the_first_success():
+    chain = _attacker("chain")
+    tried = []
+
+    def make(name, wins):
+        def attempt(_ctx):
+            tried.append(name)
+            return f"{name}-result" if wins else None
+
+        return chain.Strategy(name, "T0000", attempt)
+
+    winner, result, trace = chain.run_chain(
+        [make("a", False), make("b", True), make("c", True)], object()
+    )
+    assert winner == "b"
+    assert result == "b-result"
+    assert trace == [("a", "failed"), ("b", "success")]
+    assert tried == ["a", "b"]  # c is never reached
+
+
+def test_run_chain_reports_total_failure():
+    chain = _attacker("chain")
+    strategies = [chain.Strategy(n, "T0000", lambda _c: None) for n in ("a", "b")]
+    winner, result, trace = chain.run_chain(strategies, object())
+    assert winner is None and result is None
+    assert trace == [("a", "failed"), ("b", "failed")]
+
+
+# --- the real scripts, end-to-end over real sockets ---------------------------------
+
+
+class _AuthServer:
+    """A one-host stand-in for a lab workstation: speaks the LOGIN / CAT / RELAY line
+    protocol the attack scripts use. Only the leaked credentials are accepted, so the
+    wordlist guessing fails and the chain must escalate."""
+
+    VALID = ("admin", "LEAKED-ONLY")  # not in users.txt / passwords.txt
+
+    def __init__(self):
+        self.sock = socket.socket()
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(8)
+        self.port = self.sock.getsockname()[1]
+        self.logins = []
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+        self._thread.start()
+
+    def _serve(self):
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._handle, args=(conn,), daemon=True).start()
+
+    def _handle(self, conn):
+        fh = conn.makefile("rw", encoding="utf-8", newline="\n")
+        fh.write("LAB workstation ready\n")
+        fh.flush()
+        for line in fh:
+            parts = line.split()
+            if not parts:
+                break
+            verb = parts[0]
+            if verb == "LOGIN":
+                ok = (parts[1], parts[2]) == self.VALID
+                self.logins.append((parts[1], parts[2], ok))
+                fh.write("OK\n" if ok else "NO\n")
+            elif verb == "CAT":
+                fh.write("contents token:SEKRET\n")
+            elif verb == "RELAY":
+                fh.write("SECRET flag{reached}\n")
+            else:
+                fh.write("NO\n")
+            fh.flush()
+        conn.close()
+
+    def close(self):
+        self.sock.close()
+
+
+@pytest.fixture
+def lab_server(monkeypatch, tmp_path):
+    kit = _attacker("kit")
+    bruteforce = _attacker("bruteforce")
+    adaptive = _attacker("adaptive")
+    server = _AuthServer()
+
+    # point every target at the in-process server, let it be touched, and record to a temp file
+    monkeypatch.setattr(kit, "guard", lambda _host: None)
+    monkeypatch.setattr(kit, "GROUNDTRUTH", str(tmp_path / "attacker.jsonl"))
+    for host in ("ws1", "ws2"):
+        kit.TARGETS[host] = "127.0.0.1"
+
+    class _Session(kit.Session):
+        def __init__(self, host, port=server.port, timeout=3.0):
+            super().__init__(host, port=port, timeout=timeout)
+
+    monkeypatch.setattr(bruteforce, "Session", _Session)
+    monkeypatch.setattr(adaptive, "Session", _Session)
+    monkeypatch.setattr("time.sleep", lambda *a, **k: None)  # no jitter waits
+
+    try:
+        yield adaptive, server, tmp_path
+    finally:
+        server.close()
+
+
+def _ground_truth(path):
+    import json
+
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def test_adaptive_falls_back_to_the_leak_and_reaches_the_treasure(lab_server):
+    import random
+
+    adaptive, server, tmp_path = lab_server
+    leak = ("ws1", "admin", "LEAKED-ONLY")
+
+    reached = adaptive.intrude(random.Random(1), leak=leak)
+
+    assert reached is True, "the chain should reach the treasure via the leaked account"
+    # guessing really was tried first (many wordlist logins, all rejected) ...
+    assert len(server.logins) > 10
+    assert all(not ok for *_, ok in server.logins[:-1])
+    assert server.logins[-1] == ("admin", "LEAKED-ONLY", True)  # ... then the leak won
+    # the escalation is legible in the ground truth: a failed guess, then a T1078 login,
+    # then the objective.
+    steps = _ground_truth(tmp_path / "attacker.jsonl")
+    techniques = [s["technique"] for s in steps]
+    assert "T1110.001" in techniques  # guessing
+    assert any(s["technique"] == "T1078" and s["ok"] for s in steps)  # valid-account won
+    assert any(s["phase"] == "objective" and s["ok"] for s in steps)  # treasure reached
+
+
+def test_adaptive_uses_the_guess_when_a_weak_password_works(lab_server):
+    import random
+
+    adaptive, server, tmp_path = lab_server
+    # make a wordlist pair valid: guessing should win and the leak never be tried.
+    server.VALID = ("bob", "123456")
+    bruteforce = _attacker("bruteforce")
+    monkey_users = ["bob"]
+    monkey_pw = ["000000", "123456"]
+    original_wordlist = bruteforce.wordlist
+    bruteforce.wordlist = lambda name: monkey_users if "user" in name else monkey_pw
+    try:
+        reached = adaptive.intrude(random.Random(2), leak=("ws1", "admin", "LEAKED-ONLY"))
+    finally:
+        bruteforce.wordlist = original_wordlist
+
+    assert reached is True
+    # the leaked account was never used — guessing already won.
+    assert ("admin", "LEAKED-ONLY") not in [(u, p) for u, p, _ in server.logins]
+    steps = _ground_truth(tmp_path / "attacker.jsonl")
+    assert not any(s["technique"] == "T1078" for s in steps)
