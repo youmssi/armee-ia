@@ -33,4 +33,5 @@ starts only when its dependencies are merged.
 | [ARM-24](ARM-24-exploration-proposer-b.md) | Exploration proposer (b): plan search through the catalogue's prerequisites | 7 | done |
 | [ARM-25](ARM-25-real-promotion.md) | Promotion: graduate a tactic validated on the real terrain into the playbook | 7 | done |
 | [ARM-26](ARM-26-train-from-playbook.md) | Train from the playbook: a unit's competency grows toward the mastered level | 7 | done |
-| [ARM-27](ARM-27-escalation.md) | Escalation soldier → elite: the hierarchy covers an assault | 7 | in review |
+| [ARM-27](ARM-27-escalation.md) | Escalation soldier → elite: the hierarchy covers an assault | 7 | done |
+| [ARM-28](ARM-28-close-the-loop.md) | Close the loop: a unit discovers and trains the competencies it lacks | 7 | in review |

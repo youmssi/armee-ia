@@ -114,6 +114,11 @@ only for the hard parts — the credential read is handled at colonel level, the
 exfiltration escalate to the elite. A method no rank masters is a gap: a new competency to discover,
 validate, promote and train.
 
+The loop closes on itself: `python -m bench campaign --objective T1213 --unit soldat` takes a unit
+that cannot cover an objective, validates the missing chain through the exploration gate, and trains
+the unit on it — the soldier goes from gaps on the whole pivot/loot/exfil chain to mounting the
+assault itself. Discover, measure, learn: the self-improving army.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule
