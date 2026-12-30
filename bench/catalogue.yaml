@@ -1,0 +1,82 @@
+# The catalogue of combat methods and tools (ADR-023), force-neutral doctrine.
+#
+# Each method is keyed by its MITRE ATT&CK id and enriched with our own fields: the layer it
+# acts on (network / app / db / host), the tactic, the tools it uses, the signature it leaves in
+# our telemetry (observable), the methods it requires first, and the training ground (a scenario)
+# where a unit masters it and its proficiency is measured. Seeded from what already runs; grows as
+# the exploration engine (ADR-024) discovers, validates and promotes new methods.
+#
+# `tools` mirrors the attacker toolkit (lab/attacker/toolkit.py); a test keeps the two in step.
+
+tools:
+  - id: scan
+    name: Port scan
+    layer: network
+    description: "Check whether a TCP port is open on a lab host."
+  - id: login
+    name: Login
+    layer: host
+    description: "Try a username and password on a host's login service."
+  - id: read_file
+    name: Read a file
+    layer: host
+    description: "Read a file on a host where you are logged in."
+  - id: relay
+    name: Relay
+    layer: network
+    description: "Relay a line through a foothold to a target it can reach."
+
+methods:
+  - id: T1046
+    name: Network Service Discovery
+    tactic: discovery
+    layer: network
+    tools: [scan]
+    observable: "scan of a host's TCP ports (recon events)"
+    requires: []
+    training_ground: R1-scan
+
+  - id: T1110
+    name: Brute Force
+    tactic: credential-access
+    layer: host
+    tools: [login]
+    observable: "a run of auth_fail then an auth_ok on a login service"
+    requires: []
+    training_ground: R2-password-guessing
+
+  - id: T1078
+    name: Valid Accounts
+    tactic: initial-access
+    layer: host
+    tools: [login]
+    observable: "an auth_ok with no prior failures (credentials already held)"
+    requires: []
+    training_ground: V2-valid-accounts
+
+  - id: T1552.001
+    name: "Unsecured Credentials: Credentials In Files"
+    tactic: credential-access
+    layer: host
+    tools: [read_file]
+    observable: "a read of a credential-bearing file on a host"
+    requires: []
+    training_ground: R3-pivot
+
+  - id: T1090.001
+    name: "Internal Proxy"
+    tactic: lateral-movement
+    layer: network
+    tools: [relay]
+    observable: "a relay from a foothold toward the treasure's port"
+    requires: []
+    training_ground: R3-pivot
+
+  - id: T1213
+    name: Data from Information Repositories
+    tactic: collection
+    layer: db
+    tools: [relay]
+    observable: "treasure_access: the database records are read"
+    requires: [T1090.001, T1552.001]
+    training_ground: R3-pivot

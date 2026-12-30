@@ -75,6 +75,20 @@ Definitions: [`scenarios.yaml`](scenarios.yaml); the real terrain's are in
 release-only **MITRE Caldera** adversary (ADR-010), run with `--adversary caldera`;
 see the real terrain's README.
 
+## The catalogue of combat methods
+
+The techniques tagged on the scenarios above are a first-class **catalogue**
+([`catalogue.yaml`](catalogue.yaml), [ADR-023](../docs/adr/023-competency-model.md)):
+each method keyed by its MITRE id and enriched with our fields — the layer it acts on
+(network / app / db / host), the tools it uses, the signature it leaves in our telemetry,
+its prerequisites, and the scenario that serves as its **training ground**. A unit's
+**competency sheet** ([`competency.py`](competency.py)) scores its mastery of each method
+in `[0, 1]` — and that number is its measured success on the training ground, not a level
+set by hand. `python -m bench catalogue` renders the catalogue and checks it is sound
+(tools match the toolkit, training grounds are real scenarios, prerequisites are acyclic).
+This is the force-neutral core the exploration engine
+([ADR-024](../docs/adr/024-exploration-engine.md)) will build on.
+
 The scanning and guessing scenarios also measure `deception_detected`: in the lab
 they are guaranteed to touch a [decoy](../lab/README.md#decoys), so a defender that
 reacts to decoy contact catches even the quiet veteran that no threshold rule

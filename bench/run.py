@@ -859,6 +859,43 @@ def cmd_view(args):
     return 0
 
 
+def cmd_catalogue(args):
+    """Render the catalogue of combat methods and check it is sound (ARM-22, ADR-023)."""
+    from bench.catalogue import load_catalogue
+
+    sys.path.insert(0, str(REAL_ATTACKER))
+    sys.path.insert(0, str(LAB / "attacker"))
+    from toolkit import TOOLS  # noqa: E402
+
+    cat = load_catalogue()
+    scenario_ids = [s["id"] for s in load_yaml(SCENARIOS)["scenarios"]]
+    real = ROOT / "bench" / "scenarios-real.yaml"
+    if real.exists():
+        scenario_ids += [s["id"] for s in load_yaml(real)["scenarios"]]
+    tool_names = [t["function"]["name"] for t in TOOLS]
+
+    by_tactic = {}
+    for m in cat.methods():
+        by_tactic.setdefault(m["tactic"], []).append(m)
+    print("Catalogue of combat methods (ADR-023)\n")
+    for tactic in sorted(by_tactic):
+        print(f"  {tactic}")
+        for m in by_tactic[tactic]:
+            reqs = ", ".join(m.get("requires") or []) or "—"
+            print(
+                f"    {m['id']:<12} {m['name']:<42} [{m['layer']}]  "
+                f"tools={','.join(m['tools'])}  train={m['training_ground']}  needs={reqs}"
+            )
+    problems = cat.check_integrity(scenario_ids, tool_names)
+    print()
+    if problems:
+        for p in problems:
+            print(f"  PROBLEM: {p}")
+        return 1
+    print(f"  sound: {len(cat.methods())} methods, {len(cat.tools())} tools, no problems")
+    return 0
+
+
 def cmd_episode(args):
     """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
     if args.terrain == "real":
@@ -1013,6 +1050,9 @@ def main(argv=None):
         "--out", default="reports/terrain.html", help="output HTML path (repo-relative)"
     )
     vi.set_defaults(func=cmd_view)
+
+    ca = sub.add_parser("catalogue", help="render the catalogue of combat methods and check it")
+    ca.set_defaults(func=cmd_catalogue)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
     ep.add_argument(
