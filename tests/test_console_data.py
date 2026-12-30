@@ -31,3 +31,8 @@ def test_the_snapshot_carries_the_whole_competency_state():
     assert props["a"]["discovered"] == "password=hunter2" and props["a"]["promoted"] is True
     assert "T1213" in props["b"]["discovered"] and props["b"]["promoted"] is True
     assert props["c"]["promoted"] is None
+    # the self-improvement campaign: the soldier closes its T1213 gap by training the chain.
+    camp = snap["campaign"]
+    assert camp["unit"] == "soldat" and camp["objective"] == "T1213"
+    assert set(camp["gapsBefore"]) == {"T1090.001", "T1552.001", "T1213"}
+    assert camp["gapsAfter"] == [] and camp["covered"] and camp["source"] == "search"

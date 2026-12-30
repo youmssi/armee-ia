@@ -218,6 +218,71 @@ export function Competency({ snapshot }: CompetencyProps) {
           : "MANQUE : une compétence à découvrir et entraîner"}
       </p>
 
+      {snapshot.campaign && (
+        <div className="camp" data-campaign={snapshot.campaign.unit}>
+          <h2>L&apos;auto-amélioration</h2>
+          <p className="muted">
+            Plutôt que seulement escalader, une unité <em>acquiert</em> ce qui lui manque : elle
+            découvre la chaîne, le portail la valide, et elle s&apos;entraîne jusqu&apos;à combler
+            l&apos;écart — découvrir, mesurer, apprendre.
+          </p>
+          <div className="camp-flow">
+            <div className="camp-step">
+              <span className="camp-label">
+                {snapshot.campaign.unit} vise {snapshot.campaign.objective}
+              </span>
+              <div className="chips">
+                {snapshot.campaign.gapsBefore.length > 0 ? (
+                  snapshot.campaign.gapsBefore.map((id) => (
+                    <span className="chip" key={id}>
+                      {id}
+                    </span>
+                  ))
+                ) : (
+                  <span className="muted-cell">aucun écart</span>
+                )}
+              </div>
+              <span className="camp-note muted-cell">écart de départ</span>
+            </div>
+            <span className="camp-arrow" aria-hidden="true">
+              →
+            </span>
+            <div className="camp-step">
+              <span className="camp-label">chaîne validée</span>
+              <div className="camp-chain">
+                <code className="mid">{snapshot.campaign.chain.join(" → ")}</code>
+              </div>
+              <span className="camp-note muted-cell">
+                entraînée · source {snapshot.campaign.source}
+              </span>
+            </div>
+            <span className="camp-arrow" aria-hidden="true">
+              →
+            </span>
+            <div className="camp-step">
+              <span className="camp-label">après</span>
+              <div className="chips">
+                {snapshot.campaign.gapsAfter.length > 0 ? (
+                  snapshot.campaign.gapsAfter.map((id) => (
+                    <span className="chip" key={id}>
+                      {id}
+                    </span>
+                  ))
+                ) : (
+                  <span className="grad">écart comblé</span>
+                )}
+              </div>
+              <span className="camp-note muted-cell">écart restant</span>
+            </div>
+          </div>
+          <p className={snapshot.campaign.covered ? "verdict ok" : "verdict bad"}>
+            {snapshot.campaign.covered
+              ? `FERMÉ : ${snapshot.campaign.unit} peut désormais mener l'assaut sur ${snapshot.campaign.objective} seul`
+              : "ÉCART : une compétence reste à acquérir"}
+          </p>
+        </div>
+      )}
+
       {snapshot.defense.length > 0 && (
         <>
           <h2>Postures défensives</h2>

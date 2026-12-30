@@ -51,6 +51,18 @@ const SNAPSHOT: CompetencySnapshot = {
       promoted: null,
     },
   ],
+  campaign: {
+    unit: "soldat",
+    objective: "T1213",
+    objectiveName: "Data from Information Repositories",
+    required: ["T1090.001", "T1213", "T1552.001"],
+    gapsBefore: ["T1090.001", "T1213", "T1552.001"],
+    chain: ["T1090.001", "T1552.001", "T1213"],
+    trained: ["T1090.001", "T1213", "T1552.001"],
+    gapsAfter: [],
+    covered: true,
+    source: "search",
+  },
 };
 
 describe("Competency", () => {
@@ -111,6 +123,14 @@ describe("Competency", () => {
     expect(container.querySelector('[data-proposer="a"]')?.textContent).toContain("password=hunter2");
     expect(container.querySelector('[data-proposer="a"]')?.textContent).toContain("promu");
     expect(container.querySelector('[data-proposer="c"]')?.textContent).toContain("enfichable");
+  });
+
+  it("surfaces the self-improvement campaign closing the gap", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    const camp = container.querySelector('[data-campaign="soldat"]');
+    expect(camp?.textContent).toContain("T1090.001 → T1552.001 → T1213");
+    expect(camp?.textContent).toContain("écart comblé");
+    expect(camp?.textContent).toContain("FERMÉ");
   });
 
   it("has an empty state when there is no snapshot", () => {
