@@ -47,4 +47,5 @@ starts only when its dependencies are merged.
 | [ARM-38](ARM-38-replay-speed.md) | Speed controls on the replay timeline | 7 | done |
 | [ARM-39](ARM-39-console-exploration.md) | Surface the exploration engine in the console | 7 | done |
 | [ARM-40](ARM-40-elite-campaign.md) | The elite drives the gap-closing campaign | 7 | done |
-| [ARM-41](ARM-41-console-campaign.md) | Surface the self-improvement campaign in the console | 7 | in review |
+| [ARM-41](ARM-41-console-campaign.md) | Surface the self-improvement campaign in the console | 7 | done |
+| [ARM-42](ARM-42-attack-beam.md) | Animate the attacker's path on the replay | 7 | in review |

@@ -17,6 +17,8 @@ export type HostStatus = "normal" | "compromised" | "isolated";
 export interface TerrainOverlay {
   statusByHost: Record<string, HostStatus>;
   alerted: string[];
+  /** The attacker's current move: a beam animated from `from` to `to` (resolved host names). */
+  path?: { from: string; to: string } | null;
 }
 
 export interface TerrainMapProps {
@@ -81,6 +83,20 @@ export function TerrainMap({ topology, overlay }: TerrainMapProps) {
           />
         ))}
       </g>
+
+      {(() => {
+        const path = overlay?.path;
+        if (!path) return null;
+        const a = pos[path.from];
+        const b = pos[path.to];
+        if (!a || !b) return null;
+        return (
+          <g className="attack-path" data-from={path.from} data-to={path.to}>
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="beam-glow" />
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="beam" />
+          </g>
+        );
+      })()}
 
       {/* The reference defender decides for the whole terrain; it sits on no network of its own. */}
       <g className="node" data-host="defender" data-role="defender" data-sidecars="defender" transform={`translate(${MAP_W / 2},70)`}>

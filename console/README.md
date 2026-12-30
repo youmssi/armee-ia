@@ -26,8 +26,9 @@ same model backs the generated static snapshot (`python -m bench view`).
 - The terrain map, rendered from the topology.
 - The runs captured by the bench (`python -m bench episode`), listed with their outcome.
 - Open a run and replay it on the map: play or scrub a timeline and watch hosts turn compromised,
-  contained and alerted, with the event log and the outcome. Pick a run straight from the home map to
-  replay it there in place, or open it on its own page for the detail.
+  contained and alerted, an animated beam tracking the attacker to the host it is touching, with the
+  event log and the outcome. Pick a run straight from the home map to replay it there in place, or
+  open it on its own page for the detail.
 - The army's competence, from the snapshot the bench writes (`python -m bench console-data`): the
   catalogue of methods (which are graduated), the ranks and what each masters, and an assault
   showing how the hierarchy covers an objective — escalating the hard methods to the elite. Filter

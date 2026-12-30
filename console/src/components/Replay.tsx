@@ -66,6 +66,15 @@ export function Replay({ episode, topology }: ReplayProps) {
   const log = eventsUpTo(episode, t);
   const held = !attackSucceeded(episode);
 
+  // The attacker's current move: a beam from where it acts to the host it touches. The target is the
+  // event's target_host when set, else the host the event landed on; skip the defender's own
+  // reactions (detection/isolation) and self-loops.
+  const ev = state.lastEvent;
+  const from = ev ? resolveHost(topology, index, ev.src) : undefined;
+  const to = ev ? (ev.target_host ?? ev.host) : undefined;
+  const path =
+    from && to && to !== "defender" && from !== to ? { from, to } : null;
+
   return (
     <div className="replay">
       <div className="controls">
@@ -114,7 +123,7 @@ export function Replay({ episode, topology }: ReplayProps) {
 
       <TerrainMap
         topology={topology}
-        overlay={{ statusByHost: state.statusByHost, alerted: state.alerted }}
+        overlay={{ statusByHost: state.statusByHost, alerted: state.alerted, path }}
       />
 
       <div className="replay-body">
