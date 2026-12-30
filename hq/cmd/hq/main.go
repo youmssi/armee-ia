@@ -15,9 +15,22 @@ func main() {
 	if addr == "" {
 		addr = ":8081"
 	}
-	srv := hq.NewServer(hq.NewHub())
+
+	hub := hq.NewHub()
+	if dir := os.Getenv("HQ_DATA_DIR"); dir != "" {
+		store, err := hq.NewFileStore(dir)
+		if err != nil {
+			log.Fatalf("hq: open data dir %s: %v", dir, err)
+		}
+		hub, err = hq.NewHubWithStore(store)
+		if err != nil {
+			log.Fatalf("hq: load runs from %s: %v", dir, err)
+		}
+		log.Printf("hq persisting runs under %s", dir)
+	}
+
 	log.Printf("hq listening on %s", addr)
-	if err := http.ListenAndServe(addr, srv); err != nil {
+	if err := http.ListenAndServe(addr, hq.NewServer(hub)); err != nil {
 		log.Fatal(err)
 	}
 }
