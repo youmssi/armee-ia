@@ -158,6 +158,15 @@
         "D-TRESOR": 1.0
       },
       "tier": "reference"
+    },
+    {
+      "scores": {
+        "D-ALERTE": 1.0,
+        "D-CHASSE": 1.0,
+        "D-COUPE-FEU": 1.0,
+        "D-TRESOR": 1.0
+      },
+      "tier": "vanguard"
     }
   ],
   "playbook": [
