@@ -45,6 +45,11 @@ export const DefenseMethodSchema = z.object({
   doctrine: z.string(),
 });
 
+export const DefenseGradeSchema = z.object({
+  tier: z.string(),
+  scores: z.record(z.string(), z.number()),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -57,6 +62,8 @@ export const CompetencySnapshotSchema = z.object({
   }),
   // The defender side may be absent in snapshots written before ARM-31.
   defense: z.array(DefenseMethodSchema).default([]),
+  // Per-tier demonstrated proficiency, absent before ARM-32.
+  defenseGrades: z.array(DefenseGradeSchema).default([]),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -64,6 +71,7 @@ export type PlaybookEntry = z.infer<typeof PlaybookEntrySchema>;
 export type RosterRank = z.infer<typeof RosterRankSchema>;
 export type AssaultStep = z.infer<typeof AssaultStepSchema>;
 export type DefenseMethod = z.infer<typeof DefenseMethodSchema>;
+export type DefenseGrade = z.infer<typeof DefenseGradeSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

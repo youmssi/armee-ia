@@ -179,6 +179,7 @@ python -m bench assault --objective T1213           # the hierarchy covers it; e
 python -m bench campaign --objective T1213           # close the loop: a unit discovers & trains its gaps
 python -m bench console-data                          # write the competency snapshot the console renders
 python -m bench defense-catalogue                     # the defender's methods, graded by real measures
+python -m bench defender-grades                       # each defense tier's proficiency, honestly graded
 ```
 
 Or run the console — the web app that shows the same map live, and will replay an

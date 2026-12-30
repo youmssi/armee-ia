@@ -22,3 +22,7 @@ def test_the_snapshot_carries_the_whole_competency_state():
     assert pivot["rank"] == "elite" and pivot["escalated"]
     # the defender side is mirrored in too.
     assert {d["id"] for d in snap["defense"]} >= {"D-COUPE-FEU", "D-LEURRE", "D-EPUISER"}
+    # per-tier grades: the no-defence tier is never credited with a posture it did not demonstrate.
+    tiers = {g["tier"]: g["scores"] for g in snap["defenseGrades"]}
+    assert all(v == 0.0 for v in tiers["none"].values())
+    assert tiers["reference"].get("D-ALERTE") == 1.0

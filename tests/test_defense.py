@@ -7,6 +7,7 @@ from bench.defense import (
     DefenseCatalogue,
     defender_competency,
     load_defense_catalogue,
+    tier_competency,
 )
 
 
@@ -57,6 +58,39 @@ def test_held_grade_is_boolean_on_the_quantity():
     cat = load_defense_catalogue()
     assert defender_competency({"detained_s": 0.0}, cat)["D-EPUISER"] == 0.0
     assert defender_competency({"detained_s": 0.1}, cat)["D-EPUISER"] == 1.0
+
+
+def test_tier_grading_only_counts_a_posture_where_its_measure_is_eligible():
+    cat = load_defense_catalogue()
+    # treasure_intact reads 1.0 on a scan that never reached the treasure, but a scan scenario does
+    # not make it eligible — so the no-defence tier must NOT be credited with treasure protection.
+    scenario_measures = {
+        "scan-only": {"detected"},  # treasure_intact is not eligible here
+        "pivot": {"detected", "treasure_intact"},  # eligible here
+    }
+    episodes = [
+        {"defense": "none", "scenario": "scan-only",
+         "measures": {"detected": 0.0, "treasure_intact": 1.0}},
+        {"defense": "none", "scenario": "pivot",
+         "measures": {"detected": 0.0, "treasure_intact": 0.0}},
+        {"defense": "reference", "scenario": "pivot",
+         "measures": {"detected": 1.0, "treasure_intact": 1.0}},
+    ]
+    grades = tier_competency(episodes, cat, scenario_measures)
+    assert grades["none"]["D-TRESOR"] == 0.0  # not over-credited by the unreached scan
+    assert grades["none"]["D-ALERTE"] == 0.0
+    assert grades["reference"]["D-TRESOR"] == 1.0
+    assert grades["reference"]["D-ALERTE"] == 1.0
+
+
+def test_tier_grading_takes_the_best_demonstrated_on_an_eligible_ground():
+    cat = load_defense_catalogue()
+    sm = {"a": {"detected"}, "b": {"detected"}}
+    episodes = [
+        {"defense": "t", "scenario": "a", "measures": {"detected": 0.0}},
+        {"defense": "t", "scenario": "b", "measures": {"detected": 1.0}},
+    ]
+    assert tier_competency(episodes, cat, sm)["t"]["D-ALERTE"] == 1.0
 
 
 def test_method_lookup_and_by_layer():

@@ -139,6 +139,27 @@
       "posture": "epuiser"
     }
   ],
+  "defenseGrades": [
+    {
+      "scores": {
+        "D-ALERTE": 0.0,
+        "D-CHASSE": 0.0,
+        "D-LEURRE": 0.0,
+        "D-TRESOR": 0.0
+      },
+      "tier": "none"
+    },
+    {
+      "scores": {
+        "D-ALERTE": 1.0,
+        "D-CHASSE": 1.0,
+        "D-EPUISER": 1.0,
+        "D-LEURRE": 1.0,
+        "D-TRESOR": 1.0
+      },
+      "tier": "reference"
+    }
+  ],
   "playbook": [
     {
       "layer": "host",
