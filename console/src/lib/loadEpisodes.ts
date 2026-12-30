@@ -19,8 +19,11 @@ export async function loadEpisodes(): Promise<Episode[]> {
       return EpisodeSchema.parse(JSON.parse(raw));
     }),
   );
-  // Group by scenario, then by defense, so a scenario's runs sit side by side.
+  // Group by scenario, then terrain, then defense, so a scenario's runs sit side by side.
   return episodes.sort(
-    (a, b) => a.scenario.localeCompare(b.scenario) || a.defense.localeCompare(b.defense),
+    (a, b) =>
+      a.scenario.localeCompare(b.scenario) ||
+      a.terrain.localeCompare(b.terrain) ||
+      a.defense.localeCompare(b.defense),
   );
 }

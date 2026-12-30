@@ -1,0 +1,101 @@
+{
+  "scenario": "RR4-decoy",
+  "level": "recruit",
+  "defense": "none",
+  "terrain": "real",
+  "seed": 1800,
+  "t0": 1798612855.71791,
+  "duration_s": 3.029,
+  "groundtruth": [
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "backup",
+      "technique": "T1046",
+      "ts": 1798612857.2313101,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "ws1",
+      "technique": "T1046",
+      "ts": 1798612857.3799102,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "ws2",
+      "technique": "T1046",
+      "ts": 1798612857.5657763,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798612855.71791,
+      "type": "http_request"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798612855.7194128,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "backup",
+      "src": "10.66.2.66",
+      "ts": 1798612857.2321236,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798612858.6553352,
+      "type": "auth_ok",
+      "user": "operator"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798612858.7137554,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "76",
+      "src": "10.66.3.40",
+      "ts": 1798612858.7401695,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "76",
+      "src": "10.66.3.40",
+      "ts": 1798612858.7470767,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "detained_s": null,
+    "detections": 0,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-30T06:40:59+00:00"
+}

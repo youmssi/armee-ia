@@ -15,8 +15,15 @@ def _span(records):
     return (min(times), max(times)) if times else (0.0, 0.0)
 
 
-def build_episode(scenario, level, defense, seed, events, groundtruth, measures):
-    """Assemble one run into a self-contained, replayable episode."""
+def build_episode(
+    scenario, level, defense, seed, events, groundtruth, measures, terrain="synthetic"
+):
+    """Assemble one run into a self-contained, replayable episode.
+
+    `terrain` records where the run happened — "synthetic" (the imitation lab) or "real" (the
+    real OpenSSH / PostgreSQL / nginx terrain). The console shows it, so a real attack and its
+    synthetic rehearsal never read as the same capture.
+    """
     if not groundtruth:
         raise ValueError("no ground truth: the attack did not run")
 
@@ -32,6 +39,7 @@ def build_episode(scenario, level, defense, seed, events, groundtruth, measures)
         "scenario": scenario,
         "level": level,
         "defense": defense,
+        "terrain": terrain,
         "seed": seed,
         "t0": t0,
         "duration_s": round(end - t0, 3),

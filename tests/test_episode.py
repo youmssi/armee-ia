@@ -38,6 +38,16 @@ def test_an_episode_orders_events_and_ground_truth_and_spans_the_run():
     assert [e["ts"] for e in episode["events"]] == [2.0, 5.0]
     assert [g["ts"] for g in episode["groundtruth"]] == [1.0, 8.0]
     assert episode["measures"] == {"detected": 1.0}
+    # A run is synthetic unless the capture says otherwise (ARM-20).
+    assert episode["terrain"] == "synthetic"
+
+
+def test_an_episode_records_the_real_terrain_when_asked():
+    groundtruth = [{"ts": 1.0, "phase": "initial_access", "target": "ws2", "ok": True}]
+    episode = build_episode(
+        "RR3-pivot", "recruit", "reference", 7, [], groundtruth, {}, terrain="real"
+    )
+    assert episode["terrain"] == "real"
 
 
 def test_an_episode_needs_an_attack_to_have_happened():

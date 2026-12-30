@@ -9,6 +9,7 @@ function ep(partial: Partial<Episode>): Episode {
     scenario: "R3-pivot",
     level: "recruit",
     defense: "reference",
+    terrain: "synthetic",
     seed: 1,
     t0: 0,
     duration_s: 4,
@@ -41,6 +42,19 @@ describe("RunsList", () => {
     );
     expect(container.querySelector('[data-run="none-R3-pivot"]')?.textContent).toContain(
       "compromis",
+    );
+  });
+
+  it("marks a real-terrain run and gives it a distinct id", () => {
+    const real = ep({ terrain: "real", defense: "reference" });
+    const synth = ep({ terrain: "synthetic", defense: "reference" });
+    const { container } = render(<RunsList episodes={[real, synth]} />);
+    // The real run never collides with its synthetic rehearsal.
+    expect(container.querySelector('[data-run="real-reference-R3-pivot"]')?.textContent).toContain(
+      "réel",
+    );
+    expect(container.querySelector('[data-run="reference-R3-pivot"]')?.textContent).toContain(
+      "synthétique",
     );
   });
 

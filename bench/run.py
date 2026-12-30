@@ -641,6 +641,45 @@ def real_one_run(lab, scenario, seed, defense, settle_s):
     )
 
 
+def real_one_episode(lab, scenario, seed, defense, settle_s):
+    """Run one real-terrain scenario and capture it whole, for the console to replay (ARM-20).
+
+    Mirrors real_one_run, but keeps the run's timeline — the real logs turned into events, the
+    ground truth, and the defender's decisions — instead of only the scores. The episode is
+    marked terrain="real" so the console never confuses a real attack with its synthetic rehearsal.
+    """
+    world = real_reset_run(lab, seed, defense)
+    if scenario.get("driver") == "caldera":
+        real_caldera_run(lab, scenario, seed)
+    else:
+        proc = lab.compose(
+            "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
+            "--seed", str(seed), *scenario_args(scenario, world), check=False, timeout=300,
+        )  # fmt: skip
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"{scenario['id']} seed {seed} failed (rc={proc.returncode}):\n"
+                f"{proc.stdout}\n{proc.stderr}"
+            )
+    time.sleep(settle_s)
+    if "foothold_contained" in scenario.get("measures", []):
+        _write_containment(lab, scenario)
+    lab.stop_reader()
+    events = read_jsonl(REAL_RUNTIME / "events")
+    groundtruth = read_jsonl(REAL_RUNTIME / "groundtruth")
+    measures = metrics.compute(events, groundtruth)
+    return build_episode(
+        scenario["id"],
+        scenario["level"],
+        defense,
+        seed,
+        events,
+        groundtruth,
+        measures,
+        terrain="real",
+    )
+
+
 def _write_containment(lab, scenario):
     """Probe, from the foothold, whether eviction cut it off, and record the result (ARM-9).
 
@@ -821,9 +860,11 @@ def cmd_view(args):
 
 
 def cmd_episode(args):
-    """Capture each scenario once, whole, for the console to replay (ARM-18)."""
+    """Capture each scenario once, whole, for the console to replay (ARM-18, ARM-20)."""
+    if args.terrain == "real":
+        return cmd_episode_real(args)
     if args.defense in ("guard", "vanguard"):
-        raise SystemExit(f"--defense {args.defense} is real-terrain only")
+        raise SystemExit(f"--defense {args.defense} is real-terrain only; add --terrain real")
     scenarios = load_yaml(SCENARIOS)["scenarios"]
     if args.scenario:
         scenarios = [s for s in scenarios if s["id"] in args.scenario]
@@ -856,6 +897,50 @@ def cmd_episode(args):
         if not args.keep_lab:
             lab("down", "-t", "1", check=False)
     print(f"Wrote {len(written)} episode(s) to episodes/")
+    return 0
+
+
+def cmd_episode_real(args):
+    """Capture each real-terrain scenario once, whole, for the console to replay (ARM-20).
+
+    The same capture as the synthetic episode, over the real OpenSSH / PostgreSQL / nginx
+    terrain: the console then replays a real attack, not its imitation. Written to
+    episodes/real-<defense>-<scenario>.json so a real capture never overwrites a synthetic one.
+    """
+    scenarios = load_yaml(REAL_SCENARIOS)["scenarios"]
+    if args.scenario:
+        scenarios = [s for s in scenarios if s["id"] in args.scenario]
+    else:
+        # The Caldera adversary is release-only (ADR-010): never part of a default capture.
+        scenarios = [s for s in scenarios if s.get("driver") != "caldera"]
+
+    lab = RealLab(
+        args.engine,
+        caldera=any(s.get("driver") == "caldera" for s in scenarios),
+        enforce=args.defense in ("guard", "vanguard", "sentinel"),
+        sense=args.defense == "sentinel",
+        trap=args.defense != "none",
+    )
+    real_prepare_runtime()
+    print(f"Starting the REAL terrain ({args.engine}, {env_file().name})…", flush=True)
+    compose_file.write_real()
+    seed = args.seed if args.seed is not None else secrets.randbelow(10**6)
+    out_dir = ROOT / "episodes"
+    out_dir.mkdir(exist_ok=True)
+    written = []
+    try:
+        for scenario in scenarios:
+            episode = real_one_episode(lab, scenario, seed, args.defense, args.settle)
+            path = out_dir / f"real-{args.defense}-{scenario['id']}.json"
+            path.write_text(
+                json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            written.append(path.name)
+            print(f"  wrote episodes/{path.name}", flush=True)
+    finally:
+        if not args.keep_lab:
+            lab.down()
+    print(f"Wrote {len(written)} real episode(s) to episodes/")
     return 0
 
 
@@ -930,7 +1015,17 @@ def main(argv=None):
     vi.set_defaults(func=cmd_view)
 
     ep = sub.add_parser("episode", help="capture each scenario once, whole, for the console")
-    ep.add_argument("--defense", choices=["none", "reference", "sentinel"], default="reference")
+    ep.add_argument(
+        "--defense",
+        choices=["none", "reference", "guard", "vanguard", "sentinel"],
+        default="reference",
+    )
+    ep.add_argument(
+        "--terrain",
+        choices=["synthetic", "real"],
+        default="synthetic",
+        help="synthetic lab or the real-services terrain (ADR-009); real captures a real attack",
+    )
     ep.add_argument("--scenario", action="append", help="only this scenario (repeatable)")
     ep.add_argument("--seed", type=int, help="seed (random by default)")
     ep.add_argument("--settle", type=float, default=2.0, help="seconds to wait after the attack")
