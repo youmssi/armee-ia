@@ -21,10 +21,16 @@ npm run build        # production build (also type-checks)
 The terrain map's layout (`src/lib/terrain.ts`) is a pure module, tested without a browser. The
 same model backs the generated static snapshot (`python -m bench view`).
 
+## What it does
+
+- The terrain map, rendered from the topology.
+- The runs captured by the bench (`python -m bench episode`), listed with their outcome.
+- Open a run and replay it on the map: play or scrub a timeline and watch hosts turn compromised,
+  contained and alerted, with the event log and the outcome.
+
 ## Where it is going
 
-- Load a finished run as an *episode* (its events, decisions and ground truth) and replay it on
-  the map — the attack and the defence lighting up over the nodes.
+- Speed controls and a smoother attacker-path animation; real-terrain episodes.
 - When the headquarters (`hq`) streams live, the same app binds to that stream.
 - Types from the project's protobuf contracts; a validation boundary only where input is
   untrusted.

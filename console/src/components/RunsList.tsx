@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { attackSucceeded, type Episode, episodeId, wasDetected } from "@/lib/episode";
 
 export interface RunsListProps {
@@ -33,7 +35,9 @@ export function RunsList({ episodes }: RunsListProps) {
           const held = !attackSucceeded(ep);
           return (
             <tr key={episodeId(ep)} data-run={episodeId(ep)}>
-              <td>{ep.scenario}</td>
+              <td>
+                <Link href={`/runs/${episodeId(ep)}`}>{ep.scenario}</Link>
+              </td>
               <td>{ep.level}</td>
               <td>{ep.defense}</td>
               <td>{ep.duration_s.toFixed(1)} s</td>

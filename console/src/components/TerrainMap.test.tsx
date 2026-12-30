@@ -50,4 +50,21 @@ describe("TerrainMap", () => {
     expect(container.innerHTML).not.toContain("http://");
     expect(container.innerHTML).not.toContain("https://");
   });
+
+  it("paints a replay overlay: compromised, isolated and normal", () => {
+    const { container } = render(
+      <TerrainMap
+        topology={fixture}
+        overlay={{ statusByHost: { ws2: "compromised", attacker: "isolated" }, alerted: ["backup"] }}
+      />,
+    );
+    expect(container.querySelector('[data-host="ws2"]')?.getAttribute("data-status")).toBe(
+      "compromised",
+    );
+    expect(container.querySelector('[data-host="attacker"]')?.getAttribute("data-status")).toBe(
+      "isolated",
+    );
+    // a host with no overlay entry stays normal
+    expect(container.querySelector('[data-host="db"]')?.getAttribute("data-status")).toBe("normal");
+  });
 });
