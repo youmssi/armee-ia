@@ -56,4 +56,5 @@ starts only when its dependencies are merged.
 | [ARM-47](ARM-47-hq-persistence.md) | hq persists runs so history survives a restart | 7 | done |
 | [ARM-48](ARM-48-hq-retention.md) | hq retention: cap how many run files are kept | 7 | done |
 | [ARM-49](ARM-49-robustness-score.md) | a continuous robustness score per defender | 7 | done |
-| [ARM-50](ARM-50-adversary-strategy-chain.md) | the adversary chains strategies, escalating on failure | 7 | in review |
+| [ARM-50](ARM-50-adversary-strategy-chain.md) | the adversary chains strategies, escalating on failure | 7 | done |
+| [ARM-51](ARM-51-reason-gated-escalation.md) | the chain escalates on the specific failure, not just any | 7 | in review |

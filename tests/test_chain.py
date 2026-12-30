@@ -57,6 +57,44 @@ def test_run_chain_reports_total_failure():
     assert trace == [("a", "failed"), ("b", "failed")]
 
 
+def test_a_strategy_escalates_on_the_specific_failure_reason():
+    # Vision §3: "si telle approche échoue (tel message), on passe à la suivante." A strategy
+    # that fails carries a reason; the next strategy's `when` guard decides from it.
+    chain = _attacker("chain")
+
+    def fail(reason):
+        return lambda _c: chain.Failure(reason)
+
+    tried = []
+
+    def win(name):
+        def attempt(_c):
+            tried.append(name)
+            return f"{name}-ok"
+
+        return attempt
+
+    # "credentials" strategy only applies after a no-password failure, "reach" only after an
+    # unreachable one.
+    strategies = [
+        chain.Strategy("guess", "T0", fail("no_weak_password")),
+        chain.Strategy("reach", "T0", win("reach"), when=lambda r: r == "unreachable"),
+        chain.Strategy("creds", "T0", win("creds"), when=lambda r: r == "no_weak_password"),
+    ]
+    winner, result, trace = chain.run_chain(strategies, object())
+    assert winner == "creds"
+    assert result == "creds-ok"
+    assert tried == ["creds"]  # "reach" was skipped: its reason did not match
+    assert trace == [("guess", "failed"), ("reach", "skipped"), ("creds", "success")]
+
+
+def test_failure_is_falsy_and_carries_its_reason():
+    chain = _attacker("chain")
+    f = chain.Failure("no_weak_password")
+    assert not f
+    assert f.reason == "no_weak_password"
+
+
 # --- the real scripts, end-to-end over real sockets ---------------------------------
 
 

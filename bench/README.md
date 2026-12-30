@@ -78,7 +78,9 @@ before ([ADR-027](../docs/adr/027-adversary-strategy-chain.md), vision §3). `ad
 tries a weak password (T1110.001) and, when none works, escalates to a leaked valid account
 (T1078) — either foothold then reuses the pivot's loot-and-bounce. The hand-off reads
 straight from the ground truth: a failed `initial_access` by one technique, then a
-successful one by the next.
+successful one by the next. The next move is chosen from *how* the previous one failed (its
+reason), not merely that it did — the leaked-account escalation answers a credential failure,
+so a transport failure would route elsewhere.
 
 Every attacker step in the ground truth carries its technique id. A scenario with
 `leak: weak_account` receives the run's weak credentials, as if bought or phished.
