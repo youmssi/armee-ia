@@ -237,3 +237,46 @@ def test_adaptive_uses_the_guess_when_a_weak_password_works(lab_server):
     assert ("admin", "LEAKED-ONLY") not in [(u, p) for u, p, _ in server.logins]
     steps = _ground_truth(tmp_path / "attacker.jsonl")
     assert not any(s["technique"] == "T1078" for s in steps)
+
+
+def test_adaptive_skips_the_leak_when_the_terrain_is_unreachable(monkeypatch, tmp_path):
+    # ARM-53: an unreachable host is not a wrong password. When no host answers, the chain must
+    # not waste the leaked account against the dark terrain — the credential escalation is gated
+    # on a credential failure, and "unreachable" is a different failure.
+    import random
+
+    kit = _attacker("kit")
+    bruteforce = _attacker("bruteforce")
+    adaptive = _attacker("adaptive")
+
+    # a port with nothing listening: bind to pick a free one, then close it.
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    closed_port = probe.getsockname()[1]
+    probe.close()
+
+    monkeypatch.setattr(kit, "guard", lambda _host: None)
+    monkeypatch.setattr(kit, "GROUNDTRUTH", str(tmp_path / "attacker.jsonl"))
+    for host in ("ws1", "ws2"):
+        kit.TARGETS[host] = "127.0.0.1"
+
+    class _Closed(kit.Session):
+        def __init__(self, host, port=closed_port, timeout=0.5):
+            super().__init__(host, port=port, timeout=timeout)
+
+    monkeypatch.setattr(bruteforce, "Session", _Closed)
+    monkeypatch.setattr(adaptive, "Session", _Closed)
+    monkeypatch.setattr("time.sleep", lambda *a, **k: None)
+
+    leak = ("ws1", "admin", "LEAKED-ONLY")
+    winner, result, trace = adaptive.run_chain(
+        adaptive.STRATEGIES, adaptive.Context(random.Random(3), leak=leak)
+    )
+
+    assert winner is None and not result
+    # guessing failed on an unreachable terrain; valid-account was *skipped*, not tried.
+    assert trace == [("guessing", "failed"), ("valid-account", "skipped")]
+    # end to end, no breach — the leak was never flung at a host that was not answering.
+    assert adaptive.intrude(random.Random(3), leak=leak) is False
+    steps = _ground_truth(tmp_path / "attacker.jsonl")
+    assert not any(s["technique"] == "T1078" for s in steps)

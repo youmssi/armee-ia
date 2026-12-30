@@ -10,11 +10,12 @@ for is thrown away.
 from chain import Failure, Strategy, run_chain
 from valid_accounts import HUMAN_PAUSE, VALID
 
-from bruteforce import guess
+from bruteforce import guess_outcome
 from kit import TARGETS, Session, jitter, parse_args, record
 from pivot import loot_and_bounce
 
-NO_PASSWORD = "no_weak_password"  # the reason guessing fails: nothing in the wordlists worked
+NO_PASSWORD = "no_weak_password"  # guessing failed: a host answered, no wordlist entry worked
+UNREACHABLE = "unreachable"  # guessing failed differently: no host answered at all
 
 
 class Context:
@@ -34,11 +35,12 @@ def _login(host, user, password):
 
 def by_guessing(ctx):
     """Reuse R2: try the wordlists. Returns (host, session) on a hit, else a Failure whose
-    reason tells the next strategy no weak credential worked."""
-    found = guess(ctx.rng, hosts=("ws2", "ws1"))
-    if found is None:
-        return Failure(NO_PASSWORD)
-    host, user, password = found
+    reason tells the next strategy *why* — a wrong password (a host was there) or an
+    unreachable terrain (no host answered), two failures that call for different next moves."""
+    outcome = guess_outcome(ctx.rng, hosts=("ws2", "ws1"))
+    if outcome.found is None:
+        return Failure(NO_PASSWORD if outcome.any_reachable else UNREACHABLE)
+    host, user, password = outcome.found
     session, ok = _login(host, user, password)
     if not ok:
         session.close()
@@ -61,8 +63,10 @@ def by_valid_account(ctx):
 
 
 # The leaked account is the escalation *for a credential failure*: it applies only after
-# guessing found no weak password (or as the opening move, when last_reason is None). A
-# transport failure would call for a different branch, not for retrying credentials.
+# guessing found no weak password (or as the opening move, when last_reason is None). When the
+# terrain was unreachable (UNREACHABLE) the credentials were never the problem, so the chain
+# does not waste the leak against a host that is not answering — it calls for a different
+# branch (reach the host first), not for retrying credentials.
 _AFTER_CREDENTIAL_FAILURE = {None, NO_PASSWORD}
 
 STRATEGIES = [
