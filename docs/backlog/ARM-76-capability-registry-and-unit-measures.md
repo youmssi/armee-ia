@@ -1,0 +1,34 @@
+### ARM-76 — a capability registry, and new unit measures
+
+**Type:** feature  ·  **Repos:** armee-ia  ·
+**Dependencies:** ADR-023 (competency model), ADR-028  ·  **Size:** L (incremental)  ·
+**Theme:** mastering a technique becomes a pluggable operation, with richer unit measures
+
+#### Why
+
+The owner wants a mastered technique (a method of hacking, communication, or performance) to be
+**introduced into the code as a reusable capability** a unit can train on and use — and to measure
+qualities the current postures do not: reactivity, autonomy under weak signal, information capacity.
+
+#### What (arc — each a small story)
+
+- **capability registry** — formalise the motif the catalogue already is: a capability =
+  (script/agent) + (posture) + (training ground) + (real measure). Adding one becomes a cadred
+  operation; a unit can replay the ground to "train".
+- **reactivity** — latency from order to action, the attacker-side analogue of `isolation_time_s`
+  (a `decay` grade on a new measure).
+- **autonomy under intermittent signal** — can a unit keep acting/exploring when the C2 link drops,
+  without being caught. Needs the lab to cut and restore a link (shared substrate with Arc D).
+- **information capacity** — how much a unit stores and carries, measured on the implant.
+
+#### Acceptance
+
+- Red-first per measure: a real capture that moves the measure; each measure graded by the existing
+  grade types or a justified new one.
+- Grounded: measures recomputed from committed real events where possible; visual proof.
+- Gates green; one story per measure so the arc stays incremental.
+
+#### Scope / not yet
+
+- The registry is a refactor of the existing catalogue motif, not a new engine. Fusion of the stored
+  information is Arc D (ARM-77).
