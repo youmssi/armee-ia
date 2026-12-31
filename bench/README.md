@@ -149,6 +149,14 @@ exhaustion, beacon sensing, isolation speed, gate-locking — nine in all), each
 measure it moves — so a defending unit earns proficiency from a defended run, just as the attacker
 side earns it on a training ground.
 
+Both sides meet in the **capability registry** (ARM-86): `python -m bench capabilities` lists every
+technique the army masters as one capability = the hand that carries it out (the toolkit's tools
+for an attack, the agent for a defence: defender, guard, patrol, decoy or tarpit) + its tactic or
+posture + its training ground + the measure that grades it. It fails when a capability cannot be
+trained: an unknown tool, an agent with no code, or a ground that cannot produce the measure.
+Adding a capability is one checked step: add its entry to `catalogue.yaml` or
+`defense_catalogue.yaml`, then run `python -m bench capabilities`.
+
 `python -m bench defender-grades` scores each defense tier from the captured runs — honestly: a
 posture counts only on a scenario where its measure is [eligible](scenarios.yaml), so a stage the
 attack never reached never counts as mastery, and a posture is held only at its WORST showing across

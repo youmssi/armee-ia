@@ -179,6 +179,7 @@ python -m bench assault --objective T1213           # the hierarchy covers it; e
 python -m bench campaign --objective T1213           # close the loop: a unit discovers & trains its gaps
 python -m bench console-data                          # write the competency snapshot the console renders
 python -m bench defense-catalogue                     # the defender's methods, graded by real measures
+python -m bench capabilities                          # every capability, attack and defence; checks each trains
 python -m bench defender-grades                       # each defense tier's proficiency, honestly graded
 python -m bench elite --fake                          # proposer (c): the elite LLM proposes, the gate decides
 python -m bench general --plan contain-foothold:ws2,isolate-zone:office   # the terminal général (needs hq)
