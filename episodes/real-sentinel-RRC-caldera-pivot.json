@@ -156,5 +156,11 @@
     "detections": 1,
     "attack_succeeded": 0.0
   },
-  "generated": "2026-12-31T07:43:25+00:00"
+  "generated": "2026-12-31T07:43:25+00:00",
+  "intent": [
+    "recon",
+    "credential_access",
+    "lateral_movement",
+    "objective"
+  ]
 }

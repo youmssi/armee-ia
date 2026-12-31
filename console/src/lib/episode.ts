@@ -36,6 +36,8 @@ export const EpisodeSchema = z.object({
   events: z.array(EpisodeEventSchema),
   measures: z.record(z.string(), z.number().nullable()),
   generated: z.string(),
+  // The attack's planned phases, when it has a plan beyond what it attempted (Caldera, ARM-90).
+  intent: z.array(z.string()).optional(),
 });
 
 export type EpisodeEvent = z.infer<typeof EpisodeEventSchema>;
@@ -59,8 +61,8 @@ export function wasDetected(ep: Episode): boolean {
   return ep.measures.detected === 1;
 }
 
-/** The implant archetype a run faced, from the attacker's footprint — the twin of
- * bench/implant.py (ARM-79). A soldier moves laterally (lateral_movement/objective); a scout
+/** The implant archetype a run faced, from the attacker's footprint and its plan — the twin of
+ * bench/implant.py (ARM-79, ARM-90). A soldier moves laterally (lateral_movement/objective); a scout
  * only calls home (command_and_control); anything else dropped no implant. The ground truth is
  * the attacker's record of what it attempted, so this is the same whatever the defence did. */
 export type Archetype = "eclaireur" | "soldat";
@@ -72,7 +74,9 @@ export const ARCHETYPE_LABEL: Record<Archetype, string> = {
 };
 
 export function implantArchetype(ep: Episode): Archetype | null {
-  const phases = new Set(ep.groundtruth.map((g) => g.phase));
+  // What it attempted, plus what it planned: a Caldera intruder stopped before its pivot is
+  // still the soldier its adversary profile set out to be (ARM-90).
+  const phases = new Set([...ep.groundtruth.map((g) => g.phase), ...(ep.intent ?? [])]);
   if (phases.has("lateral_movement") || phases.has("objective")) return "soldat";
   if (phases.has("command_and_control")) return "eclaireur";
   return null;

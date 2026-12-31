@@ -16,13 +16,14 @@ def _span(records):
 
 
 def build_episode(
-    scenario, level, defense, seed, events, groundtruth, measures, terrain="synthetic"
+    scenario, level, defense, seed, events, groundtruth, measures, terrain="synthetic", intent=None
 ):
     """Assemble one run into a self-contained, replayable episode.
 
     `terrain` records where the run happened — "synthetic" (the imitation lab) or "real" (the
     real OpenSSH / PostgreSQL / nginx terrain). The console shows it, so a real attack and its
-    synthetic rehearsal never read as the same capture.
+    synthetic rehearsal never read as the same capture. `intent`, when the attack has a plan
+    beyond what it attempted (a Caldera adversary profile), lists its planned phases (ARM-90).
     """
     if not groundtruth:
         raise ValueError("no ground truth: the attack did not run")
@@ -35,7 +36,7 @@ def build_episode(
     t0 = min(gt_start, ev_start) if events else gt_start
     end = max(gt_end, ev_end)
 
-    return {
+    episode = {
         "scenario": scenario,
         "level": level,
         "defense": defense,
@@ -48,3 +49,6 @@ def build_episode(
         "measures": measures,
         "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
+    if intent is not None:
+        episode["intent"] = list(intent)
+    return episode
