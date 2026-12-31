@@ -118,9 +118,27 @@ the beacon) while the vanguard takes fifty, and both read a flat `1.0`. An eight
 quicker response scores strictly higher.
 
 Speed is not decisive everywhere: on a noisy brute-force every tier isolates fast, and because
-`tier_competency` takes a tier's *best* run per posture, grading speed there would let the easy
-ground mask the gap the pivot reveals. So a posture may name the `grounds` where it is graded (a
-measure a scenario reports but on which the posture is not decisive is not counted there), and
-`D-VITESSE` names only the Caldera pivot. The sentinel reads `0.91`, the vanguard `0.09`, and
-tiers that never ran the pivot read `—`. The catalogue grows to eight; headroom re-opens again,
-and the none < reference < vanguard < sentinel ordering holds on both axes.
+`tier_competency` took a tier's *best* run per posture, grading speed there would let the easy
+ground mask the gap the pivot reveals. ARM-67 handled this with a per-posture `grounds` field — the
+only scenarios where a posture is graded — and `D-VITESSE` named only the Caldera pivot. ARM-68
+replaces that workaround with a general rule (below).
+
+## Revision (ARM-68): a posture's proficiency is its worst showing, not its best
+
+`tier_competency` now takes the **worst** demonstrated proficiency per posture across the grounds
+that test it, not the best. A posture is mastered only if it holds on *every* ground: a tier strong
+on an easy scenario but defeated on a hard one has not mastered it. This is the honest reading of a
+defence — the army must hold on all terrains, not just its favourite.
+
+Worst-case also makes the `grounds` workaround unnecessary and it is removed: a posture is graded on
+every eligible ground, because an easy run can no longer mask a hard one (the hard one is the worst
+and so the one taken). `D-VITESSE` drops its `grounds` and is graded wherever a tier isolates.
+
+The effect is sharpest on `reference`, the one tier that is inconsistent: it holds deception and
+exhaustion everywhere but is compromised on the real pivot (`RR3`) and blind to valid-account abuse
+(`V2`), so its worst showing on detection, early isolation and treasure protection is `0`. Its
+coverage falls from `0.56` to `0.22` and robustness from `0.78` to `0.36`. `vanguard` (`0.70 /
+0.82`) and `sentinel` (`0.93 / 0.96`) are unchanged — they hold every posture on every ground they
+run, so their worst equals their best. The ordering none < reference < vanguard < sentinel holds on
+both axes, now rewarding a tier that is *reliable* across terrains over one that merely peaks on an
+easy one.

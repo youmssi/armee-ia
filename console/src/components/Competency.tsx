@@ -368,7 +368,8 @@ export function Competency({ snapshot }: CompetencyProps) {
               <h2>Proficiency démontrée par tier</h2>
               <p className="muted">
                 Chaque tier de défense, noté sur ses runs capturés — une posture ne compte que là où
-                sa mesure était éligible, donc une étape jamais atteinte ne vaut pas maîtrise. La{" "}
+                sa mesure était éligible, et au pire cas sur les terrains qui l&apos;éprouvent : il
+                faut la tenir partout, pas seulement sur le terrain facile. La{" "}
                 <strong>robustesse</strong> combine propreté (élimine les faux positifs) et
                 couverture (postures maîtrisées sur l&apos;ensemble des postures de l&apos;armée) —
                 leur moyenne harmonique, donc une défense ne peut pas briller en n&apos;étant que

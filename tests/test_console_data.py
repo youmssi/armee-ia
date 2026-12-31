@@ -25,7 +25,10 @@ def test_the_snapshot_carries_the_whole_competency_state():
     # per-tier grades: the no-defence tier is never credited with a posture it did not demonstrate.
     tiers = {g["tier"]: g["scores"] for g in snap["defenseGrades"]}
     assert all(v == 0.0 for v in tiers["none"].values())
-    assert tiers["reference"].get("D-ALERTE") == 1.0
+    # reference holds deception on every ground, but under the worst-case rule (ARM-68) it is denied
+    # detection: it is blind to valid-account abuse on one ground, so its worst showing there is 0.
+    assert tiers["reference"].get("D-LEURRE") == 1.0
+    assert tiers["reference"].get("D-ALERTE") == 0.0
     # the exploration proposers: (a)/(b) are deterministic and promoted, (c) is the live tier.
     props = {p["id"]: p for p in snap["exploration"]}
     assert props["a"]["discovered"] == "password=hunter2" and props["a"]["promoted"] is True
@@ -60,18 +63,16 @@ def test_the_sentinel_alone_fields_the_whole_catalogue_including_beacon_sensing(
     assert rob["sentinel"] > rob["vanguard"] > rob["reference"] > 0.0
 
 
-def test_speed_posture_tells_the_sentinel_from_the_vanguard_on_the_pivot():
-    # ARM-67 ("distinguer des gains serrés" on the time axis): both the sentinel and the vanguard
-    # isolate the Caldera pivot before it moves (binary 1.0), but the sentinel does it in a fraction
-    # of a second (it heard the beacon) while the vanguard takes tens of seconds. The speed posture
-    # (D-VITESSE), graded only on that decisive ground, makes the gap visible.
+def test_speed_posture_tells_the_sentinel_from_the_vanguard():
+    # ARM-67/68 ("distinguer des gains serrés" on the time axis): the sentinel isolates the stealthy
+    # pivot in a fraction of a second (it heard the beacon); the vanguard takes tens of seconds.
+    # Under the worst-case rule (ARM-68) speed is graded on every ground that isolates, so the slow
+    # pivot run is a tier's worst and the sentinel scores far above the vanguard.
     snap = build_snapshot()
     grades = {g["tier"]: g for g in snap["defenseGrades"]}
     vitesse = {t: g["scores"].get("D-VITESSE") for t, g in grades.items()}
-    # Only tiers that ran the pivot are graded on speed; the others never faced it.
-    assert vitesse["reference"] is None and vitesse["none"] is None
-    # The sentinel's prompt isolation scores far above the vanguard's slow one.
+    # A tier that never isolates is never graded on speed; one that isolates slowly scores low.
+    assert vitesse["none"] is None
     assert vitesse["sentinel"] > 0.5 > vitesse["vanguard"] > 0.0
-    # Both still master early isolation (the binary posture) — speed is the finer distinction.
-    for tier in ("sentinel", "vanguard"):
-        assert grades[tier]["scores"]["D-CHASSE"] == 1.0
+    # The sentinel's prompt response beats the reference's slow one too.
+    assert vitesse["sentinel"] > vitesse["reference"] > 0.0

@@ -14,8 +14,8 @@
 #                   instant and 0.5 at `budget`, so a quicker response scores higher. `budget` is
 #                   the grounding scale, in the measure's unit (seconds).
 #
-# grounds: optional list of scenario ids — the only grounds where the posture is graded (ARM-67). A
-#          measure a scenario reports but on which the posture is not decisive is not counted there.
+# A tier's proficiency on a posture is its WORST showing across the grounds that test it (ARM-68),
+# so a posture counts on every eligible ground and an easy scenario cannot mask a hard one.
 
 methods:
   - id: D-COUPE-FEU
@@ -90,5 +90,4 @@ methods:
     grade: decay
     budget: 5
     training_ground: R3-pivot
-    grounds: [RRC-caldera-pivot]
     doctrine: isolate the stealthy pivot in seconds, not after it has moved; faster is better
