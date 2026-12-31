@@ -53,3 +53,12 @@ def test_an_episode_records_the_real_terrain_when_asked():
 def test_an_episode_needs_an_attack_to_have_happened():
     with pytest.raises(ValueError):
         build_episode("R1-scan", "recruit", "none", 1, [], [], {})
+
+
+def test_an_episode_carries_the_attack_plan_when_there_is_one():
+    from bench.episode import build_episode
+
+    gt = [{"ts": 1.0, "type": "attack_step", "phase": "initial_access", "ok": True}]
+    with_plan = build_episode("RRC", "ai_adversary", "vanguard", 1, [], gt, {}, intent=["recon"])
+    assert with_plan["intent"] == ["recon"]
+    assert "intent" not in build_episode("RR2", "recruit", "none", 1, [], gt, {})

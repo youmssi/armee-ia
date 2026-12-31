@@ -21,6 +21,14 @@ captured separately by `bench.realterrain`, exactly as for our own attacker.
 """
 
 import datetime as dt
+from pathlib import Path
+
+import yaml
+
+#: The adversary profiles and abilities the real terrain's Caldera loads (pinned, ARM-8b).
+STOCKPILE = Path(__file__).resolve().parent.parent / "lab" / "real" / "caldera" / "stockpile"
+#: The pinned adversary of the release-only Caldera track (``armee-real-pivot.yml``).
+CALDERA_ADVERSARY = "aaaa0000-0000-0000-0000-00000000cald"
 
 # Caldera/ATT&CK tactic -> the bench phase the metrics understand. Only initial_access,
 # lateral_movement and objective are scored (compromised host, first move, treasure);
@@ -151,3 +159,25 @@ def reduce_report(report, base_ts=None):
 
     records.sort(key=lambda r: r["ts"])
     return records
+
+
+def _yaml_items(folder):
+    for path in sorted(folder.glob("*.yml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        yield from data if isinstance(data, list) else [data]
+
+
+def planned_phases(adversary_id, stockpile=STOCKPILE):
+    """The phases an adversary profile plans, in its order, from its abilities' ATT&CK tactics
+    (ARM-90). The operation may be stopped before it runs them all; the plan says what kind of
+    intruder it is all the same. An unknown adversary has no plan."""
+    adversary = next(
+        (a for a in _yaml_items(stockpile / "adversaries") if a.get("id") == adversary_id), None
+    )
+    if adversary is None:
+        return []
+    tactics = {a["id"]: a.get("tactic", "") for a in _yaml_items(stockpile / "abilities")}
+    return [
+        TACTIC_PHASE.get(tactics.get(ability, "").lower(), DEFAULT_PHASE)
+        for ability in adversary.get("atomic_ordering") or []
+    ]

@@ -42,7 +42,6 @@ SCENARIOS = ROOT / "bench" / "scenarios.yaml"
 REAL_SCENARIOS = ROOT / "bench" / "scenarios-real.yaml"
 ENGINES = {"docker": ["docker", "compose"], "podman": ["podman", "compose"]}
 # The pinned release-only Caldera adversary (ARM-8b, ADR-010); see lab/real/caldera.
-CALDERA_ADVERSARY = "aaaa0000-0000-0000-0000-00000000cald"
 
 
 def load_yaml(path):
@@ -608,7 +607,7 @@ def real_caldera_run(lab, scenario, seed):
     """
     from bench import caldera as caldera_reduce
 
-    adversary = scenario.get("adversary", CALDERA_ADVERSARY)
+    adversary = scenario.get("adversary", caldera_reduce.CALDERA_ADVERSARY)
     foothold = scenario.get("foothold", "ws2")
     planted = time.time()
     registered = lab.deploy_sandcat(target=foothold)
@@ -700,7 +699,18 @@ def real_one_episode(lab, scenario, seed, defense, settle_s):
         groundtruth,
         measures,
         terrain="real",
+        intent=_caldera_intent(scenario),
     )
+
+
+def _caldera_intent(scenario):
+    """A Caldera scenario's planned phases (ARM-90), so its intruder is classed by its plan;
+    None for our own attacker scripts, whose ground truth already records every step tried."""
+    if scenario.get("driver") != "caldera":
+        return None
+    from bench.caldera import CALDERA_ADVERSARY, planned_phases
+
+    return planned_phases(scenario.get("adversary", CALDERA_ADVERSARY))
 
 
 def _write_containment(lab, scenario):

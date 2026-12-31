@@ -80,6 +80,21 @@ describe("RunsList", () => {
     expect(cell("real-reference-RR2").getAttribute("data-archetype")).toBe("");
   });
 
+  it("classes a Caldera intruder stopped before its planned pivot by its plan (ARM-90)", () => {
+    const step = (phase: string) => ({ ts: 0, phase, ok: true });
+    const stopped = ep({
+      scenario: "RRC-caldera-pivot",
+      terrain: "real",
+      groundtruth: [step("initial_access"), step("recon"), step("credential_access")],
+      intent: ["recon", "credential_access", "lateral_movement", "objective"],
+    });
+    const { container } = render(<RunsList episodes={[stopped]} />);
+    const cell = container.querySelector(
+      '[data-run="real-reference-RRC-caldera-pivot"] [data-archetype]',
+    ) as HTMLElement;
+    expect(cell.getAttribute("data-archetype")).toBe("soldat");
+  });
+
   it("has an empty state when there are no episodes", () => {
     const { getByText } = render(<RunsList episodes={[]} />);
     expect(getByText(/bench episode/)).toBeTruthy();

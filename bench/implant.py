@@ -11,10 +11,10 @@ ground truth, so the archetype is read from the footprint, not declared:
 
 The ground truth is the attacker's own record of what it *attempted*, so the archetype is a
 property of the attack, the same whatever the defence does with it: a soldat cut down before it
-pivots was still a soldat. The release-only Caldera operation is the exception — its report is
-reduced without the beacon or the pivot as steps, so it is left unclassified until that
-reduction records them (a follow-up); `archetype` returns None for it, and the caller omits the
-badge rather than guess.
+pivots was still a soldat. The release-only Caldera operation is evicted under defence before
+its pivot runs, so its footprint alone holds no move. By the owner's rule (ARM-90) such an
+intruder is classed by its plan: the adversary profile's planned phases (the episode's
+`intent`) count with what it attempted.
 """
 
 ECLAIREUR = "eclaireur"  # passive: lands and listens, only a call home
@@ -24,11 +24,13 @@ _LATERAL = frozenset({"lateral_movement", "objective"})
 _CALL_HOME = "command_and_control"
 
 
-def archetype(groundtruth):
+def archetype(groundtruth, intent=None):
     """The implant archetype a run faced, or None when the footprint shows no implant.
 
-    `groundtruth` is the attacker's attack_step records (each a dict with a `phase`)."""
-    phases = {step.get("phase") for step in groundtruth}
+    `groundtruth` is the attacker's attack_step records (each a dict with a `phase`); `intent`
+    is the attack's planned phases when it has a plan (a Caldera adversary, ARM-90), so an
+    intruder stopped before its planned pivot is still the soldier it set out to be."""
+    phases = {step.get("phase") for step in groundtruth} | set(intent or [])
     if phases & _LATERAL:
         return SOLDAT
     if _CALL_HOME in phases:

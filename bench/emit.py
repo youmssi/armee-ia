@@ -26,7 +26,7 @@ def finish_payload(episode):
     fleet view can count the runs by whom they faced (ARM-89)."""
     return {
         "measures": episode.get("measures", {}),
-        "archetype": archetype(episode.get("groundtruth", [])),
+        "archetype": archetype(episode.get("groundtruth", []), episode.get("intent")),
     }
 
 
