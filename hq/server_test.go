@@ -269,3 +269,43 @@ func TestStreamUnknownRunIs404(t *testing.T) {
 		t.Fatalf("status = %d, want 404", resp.StatusCode)
 	}
 }
+
+func TestCommandEndpointSeedsReadsAndDecides(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	seed := `{"threshold":"MANEUVER","proposals":[` +
+		`{"id":"c2","action":"Isoler la zone","level":"MANEUVER","route":"escalate","state":"pending"}]}`
+	resp, err := http.Post(ts.URL+"/v1/command", "application/json", strings.NewReader(seed))
+	if err != nil || resp.StatusCode != http.StatusOK {
+		t.Fatalf("seed failed: %v / %v", err, resp.StatusCode)
+	}
+
+	// A machine approver is refused.
+	bad := strings.NewReader(`{"approver":"ai"}`)
+	r, _ := http.Post(ts.URL+"/v1/command/c2/approve", "application/json", bad)
+	if r.StatusCode != http.StatusBadRequest {
+		t.Fatalf("a machine approver must be refused, got %d", r.StatusCode)
+	}
+
+	// A human général approves.
+	good := strings.NewReader(`{"approver":"general-vincent"}`)
+	r2, _ := http.Post(ts.URL+"/v1/command/c2/approve", "application/json", good)
+	if r2.StatusCode != http.StatusOK {
+		t.Fatalf("approve failed: %d", r2.StatusCode)
+	}
+	var p CommandProposal
+	_ = json.NewDecoder(r2.Body).Decode(&p)
+	if p.State != "approved" || p.Approver != "general-vincent" {
+		t.Fatalf("want approved by the général, got %q / %q", p.State, p.Approver)
+	}
+
+	// The board now shows nothing awaiting.
+	g, _ := http.Get(ts.URL + "/v1/command")
+	var board CommandBoard
+	_ = json.NewDecoder(g.Body).Decode(&board)
+	if board.Awaiting != 0 {
+		t.Fatalf("want 0 awaiting after approval, got %d", board.Awaiting)
+	}
+}

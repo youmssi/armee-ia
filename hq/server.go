@@ -18,16 +18,66 @@ func NewServer(hub *Hub) http.Handler {
 	mux.HandleFunc("POST /v1/runs/{id}/finish", handleFinish(hub))
 	mux.HandleFunc("GET /v1/runs/{id}/summary", handleSummary(hub))
 	mux.HandleFunc("GET /v1/runs/{id}/stream", handleStream(hub))
+	mux.HandleFunc("GET /v1/command", handleCommand(hub))
+	mux.HandleFunc("POST /v1/command", handleSeedCommand(hub))
+	mux.HandleFunc("POST /v1/command/{id}/approve", handleDecide(hub, true))
+	mux.HandleFunc("POST /v1/command/{id}/reject", handleDecide(hub, false))
 	return withCORS(mux)
 }
 
-// withCORS allows the console (served from another origin) to read hq's endpoints,
-// including the EventSource stream. Read-only API, so a permissive origin is fine.
+// withCORS allows the console (served from another origin) to reach hq's endpoints,
+// including the EventSource stream and the général's approve/reject calls. A permissive
+// origin is fine for a local control surface; preflight is answered for the POSTs.
 func withCORS(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		h.ServeHTTP(w, r)
 	})
+}
+
+// handleCommand serves the général's approval board.
+func handleCommand(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, hub.Command())
+	}
+}
+
+// handleSeedCommand replaces the board with the proposals the bench drafted.
+func handleSeedCommand(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var board CommandBoard
+		if err := json.NewDecoder(r.Body).Decode(&board); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid board"})
+			return
+		}
+		hub.SetCommand(board)
+		writeJSON(w, http.StatusOK, hub.Command())
+	}
+}
+
+// handleDecide records a human général's approval or rejection of an escalated proposal.
+func handleDecide(hub *Hub, approve bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Approver string `json:"approver"`
+			Note     string `json:"note"`
+		}
+		if b, err := io.ReadAll(r.Body); err == nil && len(b) > 0 {
+			_ = json.Unmarshal(b, &body)
+		}
+		p, err := hub.Decide(r.PathValue("id"), approve, body.Approver, body.Note)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, p)
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
