@@ -33,3 +33,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [025](025-hq-live-stream.md) | hq streams run events live over SSE | accepted |
 | [026](026-robustness-score.md) | A defender's robustness is cleanliness x coverage | accepted |
 | [027](027-adversary-strategy-chain.md) | The adversary is a chain of strategies, simplest first | accepted |
+| [028](028-next-arcs-lateral-command-capabilities-intel.md) | Four next arcs — lateral movement, human command, a capability registry, and intelligence fusion | proposed |
