@@ -42,7 +42,18 @@ Make lateral movement explicit. Today the Caldera pivot is an opaque step; the a
   to be **detected by patrol and cut by the guard** — the attacker/defender duel made concrete.
 - **Spy vs soldier**: two archetypes with different detection profiles — the *éclaireur* (passive
   listen, minimal footprint, a slow quiet beacon) and the *soldat* (active, moves laterally,
-  louder). Each is a new posture to grade, and a new terrain.
+  louder).
+
+**Realized so far.** ARM-74 named the liaison from the real topology (`treasure_liaisons`, the
+`bench liaisons` command). ARM-78 captured the **spy** on the real lab (`RR6-spy`): a quiet
+valid-account login and a held off-map beacon, stealing nothing. The posture question this ADR
+deferred is resolved for the spy by **not** adding a posture — the spy earns its lesson on the
+capabilities already named: it is a new ground for beacon sensing (D-CIEL, a structural gap for any
+patrol-less tier) and, because a quiet intruder leaves no other trace, a *defeat* on detection
+(D-ALERTE) too. The real captures show it is caught only by the sentinel, while `treasure_intact`
+reads 1 at every tier — the trap that an untouched treasure is not an absent intruder. The
+**soldier** (active lateral movement, caught by containment rather than the patrol) is the remaining
+step (ARM-79), and is the archetype that may yet want a posture of its own.
 
 Cost: **M→L** (2–3 stories). Substrate is largely present (a real pivot already runs; patrol already
 senses beacons). Risk: keep it a RED capability exercising BLUE detections, never an exfil path off
@@ -95,6 +106,7 @@ multi-host sensing, and the capability/metric scaffolding it fuses over.
   product-and-code decision and is recorded here so later stories inherit it.
 - Sequencing A→B→C→D is a recommendation, not a lock; the owner may reorder. The lead stories are
   ARM-74…ARM-77; this ADR is their shared architecture.
-- Open question deferred to each lead story: the exact posture definitions (Arc A), the autonomy
-  threshold's granularity (Arc B), and whether the fusion confidence model is rule-based or learned
-  (Arc D).
+- Open question deferred to each lead story: the exact posture definitions (Arc A — resolved for the
+  spy in ARM-78: no new posture, it reuses beacon sensing and detection; still open for the soldier,
+  ARM-79), the autonomy threshold's granularity (Arc B), and whether the fusion confidence model is
+  rule-based or learned (Arc D).

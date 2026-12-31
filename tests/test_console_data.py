@@ -25,11 +25,12 @@ def test_the_snapshot_carries_the_whole_competency_state():
     # per-tier grades: the no-defence tier is never credited with a posture it did not demonstrate.
     tiers = {g["tier"]: g["scores"] for g in snap["defenseGrades"]}
     assert all(v == 0.0 for v in tiers["none"].values())
-    # reference holds deception on every ground. It is blind to valid-account abuse, but that is a
-    # veteran ground, so difficulty weighting (ARM-70) only partly denies it detection (0 < x < 1) —
-    # it detects every recruit. Its pivot defeat is on a recruit ground, so containment stays 0.
+    # reference holds deception on every ground. But the passive spy (ARM-78) is a recruit-level
+    # ground where it raises no alarm at all — a quiet valid login it never sees — and difficulty
+    # weighting (ARM-70) does not forgive a recruit defeat, so its worst-case alerting collapses to
+    # zero. Its pivot defeat is on a recruit ground, so containment stays 0 too.
     assert tiers["reference"].get("D-LEURRE") == 1.0
-    assert 0.0 < tiers["reference"].get("D-ALERTE") < 1.0
+    assert tiers["reference"].get("D-ALERTE") == 0.0
     assert tiers["reference"].get("D-CHASSE") == 0.0
     # ARM-71 invariant on the real captures: every score carries its provenance, a structural gap is
     # exactly a zero (an absence, never a softened score), and no score escapes [0, 1].
@@ -52,9 +53,11 @@ def test_the_snapshot_carries_the_whole_competency_state():
 
 
 def test_the_sentinel_alone_fields_the_whole_catalogue_including_beacon_sensing():
-    # ARM-66: beacon sensing (D-CIEL) is a seventh posture. Only the sentinel runs the patrol, so
-    # it alone hears the implant call home on the real captures and covers the whole catalogue;
-    # vanguard fields every posture but that one, and reference also lacks containment.
+    # ARM-66/ARM-78: beacon sensing (D-CIEL) is a posture only the sentinel's patrol fields, so it
+    # alone hears the implant call home and covers the whole catalogue. The passive spy (ARM-78)
+    # sharpens this: it is a quiet intruder every tier faces, and a tier without a patrol neither
+    # hears the beacon (D-CIEL) nor raises any alarm (D-ALERTE) against it. So the silent spy costs
+    # the vanguard both postures at worst case, and only the sentinel's alerting survives it.
     snap = build_snapshot()
     all_methods = {m["id"] for m in snap["defense"]}
     grades = {g["tier"]: g for g in snap["defenseGrades"]}
@@ -62,8 +65,8 @@ def test_the_sentinel_alone_fields_the_whole_catalogue_including_beacon_sensing(
     # The sentinel is the only tier that senses the beacon, and it covers everything.
     assert held["sentinel"] == all_methods
     assert "D-CIEL" not in held["vanguard"] and "D-CIEL" not in held["reference"]
-    # vanguard still fields every other posture; reference also lacks containment.
-    assert held["vanguard"] == all_methods - {"D-CIEL"}
+    # The silent spy defeats the vanguard's alerting too: it fields every posture but those two.
+    assert held["vanguard"] == all_methods - {"D-CIEL", "D-ALERTE"}
     assert "D-COUPE-FEU" not in held["reference"]
     # Breadth widens with each tier, so coverage and robustness rise none < reference < vanguard
     # < sentinel — the catalogue grew, so no tier below the sentinel saturates (headroom reopens).

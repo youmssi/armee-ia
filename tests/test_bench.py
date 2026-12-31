@@ -150,6 +150,24 @@ def test_a_detection_without_a_beacon_rule_is_not_a_sensed_implant():
     assert m["detected"] == 1.0 and m["beacon_detected"] == 0.0
 
 
+def test_the_passive_spy_is_caught_only_by_the_beacon_never_by_an_intact_treasure():
+    # The spy (ARM-78): a quiet valid login and a call home, nothing stolen. Its ground truth
+    # is a login and a beacon step, with no lateral move and no treasure touch.
+    truth = [
+        gt(100.0, "initial_access", target="ws2", action="login"),
+        gt(101.0, "command_and_control", action="beacon", via="ws2"),
+    ]
+    # Under the patrol, the call home is sensed and the implant is caught.
+    sensed = metrics.compute([beacon_detection(102.0, ATTACKER)], truth)
+    assert sensed["beacon_detected"] == 1.0 and sensed["detected"] == 1.0
+    # With no patrol, the quiet login trips no rule: the spy goes entirely unseen.
+    blind = metrics.compute([], truth)
+    assert blind["beacon_detected"] == 0.0 and blind["detected"] == 0.0
+    # The trap of the outcome: the treasure reads intact whether the spy was caught or not,
+    # so an untouched treasure never betrays the intruder — only the beacon does.
+    assert sensed["treasure_intact"] == 1.0 and blind["treasure_intact"] == 1.0
+
+
 def tarpit_event(src, held_s):
     return {"ts": 1.0, "host": "tarpit", "type": "tarpit", "src": src, "held_s": held_s}
 
