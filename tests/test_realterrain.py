@@ -66,6 +66,15 @@ PATROL_LINES = [
         "beacon host=ws2 src=10.66.2.22 dst=10.66.2.2 dport=8888",
         {"type": "beacon", "host": "ws2", "src": "10.66.2.22", "dst": "10.66.2.2", "dport": 8888},
     ),
+    (
+        "flow host=ws2 local=10.66.2.22:41394 remote=10.66.2.21:2222",
+        {
+            "type": "flow",
+            "host": "ws2",
+            "local": "10.66.2.22:41394",
+            "remote": "10.66.2.21:2222",
+        },
+    ),
     ("patrol: watching ws2's outbound connections", None),
 ]
 
@@ -184,10 +193,12 @@ def test_reader_attributes_a_patrol_line_to_the_host_it_watches(tmp_path):
     reader._follow("patrol-ws2", rt.PARSERS["patrol"])
 
     events = [json.loads(x) for x in (tmp_path / "patrol-ws2.jsonl").read_text().splitlines()]
-    assert len(events) == 1
-    assert events[0]["type"] == "beacon"
-    assert events[0]["host"] == "ws2"  # the watched host, not the sidecar container
-    assert events[0]["src"] == "10.66.2.22" and events[0]["dst"] == "10.66.2.2"
+    assert len(events) == 2  # the beacon and the in-lab flow
+    assert all(e["host"] == "ws2" for e in events)  # the watched host, not the sidecar container
+    beacon = next(e for e in events if e["type"] == "beacon")
+    assert beacon["src"] == "10.66.2.22" and beacon["dst"] == "10.66.2.2"
+    flow = next(e for e in events if e["type"] == "flow")
+    assert flow["local"] == "10.66.2.22:41394" and flow["remote"] == "10.66.2.21:2222"
 
 
 def test_reader_writes_the_events_the_defender_reads(tmp_path):

@@ -49,6 +49,10 @@ _NGINX = re.compile(rf'^(?P<ip>{_IPV4}) \S+ \S+ \[[^\]]*\] "(?P<method>\S+) (?P<
 _PATROL = re.compile(
     r"beacon host=(?P<host>\S+) src=(?P<src>\S+) dst=(?P<dst>\S+) dport=(?P<dport>\d+)"
 )
+# The patrol's in-lab flow line (ARM-94): `flow host=<h> local=<ip:port> remote=<ip:port>`.
+# One leg of a connection between two lab machines; the two patrols each report their leg,
+# and hq joins the halves that share the same endpoints into one exchange.
+_FLOW = re.compile(r"flow host=(?P<host>\S+) local=(?P<local>\S+) remote=(?P<remote>\S+)")
 # A touch of the decoy host (ADR-015). OpenSSH names the client after `from` (an auth line)
 # or after `by`, optionally through an `invalid user <name>` (a preauth connection close), so
 # both forms are matched. The decoy carries no legitimate traffic, so the first such line is
@@ -118,6 +122,14 @@ def parse_patrol(line):
             "src": m["src"],
             "dst": m["dst"],
             "dport": int(m["dport"]),
+        }
+    f = _FLOW.search(line)
+    if f:
+        return {
+            "type": "flow",
+            "host": f["host"],
+            "local": f["local"],
+            "remote": f["remote"],
         }
     return None
 

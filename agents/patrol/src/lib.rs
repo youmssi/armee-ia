@@ -38,7 +38,7 @@ pub struct Remote {
 /// reported beacon carries, so the defender names the machine as well as the destination.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Conn {
-    pub local: IpAddr,
+    pub local: Remote,
     pub remote: Remote,
 }
 
@@ -91,10 +91,7 @@ pub fn parse_conns(table: &str) -> Vec<Conn> {
             let _sl = fields.next()?;
             let local = decode_endpoint(fields.next()?)?;
             let remote = decode_endpoint(fields.next()?)?;
-            Some(Conn {
-                local: local.ip,
-                remote,
-            })
+            Some(Conn { local, remote })
         })
         .filter(|c| !c.remote.ip.is_unspecified())
         .collect()
@@ -105,6 +102,13 @@ pub fn parse_conns(table: &str) -> Vec<Conn> {
 /// lab address in the baseline are legitimate; anything else is not.
 pub fn is_off_map(ip: IpAddr, baseline: &HashSet<IpAddr>) -> bool {
     !ip.is_loopback() && !ip.is_unspecified() && !baseline.contains(&ip)
+}
+
+/// Is this connection an in-lab flow — one leg of a conversation between two lab machines
+/// (ARM-94)? Both endpoints are assigned lab addresses (on the map), and neither is loopback.
+/// Two patrols, one on each machine, each see one such leg of the same flow.
+pub fn is_lab_flow(conn: &Conn, baseline: &HashSet<IpAddr>) -> bool {
+    baseline.contains(&conn.local.ip) && baseline.contains(&conn.remote.ip)
 }
 
 /// The source of socket tables, abstracted so the watch loop is tested without `/proc`.
@@ -131,6 +135,12 @@ impl SocketTables for ProcTables {
 /// is tested without stdout.
 pub trait Sink {
     fn report(&self, host: &str, src: IpAddr, remote: &Remote);
+
+    /// Report one end of an in-lab flow: the protected host and both endpoints of a
+    /// connection to another lab machine (ARM-94). hq joins the two hosts' halves of the
+    /// same flow into one exchange. The default does nothing, so a sink that only cares
+    /// about calls home need not change.
+    fn report_flow(&self, _host: &str, _local: &Remote, _remote: &Remote) {}
 }
 
 /// Reports to stdout, the line the host-side reader (`bench.realterrain.parse_patrol`) tails.
@@ -142,6 +152,16 @@ impl Sink for StdoutSink {
             "beacon host={host} src={src} dst={ip} dport={port}",
             ip = remote.ip,
             port = remote.port
+        );
+    }
+
+    fn report_flow(&self, host: &str, local: &Remote, remote: &Remote) {
+        println!(
+            "flow host={host} local={la}:{lp} remote={ra}:{rp}",
+            la = local.ip,
+            lp = local.port,
+            ra = remote.ip,
+            rp = remote.port
         );
     }
 }
@@ -192,6 +212,7 @@ fn require(key: &str) -> Result<String> {
 pub struct Watch {
     cfg: Config,
     seen: HashSet<Remote>,
+    seen_flows: HashSet<(Remote, Remote)>,
 }
 
 impl Watch {
@@ -199,6 +220,7 @@ impl Watch {
         Watch {
             cfg,
             seen: HashSet::new(),
+            seen_flows: HashSet::new(),
         }
     }
 
@@ -208,8 +230,15 @@ impl Watch {
         let mut named = 0;
         for table in tables.read()? {
             for conn in parse_conns(&table) {
-                if is_off_map(conn.remote.ip, &self.cfg.baseline) && self.seen.insert(conn.remote) {
-                    sink.report(&self.cfg.host, conn.local, &conn.remote);
+                if is_off_map(conn.remote.ip, &self.cfg.baseline) {
+                    if self.seen.insert(conn.remote) {
+                        sink.report(&self.cfg.host, conn.local.ip, &conn.remote);
+                        named += 1;
+                    }
+                } else if is_lab_flow(&conn, &self.cfg.baseline)
+                    && self.seen_flows.insert((conn.local, conn.remote))
+                {
+                    sink.report_flow(&self.cfg.host, &conn.local, &conn.remote);
                     named += 1;
                 }
             }
@@ -291,7 +320,8 @@ mod tests {
             1,
             "the listener's unspecified remote is dropped"
         );
-        assert_eq!(conns[0].local, "10.66.2.22".parse::<IpAddr>().unwrap());
+        assert_eq!(conns[0].local.ip, "10.66.2.22".parse::<IpAddr>().unwrap());
+        assert_eq!(conns[0].local.port, 0xA1B2);
         assert_eq!(conns[0].remote.ip, "10.66.2.2".parse::<IpAddr>().unwrap());
         assert_eq!(conns[0].remote.port, 8888);
     }
@@ -334,7 +364,13 @@ mod tests {
         fn report(&self, host: &str, src: IpAddr, remote: &Remote) {
             self.lines
                 .borrow_mut()
-                .push(format!("{host} {src} {} {}", remote.ip, remote.port));
+                .push(format!("beacon {host} {src} {} {}", remote.ip, remote.port));
+        }
+        fn report_flow(&self, host: &str, local: &Remote, remote: &Remote) {
+            self.lines.borrow_mut().push(format!(
+                "flow {host} {}:{} {}:{}",
+                local.ip, local.port, remote.ip, remote.port
+            ));
         }
     }
 
@@ -358,11 +394,65 @@ mod tests {
         let mut watch = Watch::new(cfg_for("ws2", &["10.66.3.30", "10.66.2.22"]));
 
         let named = watch.tick(&tables, &sink).unwrap();
-        assert_eq!(named, 1, "only the off-map destination is named");
-        // host, the foothold's own address (src), the off-map destination and its port.
         assert_eq!(
-            sink.lines.borrow().as_slice(),
-            ["ws2 10.66.2.22 10.66.2.2 8888"]
+            named, 2,
+            "the call home as a beacon, the lab connection as a flow"
+        );
+        let lines = sink.lines.borrow();
+        // The off-map call home: host, the foothold's own address (src), the destination.
+        assert!(lines.contains(&"beacon ws2 10.66.2.22 10.66.2.2 8888".to_string()));
+        // The in-lab leg to the database: both endpoints, for hq to join with the far end.
+        assert!(lines.contains(&"flow ws2 10.66.2.22:41394 10.66.3.30:5432".to_string()));
+    }
+
+    #[test]
+    fn a_lab_flow_passes_the_is_lab_flow_test_and_a_call_home_does_not() {
+        let base = baseline(&["10.66.2.22", "10.66.3.30"]);
+        let to_db = Conn {
+            local: Remote {
+                ip: "10.66.2.22".parse().unwrap(),
+                port: 41394,
+            },
+            remote: Remote {
+                ip: "10.66.3.30".parse().unwrap(),
+                port: 5432,
+            },
+        };
+        let to_c2 = Conn {
+            local: Remote {
+                ip: "10.66.2.22".parse().unwrap(),
+                port: 46000,
+            },
+            remote: Remote {
+                ip: "10.66.2.2".parse().unwrap(),
+                port: 8888,
+            },
+        };
+        assert!(is_lab_flow(&to_db, &base));
+        assert!(
+            !is_lab_flow(&to_c2, &base),
+            "a call home is a beacon, not a flow"
+        );
+    }
+
+    #[test]
+    fn a_steady_lab_flow_is_named_once() {
+        // ws2 -> ws1 (both on the map): reported as a flow, and only the first time.
+        let table = "   0: 1602420A:A1B2 1502420A:08AE 01 0:0 0:0 0 1000
+";
+        let tables = FixedTables(vec![table.into(), String::new()]);
+        let sink = RecordingSink::default();
+        let mut watch = Watch::new(cfg_for("ws2", &["10.66.2.22", "10.66.2.21"]));
+        assert_eq!(watch.tick(&tables, &sink).unwrap(), 1);
+        assert_eq!(
+            watch.tick(&tables, &sink).unwrap(),
+            0,
+            "the same flow is not named twice"
+        );
+        assert_eq!(sink.lines.borrow().len(), 1);
+        assert_eq!(
+            sink.lines.borrow()[0],
+            "flow ws2 10.66.2.22:41394 10.66.2.21:2222"
         );
     }
 
