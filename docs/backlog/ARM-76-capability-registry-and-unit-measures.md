@@ -18,8 +18,10 @@ qualities the current postures do not: reactivity, autonomy under weak signal, i
 - **reactivity** — latency from order to action, the attacker-side analogue of `isolation_time_s`
   (a `decay` grade on a new measure). *Done first on the defence side, by the owner's choice: from
   the général's order to the guards' packet filter ([ARM-87](ARM-87-order-reactivity.md)).*
-- **autonomy under intermittent signal** — can a unit keep acting/exploring when the C2 link drops,
-  without being caught. Needs the lab to cut and restore a link (shared substrate with Arc D).
+- **autonomy under intermittent signal** ([ARM-91](ARM-91-implant-autonomy.md), done) — can a unit
+  keep acting/exploring when the C2 link drops, without being caught. *Done on the attack side, by
+  the owner's choice: the général cuts the foothold off (ARM-87) and releases it (ARM-88), and the
+  on-host implant keeps its local recon through the blackout.*
 - **information capacity** — how much a unit stores and carries, measured on the implant.
 
 #### Acceptance

@@ -76,6 +76,24 @@ def ssh(host, user, password, command, timeout=15):
     return proc.returncode == 0, proc.stdout
 
 
+def put(host, user, password, remote_path, content, timeout=15):
+    """Write `content` to `remote_path` on `host` over real ssh — plant a file on the foothold."""
+    guard(host)
+    proc = subprocess.run(
+        ["sshpass", "-p", password, "ssh", *SSH_OPTS, "-p", str(PORTS["auth"]),
+         f"{user}@{host}", f"cat > {remote_path}"],
+        input=content, capture_output=True, text=True, timeout=timeout,
+    )  # fmt: skip
+    return proc.returncode == 0
+
+
+def launch(host, user, password, command, timeout=15):
+    """Start `command` detached on `host` so it outlives this session (and a later quarantine)."""
+    detached = f"nohup {command} >/dev/null 2>&1 & echo launched"
+    ok, out = ssh(host, user, password, detached, timeout=timeout)
+    return ok and "launched" in out
+
+
 def ssh_login_works(host, user, password, timeout=15):
     """True when these credentials open a real shell (a `true` that exits 0)."""
     ok, _ = ssh(host, user, password, "true", timeout=timeout)
