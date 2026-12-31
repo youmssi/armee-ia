@@ -85,5 +85,6 @@ starts only when its dependencies are merged.
 | [ARM-79](ARM-79-implant-archetype.md) | spy or soldier: name the implant archetype from its footprint and badge it in the console (Arc A step 3, closes the arc) | 8 | done |
 | [ARM-80](ARM-80-handoff-overview.md) | handoff overview: a single entry point to resume the project with full context (cap, roadmap, decisions, playbook, resources) | 8 | done |
 | [ARM-75](ARM-75-human-general-ai-advisor.md) | a human général assisted by the AI: the deterministic autonomy gate (order levels, human approval) — Arc B lead (ADR-029) | 8 | done |
+| [ARM-81](ARM-81-approval-desk.md) | the général's approval desk: the autonomy gate made visible in the console — autopilot vs awaiting the général (Arc B) | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |

@@ -201,6 +201,103 @@ table.runs a:hover {
   border-color: #2a2d55;
 }
 
+/* The général's approval desk (ARM-81): the autonomy gate made visible. */
+.approval-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.approval-col h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.approval-col[data-col="awaiting"] h3 {
+  color: #ffc98a;
+}
+
+.approval-col .count {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #1a2238;
+  font-size: 11px;
+  text-align: center;
+}
+
+.cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmd-card {
+  border: 1px solid #22304d;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #0f1627;
+}
+
+.cmd-card[data-route="escalate"] {
+  border-color: #4a3620;
+  background: #17120b;
+}
+
+.cmd-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cmd-level {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cmd-level-0 {
+  color: #8ea2c0;
+  background: #141d33;
+}
+.cmd-level-1 {
+  color: #7fd0a8;
+  background: #10261c;
+}
+.cmd-level-2 {
+  color: #ffc98a;
+  background: #2a1f12;
+}
+.cmd-level-3 {
+  color: #ff9a9a;
+  background: #2a1414;
+}
+
+.cmd-action {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cmd-meta {
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.cmd-state.wait {
+  color: #ffc98a;
+}
+
 .back {
   color: #8ea2c0;
   font-size: 13px;

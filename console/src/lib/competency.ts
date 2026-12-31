@@ -109,6 +109,26 @@ export const AdversaryTailStepSchema = z.object({
   name: z.string(),
 });
 
+// A proposal on the général's command board (ARM-81): a defensive action at an order level,
+// routed by the autonomy gate (ADR-029) to autopilot or to the human.
+export const CommandProposalSchema = z.object({
+  action: z.string(),
+  level: z.string(),
+  rationale: z.string(),
+  route: z.string(),
+  state: z.string(),
+  approver: z.string().nullable(),
+  scenario: z.string(),
+  tier: z.string().nullable(),
+});
+
+export const CommandBoardSchema = z.object({
+  threshold: z.string(),
+  proposals: z.array(CommandProposalSchema),
+  autopilot: z.number(),
+  awaiting: z.number(),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -131,6 +151,8 @@ export const CompetencySnapshotSchema = z.object({
   adversaryChain: z.array(AdversaryStepSchema).default([]),
   // The shared kill-chain tail both strategies converge into (ARM-54), absent before it.
   adversaryTail: z.array(AdversaryTailStepSchema).default([]),
+  // The général's command board (ARM-81), absent in snapshots written before it.
+  command: CommandBoardSchema.nullable().default(null),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -142,6 +164,8 @@ export type DefenseGrade = z.infer<typeof DefenseGradeSchema>;
 export type ExplorationProposer = z.infer<typeof ExplorationProposerSchema>;
 export type Campaign = z.infer<typeof CampaignSchema>;
 export type AdversaryStep = z.infer<typeof AdversaryStepSchema>;
+export type CommandProposal = z.infer<typeof CommandProposalSchema>;
+export type CommandBoard = z.infer<typeof CommandBoardSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */
