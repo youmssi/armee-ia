@@ -100,3 +100,17 @@ def all_addresses():
 
 def in_lab(ip):
     return ipaddress.ip_address(ip) in LAB_NETWORK
+
+
+def off_map_address(zone):
+    """An address inside `zone`'s subnet that no host holds — off the service map (ARM-78,
+    ADR-014). A connection to it is a call home the patrol names, yet it stays inside the lab
+    network, so no packet reaches the real internet. Derived from the topology, never a literal:
+    the lowest host number in the zone's subnet, past the gateway, that no host is assigned."""
+    subnet = ipaddress.ip_network(TOPOLOGY["zones"][zone])
+    assigned = {ipaddress.ip_address(a) for a in all_addresses()}
+    gateway = subnet.network_address + 1  # the bridge gateway answers; it is not off the map
+    for candidate in subnet.hosts():
+        if candidate != gateway and candidate not in assigned:
+            return str(candidate)
+    raise ValueError(f"no free address in zone {zone!r}")

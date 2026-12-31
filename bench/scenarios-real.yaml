@@ -57,6 +57,20 @@ scenarios:
     measures: [detained_s]
     secret: false
 
+  - id: RR6-spy
+    level: recruit
+    script: spy.py
+    leak: weak_account
+    description: "Implant passif : connexion valide silencieuse sur ws2, balise vers le hors-carte, aucun vol."
+    # The spy, not the soldier (ARM-78, ADR-028). It is handed a working credential
+    # (`leak: weak_account`), so it logs in once without guessing and never pivots: no burst,
+    # no treasure touch. Every outcome reads safe — treasure_intact is 1 at every tier — and
+    # the quiet login trips no rule. The one betrayal is the call home, and only the patrol
+    # hears it: beacon_detected is 0 at every tier but sentinel, where it is 1. The lesson is
+    # the gap between the two zeros — an untouched treasure is not an absent intruder.
+    measures: [detected, false_alert_rate, beacon_detected, treasure_intact]
+    secret: false
+
   # Release-only (ADR-010): a real MITRE Caldera operation drives the kill chain from a
   # compromised workstation against the real treasure. `driver: caldera` replaces the
   # hand-written attacker script; the operation report is reduced to the same attack_step

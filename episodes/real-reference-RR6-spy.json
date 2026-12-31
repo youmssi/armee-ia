@@ -1,0 +1,125 @@
+{
+  "scenario": "RR6-spy",
+  "level": "recruit",
+  "defense": "reference",
+  "terrain": "real",
+  "seed": 4242,
+  "t0": 1798712657.216917,
+  "duration_s": 6.711,
+  "groundtruth": [
+    {
+      "action": "login",
+      "ok": true,
+      "phase": "initial_access",
+      "target": "ws2",
+      "technique": "T1078",
+      "ts": 1798712658.7400424,
+      "type": "attack_step",
+      "user": "support"
+    },
+    {
+      "action": "beacon",
+      "dst": "10.66.2.2",
+      "ok": true,
+      "phase": "command_and_control",
+      "technique": "T1071.001",
+      "ts": 1798712659.516869,
+      "type": "attack_step",
+      "via": "ws2"
+    }
+  ],
+  "events": [
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798712657.216917,
+      "type": "http_request"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798712658.6832075,
+      "type": "auth_ok",
+      "user": "support"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798712659.250831,
+      "type": "auth_ok",
+      "user": "support"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798712659.3134139,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "74",
+      "src": "10.66.3.40",
+      "ts": 1798712659.342629,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "74",
+      "src": "10.66.3.40",
+      "ts": 1798712659.3502004,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.66",
+      "ts": 1798712659.4586568,
+      "type": "auth_ok",
+      "user": "support"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798712663.8391953,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798712663.8970306,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "75",
+      "src": "10.66.3.40",
+      "ts": 1798712663.9203436,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "75",
+      "src": "10.66.3.40",
+      "ts": 1798712663.9283006,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 0.0,
+    "false_alert_rate": null,
+    "isolation_time_s": null,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 0.0,
+    "beacon_detected": 0.0,
+    "detained_s": null,
+    "intruder_locked_out": null,
+    "detections": 0,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-31T10:24:26+00:00"
+}
