@@ -83,8 +83,11 @@ autonomy threshold (default `MANEUVER`), and a `may_run` rule where an escalated
 question below. ARM-81 then **surfaced** the gate in the console — the général's approval desk,
 splitting what ran on autopilot from what awaits the human, built from the real captures. ARM-82
 then gave the board a **backend**: hq holds the proposals and serves `approve`/`reject`, enforcing
-the governance rule server-side (a machine approver is refused). Still open for follow-ups: the
-console buttons calling hq live, the per-decision after-action report, and persisting decisions.
+the governance rule server-side (a machine approver is refused). ARM-83 then closed the loop
+**end-to-end**: the console's approval desk reads hq's live board and the général clicks
+`Approuver`/`Rejeter`, posting the decision to hq as a human approver (proven on a running hq). The
+human-on-the-loop command path is now complete. Still open for follow-ups: seeding hq's board from
+the bench, the per-decision after-action report, and persisting decisions across a restart.
 
 ### Arc C — a capability registry, and new unit measures (ARM-76)
 

@@ -67,7 +67,10 @@ export default async function Home() {
       </section>
 
       <section className="runs-section">
-        <ApprovalDesk board={competency?.command ?? null} />
+        <ApprovalDesk
+          board={competency?.command ?? null}
+          hqUrl={process.env.NEXT_PUBLIC_HQ_URL ?? ""}
+        />
       </section>
 
       <section className="runs-section">
