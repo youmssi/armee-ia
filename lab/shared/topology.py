@@ -46,6 +46,51 @@ def addresses_of_role(role):
     )
 
 
+def zones_of(name):
+    """The zones a host has a foot in — the keys of its address map, in file order."""
+    return list(HOSTS[name]["addresses"].keys())
+
+
+def is_bridge(name):
+    """True if the host is dual-homed — it straddles two or more zones, so a foothold on it can
+    relay from one zone into another. The bridge is the liaison between two devices (ARM-74)."""
+    return len(zones_of(name)) >= 2
+
+
+def zones_of_role(role):
+    """Every zone a host that plays `role` sits in (ARM-74)."""
+    return frozenset(z for name in hosts_with_role(role) for z in zones_of(name))
+
+
+def treasure_liaisons():
+    """The liaisons into the treasure's zone (ARM-74): the dual-homed hosts that hold an address in
+    the vault where the treasure sits AND an address outside it, so a foothold on one can relay
+    across the perimeter to the treasure. These are the bridges an attacker must ride to reach it —
+    the pivot's `foothold: ws2` is one. The treasure host itself is not a liaison; it is the far
+    end. Each entry names the bridge host, its role, the outer zones it exposes, and the treasure
+    zone it reaches, in file order. A benign role (a legitimate user) can be a structural liaison
+    too: this is who *can* cross, not who intends to."""
+    treasure_zones = zones_of_role("treasure")
+    treasure_hosts = set(hosts_with_role("treasure"))
+    out = []
+    for name, host in HOSTS.items():
+        if name in treasure_hosts:
+            continue
+        zones = set(zones_of(name))
+        reached = zones & treasure_zones
+        outer = zones - treasure_zones
+        if reached and outer:
+            out.append(
+                {
+                    "host": name,
+                    "role": host["role"],
+                    "outer_zones": [z for z in zones_of(name) if z in outer],
+                    "treasure_zone": sorted(reached)[0],
+                }
+            )
+    return out
+
+
 def all_addresses():
     """Every assigned address in the topology — the patrol's service map (ARM-11, ADR-014):
     a host's only legitimate peers are the machines on this map, so a connection to anything
