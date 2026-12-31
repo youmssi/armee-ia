@@ -533,6 +533,43 @@
       "title": "Raisonnement de l'élite"
     }
   ],
+  "fusion": {
+    "correlate": {
+      "confirmed": 1,
+      "exchanges": [
+        {
+          "confidence": 1.0,
+          "endpoints": [
+            "10.66.2.21:2222",
+            "10.66.2.22:49264"
+          ],
+          "hosts": [
+            "ws1",
+            "ws2"
+          ],
+          "quality": "confirmed"
+        }
+      ],
+      "half": 0
+    },
+    "fuse": {
+      "confirmed": 8,
+      "corroborated": true,
+      "corroborating_flows": 1,
+      "host": "ws2",
+      "lifted": 4,
+      "lifted_records": 84,
+      "partial": 0
+    },
+    "host": "ws2",
+    "reconstitute": {
+      "confirmed": 4,
+      "confirmed_records": 84,
+      "partial": 4,
+      "partial_records": 84,
+      "partial_share": 0.5
+    }
+  },
   "playbook": [
     {
       "layer": "host",

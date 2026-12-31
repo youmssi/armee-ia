@@ -129,6 +129,38 @@ export const CommandBoardSchema = z.object({
   awaiting: z.number(),
 });
 
+export const FusionExchangeSchema = z.object({
+  endpoints: z.array(z.string()),
+  hosts: z.array(z.string()),
+  quality: z.string(),
+  confidence: z.number(),
+});
+
+export const FusionSchema = z.object({
+  host: z.string(),
+  reconstitute: z.object({
+    confirmed: z.number(),
+    partial: z.number(),
+    confirmed_records: z.number(),
+    partial_records: z.number(),
+    partial_share: z.number().nullable(),
+  }),
+  correlate: z.object({
+    exchanges: z.array(FusionExchangeSchema),
+    confirmed: z.number(),
+    half: z.number(),
+  }),
+  fuse: z.object({
+    host: z.string(),
+    corroborated: z.boolean(),
+    corroborating_flows: z.number(),
+    lifted: z.number(),
+    lifted_records: z.number(),
+    confirmed: z.number(),
+    partial: z.number(),
+  }),
+});
+
 export const CompetencySnapshotSchema = z.object({
   catalogue: z.array(CatalogueMethodSchema),
   playbook: z.array(PlaybookEntrySchema),
@@ -153,6 +185,8 @@ export const CompetencySnapshotSchema = z.object({
   adversaryTail: z.array(AdversaryTailStepSchema).default([]),
   // The général's command board (ARM-81), absent in snapshots written before it.
   command: CommandBoardSchema.nullable().default(null),
+  // hq's fused intelligence picture (ARM-96), absent in snapshots written before it.
+  fusion: FusionSchema.nullable().default(null),
 });
 
 export type CatalogueMethod = z.infer<typeof CatalogueMethodSchema>;
@@ -166,6 +200,8 @@ export type Campaign = z.infer<typeof CampaignSchema>;
 export type AdversaryStep = z.infer<typeof AdversaryStepSchema>;
 export type CommandProposal = z.infer<typeof CommandProposalSchema>;
 export type CommandBoard = z.infer<typeof CommandBoardSchema>;
+export type Fusion = z.infer<typeof FusionSchema>;
+export type FusionExchange = z.infer<typeof FusionExchangeSchema>;
 export type CompetencySnapshot = z.infer<typeof CompetencySnapshotSchema>;
 
 /** Is a method graduated — proven on a terrain and recorded in the playbook? */

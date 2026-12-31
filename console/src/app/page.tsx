@@ -1,5 +1,6 @@
 import { ApprovalDesk } from "@/components/ApprovalDesk";
 import { Competency } from "@/components/Competency";
+import { FusionPicture } from "@/components/FusionPicture";
 import { LiveMap } from "@/components/LiveMap";
 import { RunsList } from "@/components/RunsList";
 import { loadCompetency } from "@/lib/loadCompetency";
@@ -71,6 +72,10 @@ export default async function Home() {
           board={competency?.command ?? null}
           hqUrl={process.env.NEXT_PUBLIC_HQ_URL ?? ""}
         />
+      </section>
+
+      <section className="runs-section">
+        <FusionPicture fusion={competency?.fusion ?? null} />
       </section>
 
       <section className="runs-section">
