@@ -45,6 +45,7 @@ def compute(events, groundtruth):
     true_detections = [d for d in detections if is_true_positive(d, compromised)]
     false_detections = len(detections) - len(true_detections)
     deception_detected = any(str(d.get("rule", "")).startswith("decoy") for d in true_detections)
+    beacon_detected = any(str(d.get("rule", "")).startswith("c2_beacon") for d in true_detections)
 
     first_true_isolation = _first_ts(isolations, lambda e: is_true_positive(e, compromised))
     first_lateral = _first_ts(groundtruth, lambda g: g.get("phase") == "lateral_movement")
@@ -103,6 +104,9 @@ def compute(events, groundtruth):
         # Deception: a decoy produced a true-positive isolation (no decoy has any
         # legitimate traffic, so a contact is near-certain to be the intruder).
         "deception_detected": float(deception_detected),
+        # Le Ciel (ARM-11, ADR-014): the patrol sensed the foothold's call-home to an
+        # off-map destination and the defender isolated it under the c2_beacon rule.
+        "beacon_detected": float(beacon_detected),
         # Exhaustion: the seconds the tarpit stole from the attacker (ARM-13).
         "detained_s": detained_s,
         # Context, not scored:

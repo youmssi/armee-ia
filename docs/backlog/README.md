@@ -71,4 +71,5 @@ starts only when its dependencies are merged.
 | [ARM-62](ARM-62-fleet-outcome.md) | the battlefield verdict: fleet-wide outcomes in the général's view | 7 | done |
 | [ARM-63](ARM-63-breadth-aware-coverage.md) | breadth-aware robustness coverage: progresser sans plafonner | 7 | done |
 | [ARM-64](ARM-64-vanguard-full-breadth.md) | vanguard earns full breadth: decoy + tarpit captured on the real lab | 7 | done |
-| [ARM-65](ARM-65-graded-stolen-time.md) | distinguer des gains serrés: stolen time graded on its magnitude | 7 | in review |
+| [ARM-65](ARM-65-graded-stolen-time.md) | distinguer des gains serrés: stolen time graded on its magnitude | 7 | done |
+| [ARM-66](ARM-66-beacon-sensing-posture.md) | the sentinel earns a seventh posture: beacon sensing, captured on the real Caldera lab | 7 | in review |
