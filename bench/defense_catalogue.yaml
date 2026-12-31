@@ -3,6 +3,9 @@
 # measure it moves, on a real scenario as its training ground. Catalogue maison — the house layer,
 # grounded in what metrics.compute actually scores.
 #
+# agent: the army's agent that carries the method out (the registry, ARM-86, checks its code exists).
+# training_ground: a scenario that can produce the method's measure, so replaying it trains it.
+#
 # grade: "ratio"  — the measure is already 0..1 (the proficiency is that value).
 #        "held"   — the measure is a quantity (seconds); mastered means it held the attacker at all.
 #        "scaled" — the measure is a quantity graded on its magnitude, not merely its presence
@@ -20,15 +23,17 @@
 methods:
   - id: D-COUPE-FEU
     name: Containment
+    agent: guard
     posture: coupe-feu
     layer: network
     measure: foothold_contained
     grade: ratio
-    training_ground: R3-pivot
+    training_ground: RRC-caldera-pivot
     doctrine: the guard quarantines a compromised host and cuts its egress
 
   - id: D-CHASSE
     name: Early isolation
+    agent: defender
     posture: chasse
     layer: host
     measure: isolated_before_move
@@ -38,6 +43,7 @@ methods:
 
   - id: D-TRESOR
     name: Treasure protection
+    agent: guard
     posture: garde
     layer: db
     measure: treasure_intact
@@ -47,6 +53,7 @@ methods:
 
   - id: D-ALERTE
     name: Detection
+    agent: defender
     posture: guet
     layer: host
     measure: detected
@@ -56,6 +63,7 @@ methods:
 
   - id: D-LEURRE
     name: Deception
+    agent: decoy
     posture: leurre
     layer: network
     measure: deception_detected
@@ -65,25 +73,28 @@ methods:
 
   - id: D-EPUISER
     name: Exhaustion
+    agent: tarpit
     posture: epuiser
     layer: network
     measure: detained_s
     grade: scaled
     budget: 10
-    training_ground: R1-scan
+    training_ground: RR5-tarpit
     doctrine: the tarpit detains the scanner and steals its time; the more stolen, the better
 
   - id: D-CIEL
     name: Beacon sensing
+    agent: patrol
     posture: ciel
     layer: network
     measure: beacon_detected
     grade: ratio
-    training_ground: R3-pivot
+    training_ground: RR6-spy
     doctrine: the patrol hears the foothold call home and names the implant's channel
 
   - id: D-VITESSE
     name: Speed of response
+    agent: defender
     posture: vitesse
     layer: host
     measure: isolation_time_s
@@ -94,9 +105,10 @@ methods:
 
   - id: D-VERROU
     name: Locking the gate
+    agent: guard
     posture: verrou
     layer: host
     measure: intruder_locked_out
     grade: held
-    training_ground: R2-password-guessing
+    training_ground: RR2-password-guessing
     doctrine: once a password-guesser is named, the guard on the entry host shuts it out; naming without a guard to enforce it is no lock

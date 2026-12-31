@@ -907,6 +907,31 @@ def cmd_catalogue(args):
     return 0
 
 
+def cmd_capabilities(args):
+    """The capability registry (ARM-86): every technique the army masters, attack and defence, as
+    hand + posture or tactic + training ground + measure; fails when one cannot be trained."""
+    from bench.capabilities import check, registry
+
+    caps = registry()
+    print("Capability registry (ARM-86)\n")
+    for side in ("attack", "defence"):
+        print(f"  {side}")
+        for c in (c for c in caps if c.side == side):
+            hand = ",".join(c.hand) if side == "attack" else c.hand
+            print(
+                f"    {c.id:<12} {c.name:<44} hand={hand:<10} {c.stance:<18} "
+                f"train={c.training_ground:<22} measure={c.measure}"
+            )
+    problems = check(caps)
+    print()
+    for p in problems:
+        print(f"  PROBLEM: {p}")
+    if problems:
+        return 1
+    print(f"  sound: {len(caps)} capabilities, each trainable on its ground")
+    return 0
+
+
 def cmd_defense_catalogue(args):
     """Render the defender's catalogue and check it is sound (ARM-30, ADR-023 mirrored)."""
     from bench.defense import defender_competency, load_defense_catalogue
@@ -915,7 +940,7 @@ def cmd_defense_catalogue(args):
     print("Catalogue of defensive methods (ADR-023, defender side)\n")
     for m in cat.methods():
         print(
-            f"    {m['id']:<13} {m['name']:<22} [{m['layer']}]  "
+            f"    {m['id']:<13} {m['name']:<22} [{m['layer']}]  agent={m['agent']:<9}"
             f"posture={m['posture']:<10} measure={m['measure']}  train={m['training_ground']}"
         )
     problems = cat.check_integrity()
@@ -1625,6 +1650,9 @@ def main(argv=None):
 
     cd = sub.add_parser("console-data", help="write the console's competency snapshot JSON")
     cd.set_defaults(func=cmd_console_data)
+
+    cp = sub.add_parser("capabilities", help="the capability registry; check every one trains")
+    cp.set_defaults(func=cmd_capabilities)
 
     df = sub.add_parser("defense-catalogue", help="render the defender's methods; check it sound")
     df.set_defaults(func=cmd_defense_catalogue)

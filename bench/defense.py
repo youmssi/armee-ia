@@ -22,11 +22,6 @@ GRADES = {"ratio", "held", "scaled", "decay"}
 MEASURE_KEYS = set(metrics.compute([], [{"ts": 0.0}]))
 
 
-def _scenario_ids(path=SCENARIOS_PATH):
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return {s["id"] for s in data["scenarios"]}
-
-
 class DefenseCatalogue:
     """The defensive methods and the measures that grade them."""
 
@@ -49,7 +44,8 @@ class DefenseCatalogue:
     def check_integrity(self, *, scenarios=None):
         """Every method must be graded by a real measure on a real training ground. Returns the list
         of problems (empty when sound)."""
-        grounds = scenarios if scenarios is not None else _scenario_ids()
+        # A ground may be synthetic or real (the tarpit, the patrol and the lock are real-only).
+        grounds = scenarios if scenarios is not None else set(load_scenario_measures())
         problems = []
         for m in self._methods:
             if m["measure"] not in MEASURE_KEYS:
