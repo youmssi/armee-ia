@@ -142,3 +142,18 @@ coverage falls from `0.56` to `0.22` and robustness from `0.78` to `0.36`. `vang
 run, so their worst equals their best. The ordering none < reference < vanguard < sentinel holds on
 both axes, now rewarding a tier that is *reliable* across terrains over one that merely peaks on an
 easy one.
+
+## Revision (ARM-69): a ninth posture — locking the gate
+
+The catalogue grows to nine with `D-VERROU` (`intruder_locked_out`, a `held` grade on the
+`R2-password-guessing` ground). It scores whether a named password-guesser was actually *shut out*
+of the entry host, not merely named. The defender already names a guesser after a burst of failed
+logins and writes its address into the isolation order (the `password_guessing` rule); a guard on
+the entry host then drops that source. But a tier whose shield covers only the treasure has no
+guard on the entry host, so the order is written yet never enforced and the guesser logs in all the
+same — on the real `RR2` capture, `reference` names the guesser at `16s` but it still logs in at
+`57s`. So `intruder_locked_out` reads `1.0` only when no named guesser gets a login past a short
+settle window after it was named: `none` `—` (never names one), `reference` `0.0` (named, not
+enforced), `vanguard` and `sentinel` `1.0` (the guard mesh shuts the gate). The denominator for
+coverage is now nine; adding a posture the lesser tiers do not hold re-opens headroom, as ARM-63
+and ARM-66 did.

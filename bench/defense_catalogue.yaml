@@ -91,3 +91,12 @@ methods:
     budget: 5
     training_ground: R3-pivot
     doctrine: isolate the stealthy pivot in seconds, not after it has moved; faster is better
+
+  - id: D-VERROU
+    name: Locking the gate
+    posture: verrou
+    layer: host
+    measure: intruder_locked_out
+    grade: held
+    training_ground: R2-password-guessing
+    doctrine: once a password-guesser is named, the guard on the entry host shuts it out; naming without a guard to enforce it is no lock
