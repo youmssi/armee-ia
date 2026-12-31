@@ -46,7 +46,8 @@ général's isolation order, `lab/real/runtime-real/control/command.json`, which
 enforces next to the defender's (ARM-85, ADR-031). Each order carries its issue time; each guard
 reports when it has it in force, and the terminal prints the guards' reaction times and the
 reactivity grade (ARM-87). `GENERAL_GUARD_WAIT_S` and `GENERAL_REACTIVITY_BUDGET_S` are in
-`.env.example`.
+`.env.example`. `release-host:<host>` and `release-zone:<zone>` lift an isolation the général gave;
+they wait for a yes like any manoeuvre (ARM-88).
 
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent

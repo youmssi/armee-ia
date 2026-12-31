@@ -51,6 +51,8 @@ class Order:
     level: OrderLevel
     #: What the order acts on: a ``host``, a ``zone``, or nothing (None) for a report.
     target: str | None = None
+    #: ``isolate`` cuts the target off; ``release`` lifts an isolation the général gave (ARM-88).
+    effect: str = "isolate"
 
 
 def load_orders(path=ORDERS_PATH):
@@ -58,7 +60,11 @@ def load_orders(path=ORDERS_PATH):
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return {
         o["id"]: Order(
-            id=o["id"], label=o["label"], level=OrderLevel[o["level"]], target=o.get("target")
+            id=o["id"],
+            label=o["label"],
+            level=OrderLevel[o["level"]],
+            target=o.get("target"),
+            effect=o.get("effect", "isolate"),
         )
         for o in data["orders"]
     }
@@ -121,10 +127,11 @@ def _entry(order_id, *, label="", level="", route_="", outcome, decider=None, no
 
 
 def _prompt(order, label, target):
-    """The question at the prompt. It names the hosts the guards would cut off, so the général
-    approves what will actually happen, not only the order's name."""
+    """The question at the prompt. It names the hosts the guards would cut off or free, so the
+    général approves what will actually happen, not only the order's name."""
     isolation = isolation_for(order, target)
-    cut = f" → coupe {', '.join(isolation['hosts'])}" if isolation else ""
+    verb = "libère" if order.effect == "release" else "coupe"
+    cut = f" → {verb} {', '.join(isolation['hosts'])}" if isolation else ""
     return f"{order.level.name} · {label}{cut} — approuver ? [o/N] "
 
 
@@ -171,7 +178,8 @@ def isolation_for(order, target):
 
 class CommandFile:
     """The général's isolation order on disk, beside the defender's (ADR-031). Each order that
-    runs adds to it; it is written whole and atomically, so a guard never reads half of it."""
+    runs adds to it and a release takes its target back out (ARM-88); it is written whole and
+    atomically, so a guard never reads half of it."""
 
     def __init__(self, path, *, clock=time.time):
         self._path = Path(path)
@@ -188,8 +196,15 @@ class CommandFile:
 
     def add(self, isolation):
         sources, hosts = self._read()
-        sources |= set(isolation["sources"])
-        hosts |= set(isolation["hosts"])
+        self._write(sources | set(isolation["sources"]), hosts | set(isolation["hosts"]))
+
+    def remove(self, isolation):
+        """Lift an isolation the général gave. The defender's own isolations live in its own
+        file and stay in force: the général never overrides a reflex."""
+        sources, hosts = self._read()
+        self._write(sources - set(isolation["sources"]), hosts - set(isolation["hosts"]))
+
+    def _write(self, sources, hosts):
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
         self.issued_at = self._clock()
@@ -199,7 +214,11 @@ class CommandFile:
 
     def __call__(self, order, target):
         isolation = isolation_for(order, target)
-        if isolation is not None:
+        if isolation is None:
+            return
+        if order.effect == "release":
+            self.remove(isolation)
+        else:
             self.add(isolation)
 
 

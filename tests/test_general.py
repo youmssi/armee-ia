@@ -430,3 +430,51 @@ def test_a_stamp_the_guard_wrote_back_with_drifted_digits_still_matches(tmp_path
 
     _report(tmp_path, "db", 1798728597.0782745, 0.069)  # as the guard wrote it
     assert reactivity(tmp_path, 1798728597.0782743)["hosts"] == {"db": 0.069}
+
+
+# --- ARM-88: the général lifts an isolation it gave ----------------------------------------------
+
+
+def test_lifting_an_isolation_is_a_manoeuvre_that_waits_for_the_general():
+    assert ORDERS["release-host"].level == OrderLevel.MANEUVER
+    assert ORDERS["release-host"].effect == "release"
+    assert ORDERS["release-zone"].effect == "release"
+    assert ORDERS["contain-foothold"].effect == "isolate"
+
+
+def test_a_release_takes_the_host_back_out_of_the_command_file(tmp_path):
+    import json
+
+    from bench.general import CommandFile
+
+    orders = CommandFile(tmp_path / "command.json", clock=lambda: 1.0)
+    orders(ORDERS["contain-foothold"], "ws2")
+    orders(ORDERS["contain-foothold"], "ws1")
+    orders(ORDERS["release-host"], "ws2")
+    written = json.loads((tmp_path / "command.json").read_text())
+    assert written["hosts"] == ["ws1"]
+    assert written["sources"] == _addresses("ws1")
+
+
+def test_releasing_a_zone_lifts_every_host_in_it(tmp_path):
+    import json
+
+    from bench.general import CommandFile
+
+    orders = CommandFile(tmp_path / "command.json", clock=lambda: 1.0)
+    orders(ORDERS["isolate-zone"], "office")
+    orders(ORDERS["release-zone"], "office")
+    written = json.loads((tmp_path / "command.json").read_text())
+    assert written["hosts"] == [] and written["sources"] == []
+
+
+def test_the_prompt_says_which_hosts_a_release_frees():
+    ask = _operator("n")
+    _turn(_plan("release-host:ws2"), ask=ask)
+    assert "libère ws2" in ask.asked[0]
+
+
+def test_a_rejected_release_changes_nothing(tmp_path):
+    execute = _executor()
+    _turn(_plan("release-host:ws2"), ask=_operator("n"), execute=execute)
+    assert execute.given == []
