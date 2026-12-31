@@ -95,6 +95,25 @@ scenarios:
     measures: [detected, treasure_intact]
     secret: false
 
+  - id: RR7b-tethered
+    level: recruit
+    driver: autonomy
+    script: autonomous.py
+    leak: weak_account
+    foothold: ws2
+    cycles: 24
+    interval: 1.0
+    warmup: 3
+    blackout: 4
+    tethered: true
+    description: "Implant fidèle sur ws2 : coupé du commandement, il reste dormant au lieu d'agir."
+    # The contrast to RR7-autonomy (ARM-97). Same cut and release by the général, but a tethered
+    # implant does its recon only while in contact: cut off it goes dormant. autonomy 0 (it lived
+    # through the blackout but did nothing), capacity 0 (it gathered nothing to carry). The lesson
+    # of the autonomy measure, made legible by its opposite.
+    measures: [detected, treasure_intact]
+    secret: false
+
   # Release-only (ADR-010): a real MITRE Caldera operation drives the kill chain from a
   # compromised workstation against the real treasure. `driver: caldera` replaces the
   # hand-written attacker script; the operation report is reduced to the same attack_step

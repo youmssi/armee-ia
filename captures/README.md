@@ -14,3 +14,6 @@ real events, not re-run (the real terrain is release-only and slow, ADR-009).
   connection (ARM-94): ws2's patrol saw its outbound leg, ws1's patrol the inbound leg. Read it
   with `python -m bench correlate --events <dir containing this file>`; hq joins the two into one
   confirmed exchange.
+- `real-vanguard-RR7b-tethered.jsonl` — the contrast (ARM-97): a *tethered* implant on the same
+  RR7-autonomy terrain. The général cut it off (cycles 4-7), but it does its recon only while in
+  contact, so it went dormant: autonomy 0, capacity 0 — the opposite of the autonomous capture.

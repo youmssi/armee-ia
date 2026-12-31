@@ -675,10 +675,11 @@ def real_autonomy_run(lab, scenario, seed, world):
 
     command_path = REAL_RUNTIME / "control" / compose_file.COMMAND_FILE
     command_path.write_text("{}", encoding="utf-8")  # no stale order carries into this run
+    tethered = "1" if scenario.get("tethered") else "0"
     proc = lab.compose(
         "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
         "--seed", str(seed), "--cycles", str(cycles), "--interval", str(interval),
-        *scenario_args(scenario, world), check=False, timeout=120,
+        "--tethered", tethered, *scenario_args(scenario, world), check=False, timeout=120,
     )  # fmt: skip
     if proc.returncode != 0 or "planted" not in proc.stdout:
         raise RuntimeError(

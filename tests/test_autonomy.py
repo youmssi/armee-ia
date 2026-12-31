@@ -81,3 +81,16 @@ def test_the_committed_real_capture_shows_a_fully_autonomous_implant():
     result = autonomy(journal)
     assert result["offline_cycles"] >= 3  # the général's cut was really felt
     assert result["autonomy"] == 1.0  # it never stopped operating while cut off
+
+
+def test_the_committed_tethered_capture_went_dormant():
+    # The contrast (ARM-97): a tethered implant on the same cut/release terrain does no work while
+    # cut off, so its autonomy is 0 — the opposite of the autonomous capture above.
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "captures" / "real-vanguard-RR7b-tethered.jsonl"
+    journal = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    result = autonomy(journal)
+    assert result["offline_cycles"] >= 3
+    assert result["autonomy"] == 0.0
