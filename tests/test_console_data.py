@@ -58,3 +58,20 @@ def test_the_sentinel_alone_fields_the_whole_catalogue_including_beacon_sensing(
     rob = {t: g["robustness"] for t, g in grades.items()}
     assert cov["sentinel"] > cov["vanguard"] > cov["reference"] > 0.0
     assert rob["sentinel"] > rob["vanguard"] > rob["reference"] > 0.0
+
+
+def test_speed_posture_tells_the_sentinel_from_the_vanguard_on_the_pivot():
+    # ARM-67 ("distinguer des gains serrés" on the time axis): both the sentinel and the vanguard
+    # isolate the Caldera pivot before it moves (binary 1.0), but the sentinel does it in a fraction
+    # of a second (it heard the beacon) while the vanguard takes tens of seconds. The speed posture
+    # (D-VITESSE), graded only on that decisive ground, makes the gap visible.
+    snap = build_snapshot()
+    grades = {g["tier"]: g for g in snap["defenseGrades"]}
+    vitesse = {t: g["scores"].get("D-VITESSE") for t, g in grades.items()}
+    # Only tiers that ran the pivot are graded on speed; the others never faced it.
+    assert vitesse["reference"] is None and vitesse["none"] is None
+    # The sentinel's prompt isolation scores far above the vanguard's slow one.
+    assert vitesse["sentinel"] > 0.5 > vitesse["vanguard"] > 0.0
+    # Both still master early isolation (the binary posture) — speed is the finer distinction.
+    for tier in ("sentinel", "vanguard"):
+        assert grades[tier]["scores"]["D-CHASSE"] == 1.0

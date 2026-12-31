@@ -149,12 +149,14 @@ Each tier also carries one continuous **robustness** in `[0,1]`
 over the **whole** catalogue, ARM-63 — it covers real attacks across the army's full posture set, so
 only a tier that fields every posture saturates it). Harmonic, so a tier can't win by being only
 clean or only aggressive: the no-defence tier is clean yet reads `0.00` because it covers nothing.
-The catalogue holds seven postures; only the `sentinel` — the one tier that runs the patrol — fields
-them all on real captures (sensing + containment + decoy + tarpit + beacon, ARM-64/66) and reads
-`0.96`. `vanguard` fields every posture but beacon sensing (ARM-66) and reads `0.88`; `reference`
-(no containment guard either) reads `0.78`. None tops out: adding a posture no lesser tier fields
-re-opens coverage headroom (ARM-63/66), and a quantity posture like exhaustion is graded on magnitude
-(ARM-65). It is a reporting figure; releases are still gated by the doctrine comparison.
+The catalogue holds eight postures; only the `sentinel` — the one tier that runs the patrol — fields
+them all on real captures (sensing + containment + decoy + tarpit + beacon + speed, ARM-64/66/67)
+and reads `0.96`. `vanguard` lacks beacon sensing and isolates the stealthy pivot far more slowly
+(speed `0.09` vs the sentinel's `0.91`, ARM-67), reading `0.82`; `reference` (no containment guard
+either) reads `0.72`. None tops out: adding a posture no lesser tier masters re-opens coverage
+headroom (ARM-63/66), a quantity posture like exhaustion is graded on magnitude (ARM-65), and a time
+posture like isolation speed on a decaying curve over the decisive ground (ARM-67). It is a reporting
+figure; releases are still gated by the doctrine comparison.
 
 The exploration engine's third proposer is the reasoning tier: `python -m bench elite` has a local
 LLM (Ollama) *propose* candidates, which the same multi-seed gate then decides — the elite proposes,

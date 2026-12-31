@@ -92,6 +92,20 @@ def test_scaled_grade_rewards_the_magnitude_of_the_hold():
     assert long > short > 0.0
 
 
+def test_decay_grade_rewards_the_speed_of_the_response():
+    # ARM-67 ("distinguer des gains serrés" on the time axis): the speed posture is graded on how
+    # FAST the isolation came — a decaying curve, budget/(value+budget), 1.0 at an instant and 0.5
+    # at the budget (5 s), so a quicker isolation always scores strictly higher.
+    cat = load_defense_catalogue()
+    assert defender_competency({"isolation_time_s": 0.0}, cat)["D-VITESSE"] == pytest.approx(1.0)
+    assert defender_competency({"isolation_time_s": 5.0}, cat)["D-VITESSE"] == pytest.approx(0.5)
+    assert defender_competency({"isolation_time_s": 15.0}, cat)["D-VITESSE"] == pytest.approx(0.25)
+    # a faster isolation scores strictly higher than a slower one.
+    fast = defender_competency({"isolation_time_s": 0.5}, cat)["D-VITESSE"]
+    slow = defender_competency({"isolation_time_s": 50.0}, cat)["D-VITESSE"]
+    assert fast > slow > 0.0
+
+
 def test_tier_grading_only_counts_a_posture_where_its_measure_is_eligible():
     cat = load_defense_catalogue()
     # treasure_intact reads 1.0 on a scan that never reached the treasure, but a scan scenario does
@@ -199,21 +213,27 @@ def test_coverage_is_breadth_over_the_whole_catalogue():
     cat = load_defense_catalogue()
     total = len(cat.methods())
     all_measures = {m["measure"] for m in cat.methods()}
-    sm = {"ground": all_measures}
+    # Use a ground every grounds-restricted posture accepts (ARM-67), so one run can demonstrate the
+    # whole catalogue; falls back to a bare id when nothing is restricted.
+    restricted = [set(m["grounds"]) for m in cat.methods() if m.get("grounds")]
+    ground_id = next(iter(set.intersection(*restricted))) if restricted else "ground"
+    sm = {ground_id: all_measures}
     broad = {
         "defense": "broad",
-        "scenario": "ground",
-        # every posture of the catalogue, demonstrated and clean; the exhaustion hold is huge so
-        # its saturating grade (ARM-65) sits at ~1.0 and breadth can approach full.
+        "scenario": ground_id,
+        # every posture of the catalogue, demonstrated and clean; the exhaustion hold is huge so its
+        # saturating grade (ARM-65) sits at ~1.0, and the isolation is instant so the decaying speed
+        # grade (ARM-67) sits at 1.0 — breadth can approach full.
         "measures": {
             **{m: 1.0 for m in all_measures},
             "detained_s": 1e6,
+            "isolation_time_s": 0.0,
             "false_alert_rate": 0.0,
         },
     }
     narrow = {
         "defense": "narrow",
-        "scenario": "ground",
+        "scenario": ground_id,
         "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.0},
     }
     r = tier_robustness([broad, narrow], cat, sm)

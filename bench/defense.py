@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 DEFENSE_CATALOGUE_PATH = HERE / "defense_catalogue.yaml"
 SCENARIOS_PATH = HERE / "scenarios.yaml"
 SCENARIOS_REAL_PATH = HERE / "scenarios-real.yaml"
-GRADES = {"ratio", "held", "scaled"}
+GRADES = {"ratio", "held", "scaled", "decay"}
 
 # The keys metrics.compute actually returns — the only measures a method may be graded by.
 # A single ground-truth row (just a timestamp) is enough to make compute return its whole dict.
@@ -56,12 +56,19 @@ class DefenseCatalogue:
                 problems.append(f"{m['id']}: unknown measure {m['measure']!r}")
             if m["grade"] not in GRADES:
                 problems.append(f"{m['id']}: unknown grade {m['grade']!r}")
-            if m["grade"] == "scaled" and not isinstance(m.get("budget"), (int, float)):
-                problems.append(f"{m['id']}: scaled grade needs a numeric budget")
+            if m["grade"] in ("scaled", "decay") and not isinstance(m.get("budget"), (int, float)):
+                problems.append(f"{m['id']}: {m['grade']} grade needs a numeric budget")
             if m["layer"] not in LAYERS:
                 problems.append(f"{m['id']}: unknown layer {m['layer']!r}")
             if m["training_ground"] not in grounds:
                 problems.append(f"{m['id']}: unknown training ground {m['training_ground']!r}")
+            # A posture may name the only grounds where it is graded (ARM-67): a measure a scenario
+            # reports but on which the posture is not decisive is not counted there. Grounds may be
+            # synthetic or real scenarios, so they are validated against the whole set.
+            all_grounds = grounds | set(load_scenario_measures())
+            for g in m.get("grounds", []):
+                if g not in all_grounds:
+                    problems.append(f"{m['id']}: unknown ground {g!r}")
         return problems
 
 
@@ -81,6 +88,11 @@ def _grade(method, value):
         # climbing with diminishing returns so a larger hold scores higher but never flat-tops.
         v = max(0.0, float(value))
         return v / (v + method["budget"])
+    if method["grade"] == "decay":
+        # Graded on speed, not mere occurrence (ARM-67): a decaying curve, `budget / (value +
+        # budget)`, 1.0 at an instant and 0.5 at `budget`, so a quicker response scores higher.
+        v = max(0.0, float(value))
+        return method["budget"] / (v + method["budget"])
     return max(0.0, min(1.0, float(value)))
 
 
@@ -117,6 +129,12 @@ def tier_competency(episodes, catalogue, scenario_measures):
         eligible = scenario_measures.get(ep["scenario"], set())
         for m in catalogue.methods():
             if m["measure"] not in eligible:
+                continue
+            # A posture may be graded only on the grounds where it is decisive (ARM-67): a measure
+            # a scenario reports is not counted for that posture elsewhere. Isolation speed is only
+            # told apart on the stealthy pivot; on a noisy brute-force every tier isolates fast, so
+            # grading speed there would, under the best-run rule, hide the gap the pivot reveals.
+            if m.get("grounds") and ep["scenario"] not in m["grounds"]:
                 continue
             graded = _grade(m, ep["measures"].get(m["measure"]))
             if graded is None:

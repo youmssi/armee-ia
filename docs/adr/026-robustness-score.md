@@ -107,3 +107,20 @@ newly graded `sentinel` — the only tier that runs the patrol — `0.93 / 0.96`
 The sentinel enters the table as the breadth leader (all seven postures on real captures); the
 ordering none < reference < vanguard < sentinel holds on both axes, the metric still rewarding
 a broader army over a narrower one.
+
+## Revision (ARM-67): speed of response, graded only where it is decisive
+
+Early isolation (`D-CHASSE`) was binary — a tier isolates the foothold before it moves, or it
+does not. But on the stealthy Caldera pivot the sentinel isolates in half a second (it heard
+the beacon) while the vanguard takes fifty, and both read a flat `1.0`. An eighth posture,
+`D-VITESSE` (speed of response), grades that gap with a new `decay` grade on `isolation_time_s`:
+`proficiency = budget / (value + budget)`, `1.0` at an instant and `0.5` at `budget` (5 s), so a
+quicker response scores strictly higher.
+
+Speed is not decisive everywhere: on a noisy brute-force every tier isolates fast, and because
+`tier_competency` takes a tier's *best* run per posture, grading speed there would let the easy
+ground mask the gap the pivot reveals. So a posture may name the `grounds` where it is graded (a
+measure a scenario reports but on which the posture is not decisive is not counted there), and
+`D-VITESSE` names only the Caldera pivot. The sentinel reads `0.91`, the vanguard `0.09`, and
+tiers that never ran the pivot read `—`. The catalogue grows to eight; headroom re-opens again,
+and the none < reference < vanguard < sentinel ordering holds on both axes.
