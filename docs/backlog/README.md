@@ -93,5 +93,6 @@ starts only when its dependencies are merged.
 | [ARM-86](ARM-86-capability-registry.md) | the capability registry: every technique as hand + posture + ground + measure, checked (Arc C step 1) | 8 | done |
 | [ARM-87](ARM-87-order-reactivity.md) | reactivity: how fast an order of the général is in force on the guards (Arc C measure 1) | 8 | done |
 | [ARM-88](ARM-88-release-order.md) | the général lifts an isolation it gave: release orders, approved and measured like any order (Arc B) | 8 | done |
+| [ARM-89](ARM-89-archetype-in-fleet.md) | the intruder's archetype in hq's fleet view: soldier or scout counted on the battlefield (Arc A follow-up) | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |

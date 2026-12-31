@@ -1480,7 +1480,7 @@ def cmd_emit(args):
     import urllib.request
     from urllib.parse import urlencode
 
-    from bench.emit import emit_episode, run_id
+    from bench.emit import emit_episode, finish_payload, run_id
 
     episode = json.loads(Path(args.episode).read_text(encoding="utf-8"))
     base = args.hq.rstrip("/")
@@ -1497,9 +1497,9 @@ def cmd_emit(args):
         opener.open(req).read()
 
     def finish():
-        # Carry the run's outcome (treasure_intact, detected, ...) so the général's roll-up
-        # shows how the run ended, not only its event counts.
-        payload = json.dumps({"measures": episode.get("measures", {})}).encode("utf-8")
+        # Carry the run's outcome and the intruder's archetype, so the général's roll-up shows
+        # how the run ended and whom it faced, not only its event counts.
+        payload = json.dumps(finish_payload(episode)).encode("utf-8")
         req = urllib.request.Request(
             f"{base}/v1/runs/{rid}/finish",
             data=payload,

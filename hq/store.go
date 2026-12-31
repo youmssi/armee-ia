@@ -16,19 +16,20 @@ import (
 type Store interface {
 	CreateRun(id, scenario, defense string) error
 	AppendEvent(id string, ev Event) error
-	FinishRun(id string, measures map[string]float64) error
+	FinishRun(id string, measures map[string]float64, archetype string) error
 	LoadAll() ([]StoredRun, error)
 	Delete(id string) error
 }
 
 // StoredRun is a run read back from a Store.
 type StoredRun struct {
-	ID       string
-	Scenario string
-	Defense  string
-	Status   string
-	Events   []Event
-	Measures map[string]float64
+	ID        string
+	Scenario  string
+	Defense   string
+	Status    string
+	Events    []Event
+	Measures  map[string]float64
+	Archetype string
 }
 
 // FileStore keeps one append-only JSONL file per run under a directory. Each line is
@@ -71,6 +72,8 @@ type fileLine struct {
 	Status   string             `json:"status,omitempty"`
 	D        json.RawMessage    `json:"d,omitempty"`
 	Measures map[string]float64 `json:"measures,omitempty"`
+	// Archetype is the intruder the run faced, carried on the finish line (ARM-89).
+	Archetype string `json:"archetype,omitempty"`
 }
 
 func (s *FileStore) appendLine(id string, line fileLine) error {
@@ -105,8 +108,9 @@ func (s *FileStore) AppendEvent(id string, ev Event) error {
 
 // FinishRun appends the finish marker, carrying the run's outcome measures so a reload
 // knows how the run ended, not just that it did.
-func (s *FileStore) FinishRun(id string, measures map[string]float64) error {
-	return s.appendLine(id, fileLine{K: "st", Status: statusDone, Measures: measures})
+func (s *FileStore) FinishRun(id string, measures map[string]float64, archetype string) error {
+	line := fileLine{K: "st", Status: statusDone, Measures: measures, Archetype: archetype}
+	return s.appendLine(id, line)
 }
 
 // Delete removes a run's file. A missing file is not an error (already gone).
@@ -195,6 +199,9 @@ func (s *FileStore) readRun(id, path string) (StoredRun, error) {
 			}
 			if line.Measures != nil {
 				run.Measures = line.Measures
+			}
+			if line.Archetype != "" {
+				run.Archetype = line.Archetype
 			}
 		}
 	}

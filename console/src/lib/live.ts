@@ -141,6 +141,8 @@ export interface FleetSummary {
   byDefense: Record<string, number>;
   /** The battlefield verdict: finished-run tallies per binary measure (treasure_intact, ...). */
   outcomes?: Record<string, Outcome>;
+  /** The finished runs by the intruder they faced (ARM-89): soldat, eclaireur. */
+  byArchetype?: Record<string, number>;
 }
 
 export type FleetFetcher = (url: string) => Promise<FleetSummary>;

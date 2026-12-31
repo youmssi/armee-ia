@@ -29,6 +29,25 @@ describe("FleetRollup", () => {
     expect(container.querySelector('[data-chip="R2"]')?.textContent).toContain("2");
   });
 
+  it("counts the intruders the fleet faced by archetype", async () => {
+    const withIntruders: FleetSummary = { ...FLEET, byArchetype: { soldat: 2, eclaireur: 1 } };
+    const fetcher = vi.fn().mockResolvedValue(withIntruders);
+    const { container } = render(<FleetRollup url="http://hq" fetcher={fetcher} />);
+    await waitFor(() => expect(container.querySelector(".fleet-intruders")).not.toBeNull());
+
+    const soldier = container.querySelector('[data-archetype="soldat"]');
+    expect(soldier?.textContent).toContain("soldat");
+    expect(soldier?.textContent).toContain("2");
+    expect(container.querySelector('[data-archetype="eclaireur"]')?.textContent).toContain("1");
+  });
+
+  it("shows no intruder row when no run faced an implant", async () => {
+    const fetcher = vi.fn().mockResolvedValue({ ...FLEET, byArchetype: {} });
+    const { container } = render(<FleetRollup url="http://hq" fetcher={fetcher} />);
+    await waitFor(() => expect(container.querySelector(".fleet")).not.toBeNull());
+    expect(container.querySelector(".fleet-intruders")).toBeNull();
+  });
+
   it("renders the battlefield verdict from the fleet outcomes", async () => {
     const withOutcomes: FleetSummary = {
       ...FLEET,

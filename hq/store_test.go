@@ -19,7 +19,7 @@ func TestFileStoreRoundTrip(t *testing.T) {
 	}
 	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"auth_ok"}`))
 	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"port_probe"}`))
-	_ = store.FinishRun("r1", nil)
+	_ = store.FinishRun("r1", nil, "")
 
 	// A fresh store over the same directory reads the run back.
 	reopened, err := NewFileStore(dir)
@@ -53,7 +53,7 @@ func TestMeasuresSurviveReload(t *testing.T) {
 	}
 	_ = store.CreateRun("r1", "R3b-adaptive", "none")
 	_ = store.AppendEvent("r1", json.RawMessage(`{"type":"auth_ok"}`))
-	if err := store.FinishRun("r1", map[string]float64{"treasure_intact": 1.0, "detected": 0.0}); err != nil {
+	if err := store.FinishRun("r1", map[string]float64{"treasure_intact": 1.0, "detected": 0.0}, ""); err != nil {
 		t.Fatal(err)
 	}
 
@@ -151,7 +151,7 @@ func TestHubReloadsPersistedRuns(t *testing.T) {
 	}
 	run := hub.Ensure("live-demo", "R1-scan", "none")
 	run.Append(json.RawMessage(`{"type":"scan"}`))
-	run.Finish(nil)
+	run.Finish(nil, "")
 
 	// A new hub over the same store sees the run with its event and done status.
 	store2, _ := NewFileStore(dir)
@@ -173,5 +173,31 @@ func TestHubReloadsPersistedRuns(t *testing.T) {
 	if len(replay) != 1 || live != nil {
 		t.Fatalf("reloaded finished run should replay 1 event and no live channel: %d %v",
 			len(replay), live != nil)
+	}
+}
+
+func TestTheArchetypeSurvivesARestart(t *testing.T) {
+	dir := t.TempDir()
+	store, err := NewFileStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := NewHubWithStore(store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.Ensure("r1", "RR6-spy", "none").Finish(nil, "eclaireur")
+
+	reloaded, err := NewFileStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h2, err := NewHubWithStore(reloaded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, ok := h2.Get("r1")
+	if !ok || run.Summary().Archetype != "eclaireur" {
+		t.Fatalf("want the eclaireur archetype after reload, got %+v", run)
 	}
 }
