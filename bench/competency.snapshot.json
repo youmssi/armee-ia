@@ -229,12 +229,14 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.667,
-      "robustness": 0.8,
+      "coverage": 1.0,
+      "robustness": 1.0,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
         "D-COUPE-FEU": 1.0,
+        "D-EPUISER": 1.0,
+        "D-LEURRE": 1.0,
         "D-TRESOR": 1.0
       },
       "tier": "vanguard"
