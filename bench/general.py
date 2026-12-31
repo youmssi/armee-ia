@@ -29,8 +29,10 @@ from bench.command import (
     reject,
     route,
 )
+from lab.shared.topology import HOSTS, TOPOLOGY
 
 ORDERS_PATH = Path(__file__).with_name("orders.yaml")
+ZONES = TOPOLOGY["zones"]
 
 #: Answers that mean yes at the prompt. Anything else, an empty line included, is a no.
 YES = frozenset({"o", "oui", "y", "yes"})
@@ -43,13 +45,17 @@ class Order:
     id: str
     label: str
     level: OrderLevel
+    #: What the order acts on: a ``host``, a ``zone``, or nothing (None) for a report.
+    target: str | None = None
 
 
 def load_orders(path=ORDERS_PATH):
     """The order catalogue, by id."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return {
-        o["id"]: Order(id=o["id"], label=o["label"], level=OrderLevel[o["level"]])
+        o["id"]: Order(
+            id=o["id"], label=o["label"], level=OrderLevel[o["level"]], target=o.get("target")
+        )
         for o in data["orders"]
     }
 
@@ -110,32 +116,131 @@ def _entry(order_id, *, label="", level="", route_="", outcome, decider=None, no
     }
 
 
-def _prompt(order):
-    return f"{order.level.name} · {order.label} — approuver ? [o/N] "
+def _prompt(order, label, target):
+    """The question at the prompt. It names the hosts the guards would cut off, so the général
+    approves what will actually happen, not only the order's name."""
+    isolation = isolation_for(order, target)
+    cut = f" → coupe {', '.join(isolation['hosts'])}" if isolation else ""
+    return f"{order.level.name} · {label}{cut} — approuver ? [o/N] "
 
 
-def run_turn(objective, *, plan, orders, board, ask, operator, threshold=DEFAULT_THRESHOLD):
-    """One turn of the command loop: plan, route, ask, decide, report.
+def resolve(item, orders):
+    """Read one strategy item, ``order`` or ``order:target``, against the catalogue and the
+    terrain. Returns ``(order, target, None)``, or ``(None, None, why)`` when it must be dropped:
+    an unknown order, a missing target, or a target the terrain or the order does not know."""
+    order_id, _, target = item.partition(":")
+    order = orders.get(order_id)
+    if order is None:
+        return None, None, "hors du catalogue"
+    target = target or None
+    if order.target is None:
+        return (
+            (order, None, None)
+            if target is None
+            else (None, None, "cet ordre ne prend pas de cible")
+        )
+    if target is None:
+        return None, None, f"cible manquante ({order.target})"
+    known = ZONES if order.target == "zone" else HOSTS
+    if target not in known:
+        return None, None, f"{order.target} inconnu : {target}"
+    return order, target, None
 
-    ``plan(objective, catalogue)`` returns order ids; ``ask(prompt)`` returns the général's
-    answer; ``board`` is hq's board (``HqBoard`` or a stand-in). Returns the report, one entry per
-    order the planner named, in its order.
+
+def isolation_for(order, target):
+    """The isolation order the guards enforce for one of the général's orders (ADR-031), in the
+    shape the defender writes, or None for an order that only reports.
+
+    Containing a host isolates the host and its addresses; isolating a zone isolates every host
+    that stands in it, by its address in that zone. Derived from the topology, never written by
+    hand."""
+    if order.target == "host":
+        return {"sources": sorted(HOSTS[target]["addresses"].values()), "hosts": [target]}
+    if order.target == "zone":
+        inside = sorted(name for name, h in HOSTS.items() if target in h["addresses"])
+        return {
+            "sources": sorted(HOSTS[name]["addresses"][target] for name in inside),
+            "hosts": inside,
+        }
+    return None
+
+
+class CommandFile:
+    """The général's isolation order on disk, beside the defender's (ADR-031). Each order that
+    runs adds to it; it is written whole and atomically, so a guard never reads half of it."""
+
+    def __init__(self, path):
+        self._path = Path(path)
+
+    def _read(self):
+        try:
+            data = json.loads(self._path.read_text(encoding="utf-8") or "{}")
+        except FileNotFoundError:
+            data = {}
+        return set(data.get("sources", [])), set(data.get("hosts", []))
+
+    def add(self, isolation):
+        sources, hosts = self._read()
+        sources |= set(isolation["sources"])
+        hosts |= set(isolation["hosts"])
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._path.with_suffix(".tmp")
+        body = {"sources": sorted(sources), "hosts": sorted(hosts)}
+        tmp.write_text(json.dumps(body), encoding="utf-8")
+        tmp.replace(self._path)
+
+    def __call__(self, order, target):
+        isolation = isolation_for(order, target)
+        if isolation is not None:
+            self.add(isolation)
+
+
+def _carry_out(execute, order, target):
+    """Hand an order that may run to the guards. Returns why it failed, or "" when it reached
+    them (or there was nothing to hand over)."""
+    if execute is None:
+        return ""
+    try:
+        execute(order, target)
+    except OSError as exc:
+        return f"non transmis aux gardes : {exc}"
+    return ""
+
+
+def run_turn(
+    objective,
+    *,
+    plan,
+    orders,
+    board,
+    ask,
+    operator,
+    threshold=DEFAULT_THRESHOLD,
+    execute=None,
+):
+    """One turn of the command loop: plan, route, ask, decide, carry out, report.
+
+    ``plan(objective, catalogue)`` returns strategy items (``order`` or ``order:target``);
+    ``ask(prompt)`` returns the général's answer; ``board`` is hq's board (``HqBoard`` or a
+    stand-in); ``execute(order, target)`` hands an order that may run to the guards
+    (``CommandFile``). Returns the report, one entry per item, in the planner's order.
     """
     # Refuse to start as a machine: the same check the gate applies to every approval.
     approve(draft("check", OrderLevel.MANEUVER, ""), operator)
 
     report = []
-    for order_id in plan(objective, dict(orders)):
-        order = orders.get(order_id)
+    for item in plan(objective, dict(orders)):
+        order, target, why = resolve(item, orders)
         if order is None:
-            report.append(_entry(order_id, outcome="dropped", note="hors du catalogue"))
+            report.append(_entry(item, outcome="dropped", note=why))
             continue
 
-        proposal = draft(order.label, order.level, objective)
+        label = f"{order.label} ({target})" if target else order.label
+        proposal = draft(label, order.level, objective)
         routed = route(proposal.level, threshold)
-        fields = {"label": order.label, "level": order.level.name, "route_": routed}
+        fields = {"label": label, "level": order.level.name, "route_": routed}
         posted = {
-            "action": order.label,
+            "action": label,
             "level": order.level.name,
             "rationale": objective,
             "route": routed,
@@ -143,24 +248,24 @@ def run_turn(objective, *, plan, orders, board, ask, operator, threshold=DEFAULT
         }
 
         if routed == AUTO:
-            note = ""
+            notes = []
             try:
                 board.post(posted)
             except HqError as exc:
-                note = f"non consigné : {exc}"
-            outcome = "done" if may_run(proposal, threshold) else "not-run"
-            report.append(
-                _entry(order_id, **fields, outcome=outcome, decider="autopilot", note=note)
-            )
+                notes.append(f"non consigné : {exc}")
+            failed = _carry_out(execute, order, target) if may_run(proposal, threshold) else ""
+            outcome = "not-run" if failed else "done"
+            note = " ; ".join([*notes, failed] if failed else notes)
+            report.append(_entry(item, **fields, outcome=outcome, decider="autopilot", note=note))
             continue
 
         try:
             pid = board.post(posted)["id"]
         except HqError as exc:
-            report.append(_entry(order_id, **fields, outcome="not-run", note=str(exc)))
+            report.append(_entry(item, **fields, outcome="not-run", note=str(exc)))
             continue
 
-        answer = ask(_prompt(order)).strip().lower()
+        answer = ask(_prompt(order, label, target)).strip().lower()
         try:
             current = board.get(pid)
             if current.get("state") != "pending":
@@ -173,7 +278,7 @@ def run_turn(objective, *, plan, orders, board, ask, operator, threshold=DEFAULT
                 board.decide(pid, yes, operator, note)
                 decider = operator
         except HqError as exc:
-            report.append(_entry(order_id, **fields, outcome="not-run", note=str(exc)))
+            report.append(_entry(item, **fields, outcome="not-run", note=str(exc)))
             continue
 
         if yes:
@@ -181,7 +286,11 @@ def run_turn(objective, *, plan, orders, board, ask, operator, threshold=DEFAULT
         else:
             reject(proposal, decider, note)
         outcome = "approved" if may_run(proposal, threshold) else "rejected"
-        report.append(_entry(order_id, **fields, outcome=outcome, decider=decider, note=note))
+        if outcome == "approved":
+            failed = _carry_out(execute, order, target)
+            if failed:
+                outcome, note = "not-run", " ; ".join(filter(None, [note, failed]))
+        report.append(_entry(item, **fields, outcome=outcome, decider=decider, note=note))
     return report
 
 
@@ -192,11 +301,15 @@ def model_planner(client, *, limit=8):
     from bench.proposer_llm import parse_candidates
 
     def plan(objective, catalogue):
-        menu = "\n".join(f"- {o.id}: {o.label}" for o in catalogue.values())
+        menu = "\n".join(
+            f"- {o.id}{f':<{o.target}>' if o.target else ''}: {o.label}" for o in catalogue.values()
+        )
         prompt = (
             "You advise the commander of a network defence. Objective: "
             f"{objective}\nAvailable orders:\n{menu}\n"
-            "Reply with ONLY a JSON array of order ids, in execution order, and nothing else."
+            f"Hosts: {', '.join(HOSTS)}. Zones: {', '.join(ZONES)}.\n"
+            "Reply with ONLY a JSON array of orders, written id or id:target, in execution "
+            "order, and nothing else."
         )
         return parse_candidates(client(prompt), limit)
 
@@ -236,7 +349,7 @@ def _answer(read, prompt):
         return ""
 
 
-def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESHOLD):
+def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESHOLD, execute=None):
     """The interactive loop: one turn per objective, until an empty line or ``quitter``."""
     approve(draft("check", OrderLevel.MANEUVER, ""), operator)  # fail fast on a machine id
     write(f"Général {operator} — seuil d'autonomie {threshold.name}. Objectif vide pour quitter.")
@@ -255,6 +368,7 @@ def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESH
             ask=lambda prompt: _answer(read, prompt),
             operator=operator,
             threshold=threshold,
+            execute=execute,
         )
         write("Compte rendu :")
         write(format_report(report))

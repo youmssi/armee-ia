@@ -2,7 +2,9 @@
 # level (ADR-029). The level lives here and nowhere else: the planner names orders, the autonomy gate
 # reads their level from this file, so a model can never label a manoeuvre as harmless.
 #
-# Labels are the words the console's approval desk shows.
+# Labels are the words the console's approval desk shows. `target` says what an order acts on, a
+# host or a zone of the topology (ADR-031): the strategy names it as `order:target`, and the
+# guards enforce it. An order with no target only reports.
 
 orders:
   - id: report-decoy
@@ -14,12 +16,15 @@ orders:
   - id: contain-beacon
     label: Isoler le point d'appui balisé
     level: CONTAIN
+    target: host
   - id: contain-foothold
     label: Isoler le point d'appui compromis
     level: CONTAIN
+    target: host
   - id: isolate-zone
     label: Isoler la zone compromise
     level: MANEUVER
+    target: zone
   - id: inscribe-doctrine
     label: Inscrire la tactique dans la doctrine
     level: DOCTRINE

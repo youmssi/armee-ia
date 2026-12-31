@@ -1418,7 +1418,7 @@ def cmd_general(args):
 
 def _general_loop(args, plan):
     from bench.command import OrderLevel
-    from bench.general import HqBoard, load_orders, repl
+    from bench.general import CommandFile, HqBoard, load_orders, repl
 
     repl(
         read=input,
@@ -1428,6 +1428,7 @@ def _general_loop(args, plan):
         board=HqBoard(args.hq),
         operator=args.operator,
         threshold=OrderLevel[args.threshold],
+        execute=CommandFile(args.command_file),
     )
     return 0
 
@@ -1678,7 +1679,14 @@ def main(argv=None):
         default="MANEUVER",
         help="first order level that needs a human (ADR-029)",
     )
-    ge.add_argument("--plan", help="offline: these order ids as the strategy, no model")
+    ge.add_argument(
+        "--plan", help="offline: this strategy (order or order:target, comma-separated), no model"
+    )
+    ge.add_argument(
+        "--command-file",
+        default=str(REAL_LAB / "runtime-real" / "control" / compose_file.COMMAND_FILE),
+        help="where the guards read the général's orders (ADR-031)",
+    )
     ge.set_defaults(func=cmd_general)
 
     args = parser.parse_args(argv)

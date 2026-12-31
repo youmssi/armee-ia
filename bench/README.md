@@ -40,7 +40,10 @@ strategy by naming orders from [`orders.yaml`](orders.yaml), and the autonomy ga
 each one. Observe and contain orders run on autopilot; a manoeuvre or a doctrine change goes to hq's
 board and waits for your `o` / `n` at the prompt (or for the console's buttons, whichever decides
 first). Each turn ends with a report. `--plan a,b,c` replaces the model with a fixed strategy:
-`python -m bench general --hq http://localhost:8081 --operator general-vincent --plan contain-foothold,isolate-zone`.
+`python -m bench general --hq http://localhost:8081 --operator general-vincent --plan contain-foothold:ws2,isolate-zone:office`.
+An order names its target (`order:host` or `order:zone`); each order that runs is added to the
+général's isolation order, `lab/real/runtime-real/control/command.json`, which every guard
+enforces next to the defender's (ARM-85, ADR-031).
 
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent

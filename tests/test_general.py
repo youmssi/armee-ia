@@ -62,7 +62,7 @@ def _operator(*answers):
 ORDERS = load_orders()
 
 
-def _turn(plan, *, ask=None, board=None, operator="general-vincent"):
+def _turn(plan, *, ask=None, board=None, operator="general-vincent", execute=None):
     return run_turn(
         "contenir le pivot par ws2",
         plan=plan,
@@ -70,6 +70,7 @@ def _turn(plan, *, ask=None, board=None, operator="general-vincent"):
         board=board if board is not None else FakeBoard(),
         ask=ask or _operator(),
         operator=operator,
+        execute=execute,
     )
 
 
@@ -81,7 +82,7 @@ def test_the_catalogue_names_each_order_with_its_level():
 
 def test_orders_below_the_threshold_run_without_asking():
     ask = _operator()
-    report = _turn(_plan("report-decoy", "contain-foothold"), ask=ask)
+    report = _turn(_plan("report-decoy", "contain-foothold:ws2"), ask=ask)
     assert [r["outcome"] for r in report] == ["done", "done"]
     assert [r["decider"] for r in report] == ["autopilot", "autopilot"]
     assert ask.asked == []
@@ -90,7 +91,7 @@ def test_orders_below_the_threshold_run_without_asking():
 def test_an_escalated_order_waits_for_the_operator_and_runs_on_yes():
     board = FakeBoard()
     ask = _operator("o")
-    (entry,) = _turn(_plan("isolate-zone"), ask=ask, board=board)
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=ask, board=board)
     assert len(ask.asked) == 1
     assert entry["outcome"] == "approved"
     assert entry["decider"] == "general-vincent"
@@ -100,7 +101,7 @@ def test_an_escalated_order_waits_for_the_operator_and_runs_on_yes():
 @pytest.mark.parametrize("answer", ["n", "", "peut-être"])
 def test_anything_but_yes_rejects_and_the_order_does_not_run(answer):
     board = FakeBoard()
-    (entry,) = _turn(_plan("isolate-zone"), ask=_operator(answer), board=board)
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=_operator(answer), board=board)
     assert entry["outcome"] == "rejected"
     assert board.proposals[0]["state"] == "rejected"
 
@@ -108,7 +109,7 @@ def test_anything_but_yes_rejects_and_the_order_does_not_run(answer):
 def test_the_level_comes_from_the_catalogue_never_from_the_planner():
     # The planner only names orders; it has no way to label one as harmless.
     board = FakeBoard()
-    (entry,) = _turn(_plan("isolate-zone"), ask=_operator("n"), board=board)
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=_operator("n"), board=board)
     assert entry["level"] == "MANEUVER"
     assert board.proposals[0]["route"] == "escalate"
 
@@ -130,19 +131,19 @@ def test_an_order_outside_the_catalogue_is_dropped_and_reported():
 
 def test_an_escalated_order_does_not_run_when_hq_is_unreachable():
     ask = _operator()
-    (entry,) = _turn(_plan("isolate-zone"), ask=ask, board=FakeBoard(down=True))
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=ask, board=FakeBoard(down=True))
     assert entry["outcome"] == "not-run"
     assert ask.asked == []  # nothing to approve without hq's record
 
 
 def test_a_reflex_still_runs_when_hq_is_unreachable():
-    (entry,) = _turn(_plan("contain-foothold"), board=FakeBoard(down=True))
+    (entry,) = _turn(_plan("contain-foothold:ws2"), board=FakeBoard(down=True))
     assert entry["outcome"] == "done"
     assert "hq" in entry["note"]
 
 
 def test_an_approval_hq_refuses_does_not_run():
-    (entry,) = _turn(_plan("isolate-zone"), ask=_operator("o"), board=FakeBoard(refuse=True))
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=_operator("o"), board=FakeBoard(refuse=True))
     assert entry["outcome"] == "not-run"
 
 
@@ -153,7 +154,7 @@ def test_a_decision_taken_in_the_console_meanwhile_wins_over_the_prompt():
         board.decide("t1", True, "general-console")  # the console approved while we waited
         return "n"
 
-    (entry,) = _turn(_plan("isolate-zone"), ask=ask, board=board)
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=ask, board=board)
     assert entry["outcome"] == "approved"
     assert entry["decider"] == "general-console"
 
@@ -165,8 +166,8 @@ def test_the_terminal_refuses_to_act_as_a_machine(machine):
 
 
 def test_a_scripted_turn_is_deterministic():
-    first = _turn(_plan("report-decoy", "isolate-zone", "bogus"), ask=_operator("o"))
-    second = _turn(_plan("report-decoy", "isolate-zone", "bogus"), ask=_operator("o"))
+    first = _turn(_plan("report-decoy", "isolate-zone:office", "bogus"), ask=_operator("o"))
+    second = _turn(_plan("report-decoy", "isolate-zone:office", "bogus"), ask=_operator("o"))
     assert first == second
 
 
@@ -177,10 +178,10 @@ def test_the_model_planner_asks_for_catalogue_ids_and_keeps_its_order():
 
     def client(prompt):
         prompts.append(prompt)
-        return 'Voici : ["contain-foothold", "isolate-zone"]'
+        return 'Voici : ["contain-foothold:ws2", "isolate-zone:office"]'
 
     plan = model_planner(client)
-    assert plan("contenir le pivot", ORDERS) == ["contain-foothold", "isolate-zone"]
+    assert plan("contenir le pivot", ORDERS) == ["contain-foothold:ws2", "isolate-zone:office"]
     assert "contenir le pivot" in prompts[0]
     assert all(order_id in prompts[0] for order_id in ORDERS)
 
@@ -193,7 +194,7 @@ def test_the_repl_runs_a_turn_per_objective_and_prints_the_report():
     repl(
         read=lambda prompt: next(lines),
         write=out.append,
-        plan=_plan("contain-foothold", "isolate-zone"),
+        plan=_plan("contain-foothold:ws2", "isolate-zone:office"),
         orders=ORDERS,
         board=FakeBoard(),
         operator="general-vincent",
@@ -219,9 +220,116 @@ def test_a_closed_input_at_the_prompt_is_a_no():
     repl(
         read=read,
         write=lambda _: None,
-        plan=_plan("isolate-zone"),
+        plan=_plan("isolate-zone:office"),
         orders=ORDERS,
         board=board,
         operator="general-vincent",
     )
     assert board.proposals[0]["state"] == "rejected"
+
+
+# --- ARM-85 (ADR-031): an order that runs reaches the guards ------------------------------------
+
+from lab.shared.topology import HOSTS  # noqa: E402
+
+
+def _addresses(*hosts):
+    return sorted(ip for h in hosts for ip in HOSTS[h]["addresses"].values())
+
+
+def test_an_order_that_needs_a_target_without_one_is_dropped():
+    (entry,) = _turn(_plan("contain-foothold"))
+    assert entry["outcome"] == "dropped"
+
+
+@pytest.mark.parametrize(
+    "item", ["contain-foothold:nowhere", "isolate-zone:ws2", "report-decoy:ws2"]
+)
+def test_a_target_the_terrain_does_not_know_or_the_order_does_not_take_is_dropped(item):
+    (entry,) = _turn(_plan(item))
+    assert entry["outcome"] == "dropped"
+
+
+def test_containing_a_host_isolates_it_and_its_addresses():
+    from bench.general import isolation_for
+
+    order = isolation_for(ORDERS["contain-foothold"], "ws2")
+    assert order == {"sources": _addresses("ws2"), "hosts": ["ws2"]}
+
+
+def test_isolating_a_zone_isolates_every_host_that_stands_in_it():
+    from bench.general import isolation_for
+
+    order = isolation_for(ORDERS["isolate-zone"], "office")
+    in_office = sorted(h for h, v in HOSTS.items() if "office" in v["addresses"])
+    assert order["hosts"] == in_office
+    assert order["sources"] == sorted(
+        v["addresses"]["office"] for h, v in HOSTS.items() if "office" in v["addresses"]
+    )
+
+
+def test_a_report_order_gives_the_guards_nothing_to_do():
+    from bench.general import isolation_for
+
+    assert isolation_for(ORDERS["report-decoy"], None) is None
+
+
+def test_the_command_file_keeps_every_order_given(tmp_path):
+    import json
+
+    from bench.general import CommandFile
+
+    path = tmp_path / "command.json"
+    orders = CommandFile(path)
+    orders.add({"sources": ["10.66.2.22"], "hosts": ["ws2"]})
+    orders.add({"sources": ["10.66.2.21", "10.66.2.22"], "hosts": ["ws1"]})
+    assert json.loads(path.read_text()) == {
+        "sources": ["10.66.2.21", "10.66.2.22"],
+        "hosts": ["ws1", "ws2"],
+    }
+
+
+def _executor():
+    given = []
+
+    def execute(order, target):
+        given.append((order.id, target))
+
+    execute.given = given
+    return execute
+
+
+def test_a_reflex_reaches_the_guards_at_once():
+    execute = _executor()
+    _turn(_plan("contain-foothold:ws2"), execute=execute)
+    assert execute.given == [("contain-foothold", "ws2")]
+
+
+def test_an_escalated_order_reaches_the_guards_only_once_approved():
+    rejected, approved = _executor(), _executor()
+    _turn(_plan("isolate-zone:office"), ask=_operator("n"), execute=rejected)
+    _turn(_plan("isolate-zone:office"), ask=_operator("o"), execute=approved)
+    assert rejected.given == []
+    assert approved.given == [("isolate-zone", "office")]
+
+
+def test_an_order_the_guards_never_received_is_reported_not_run():
+    def broken(order, target):
+        raise OSError("read-only file system")
+
+    (entry,) = _turn(_plan("isolate-zone:office"), ask=_operator("o"), execute=broken)
+    assert entry["outcome"] == "not-run"
+    assert "read-only" in entry["note"]
+
+
+def test_the_board_names_the_target():
+    board = FakeBoard()
+    _turn(_plan("contain-foothold:ws2"), board=board)
+    assert board.proposals[0]["action"] == "Isoler le point d'appui compromis (ws2)"
+
+
+def test_the_prompt_names_the_hosts_the_guards_would_cut_off():
+    ask = _operator("n")
+    _turn(_plan("isolate-zone:vault"), ask=ask)
+    in_vault = sorted(h for h, v in HOSTS.items() if "vault" in v["addresses"])
+    assert all(host in ask.asked[0] for host in in_vault)

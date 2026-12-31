@@ -89,5 +89,6 @@ starts only when its dependencies are merged.
 | [ARM-82](ARM-82-hq-command-board.md) | hq holds the général's board: the approve/reject backend, with the governance rule enforced server-side (Arc B) | 8 | done |
 | [ARM-83](ARM-83-approval-desk-buttons.md) | the général's real buttons: approve/reject in the console wired to hq, end-to-end (Arc B) | 8 | done |
 | [ARM-84](ARM-84-terminal-general.md) | the terminal général: state an objective, the AI drafts the orders, approve the escalated ones at the prompt (Arc B) | 8 | done |
+| [ARM-85](ARM-85-orders-reach-the-guards.md) | the général's orders reach the guards: an approved isolation changes the packet filter (Arc B) | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |
