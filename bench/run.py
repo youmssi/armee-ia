@@ -1617,6 +1617,23 @@ def cmd_fusion(args):
     return 0
 
 
+def cmd_fuse(args):
+    """The fusion payoff (ARM-95): read the implant's journal and the patrols' flow events and
+    report hq's fused picture — a confirmed flow raises the implant's partial fragments."""
+    from bench.fusion import format_fuse, fuse
+
+    journal_path = Path(args.journal)
+    if not journal_path.exists():
+        print(f"no implant journal at {journal_path}", file=sys.stderr)
+        return 2
+    journal = [
+        json.loads(line) for line in journal_path.read_text(encoding="utf-8").splitlines() if line
+    ]
+    events = read_jsonl(Path(args.events))
+    print(format_fuse(fuse(journal, events, args.host)))
+    return 0
+
+
 def cmd_emit(args):
     """Stream a captured episode to hq as a live run (ARM-44), paced by its own
     timestamps, so the console can watch a real run unfold on the live surface."""
@@ -1798,6 +1815,18 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    fuse_p = sub.add_parser(
+        "fuse", help="the fusion payoff: a confirmed flow raises partial fragments (ARM-95)"
+    )
+    fuse_p.add_argument(
+        "--journal", default=str(REAL_RUNTIME / "journal" / "implant.jsonl"), help="implant journal"
+    )
+    fuse_p.add_argument(
+        "--events", default=str(REAL_RUNTIME / "events"), help="the patrols' flow events directory"
+    )
+    fuse_p.add_argument("--host", default="ws2", help="the machine the implant sits on")
+    fuse_p.set_defaults(func=cmd_fuse)
 
     corr = sub.add_parser(
         "correlate", help="join two patrols' halves of an in-lab flow into one exchange (ARM-94)"

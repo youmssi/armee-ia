@@ -125,3 +125,47 @@ def format_correlation(result):
         f"  hq : {len(exchanges)} flux, {result['confirmed']} confirmés des deux bouts, "
         f"{result['half']} à une seule moitié"
     )
+
+
+def fuse(journal, flow_events, host):
+    """The fusion payoff (ARM-95): a confirmed flow raises the implant's partial fragments.
+
+    An implant cut off from command carries in fragments hq can only hold as partial (ARM-93).
+    When a flow seen from both ends (ARM-94) corroborates that the implant's host was really on
+    the wire, hq raises that host's partial fragments to confirmed — one coherent picture pieced
+    from two independent observations.
+
+    `host` is the machine the implant sits on. Pure: a reduction of the journal and the patrol
+    flow events."""
+    fragments = tag_fragments(journal)
+    partial = [f for f in fragments if f["quality"] == "partial"]
+    confirmed_live = [f for f in fragments if f["quality"] == "confirmed"]
+    exchanges = correlate(flow_events)["exchanges"]
+    corroborating = [x for x in exchanges if x["quality"] == "confirmed" and host in x["hosts"]]
+    corroborated = bool(corroborating)
+    lifted = len(partial) if corroborated else 0
+    return {
+        "host": host,
+        "corroborated": corroborated,
+        "corroborating_flows": len(corroborating),
+        "lifted": lifted,
+        "lifted_records": sum(f["haul"] for f in partial) if corroborated else 0,
+        "confirmed": len(confirmed_live) + lifted,
+        "partial": 0 if corroborated else len(partial),
+    }
+
+
+def format_fuse(result):
+    """One line on the fused picture after a correlated flow is applied."""
+    if result["lifted"] == 0 and result["partial"] == 0:
+        return "  hq : rien à relier."
+    if not result["corroborated"]:
+        return (
+            f"  hq : aucun flux ne corrobore {result['host']} — "
+            f"{result['partial']} fragments restent partiels."
+        )
+    return (
+        f"  hq : {result['lifted']} fragments partiels de {result['host']} relevés par "
+        f"{result['corroborating_flows']} flux confirmé(s) ({result['lifted_records']} "
+        f"enregistrements) — image ferme"
+    )
