@@ -76,6 +76,13 @@ side.
 Cost: **M→L**. The governance backbone; it keeps the human in control and the system deterministic,
 which also underpins the project's legitimacy.
 
+Realized so far: the lead story (ARM-75, **ADR-029**) built the deterministic gate core — an
+order-level scale grounded in the army's hierarchy (`OBSERVE < CONTAIN < MANEUVER < DOCTRINE`), an
+autonomy threshold (default `MANEUVER`), and a `may_run` rule where an escalated action waits for a
+**human** approval the AI can never give itself. This resolves the threshold-granularity open
+question below. Still open for follow-ups: the after-action report per decision (wire to hq's
+roll-up) and the console surface to review, approve, reject and set the threshold.
+
 ### Arc C — a capability registry, and new unit measures (ARM-76)
 
 Formalise "mastering a technique" as a pluggable operation — the motif the catalogue already is: a

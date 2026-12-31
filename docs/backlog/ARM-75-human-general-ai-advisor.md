@@ -25,12 +25,23 @@ or not. Autopilot up to an order level; above it, the human intervenes. Determin
 #### Acceptance
 
 - Red-first: an action above the threshold does not run until approved; below it, it runs and is
-  logged; every decision carries its report and its approver.
-- Deterministic: no action is taken on the AI's say-so above the threshold. Visual proof in the
-  console.
+  logged; every decision carries its approver.
+- Deterministic: no action is taken on the AI's say-so above the threshold.
 - Lead story ADR for the threshold's granularity; gates green.
 
-#### Scope / not yet
+#### Delivered (lead story — the governance backbone)
 
-- The AI drafts and advises; it does not approve or merge. The threshold model's exact levels are
-  decided in the lead story.
+- **ADR-029** resolves the open question: an **order-level** scale grounded in the army's
+  hierarchy (`OBSERVE < CONTAIN < MANEUVER < DOCTRINE`), with the **autonomy threshold** the first
+  level that needs a human (default `MANEUVER`).
+- **`bench/command.py`** — `route`, `draft`, `may_run`, `approve`, `reject`: a pure, deterministic
+  gate. A drafted proposal starts `pending`; an escalated action runs only once a **human**
+  approves (the machine ids `engine`/`ai`/`autopilot` are refused — the AI never approves its own
+  draft); the threshold is a parameter. Red-first in `tests/test_command.py`.
+
+#### Scope / not yet (follow-ups)
+
+- Wire the gate to **hq's roll-up** so each escalated decision carries its after-action report.
+- A **console surface** where the général reviews, approves, rejects, and sets the threshold, with
+  visual proof.
+- The AI drafts and advises; it does not approve or merge.
