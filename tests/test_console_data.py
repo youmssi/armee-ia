@@ -36,3 +36,18 @@ def test_the_snapshot_carries_the_whole_competency_state():
     assert camp["unit"] == "soldat" and camp["objective"] == "T1213"
     assert set(camp["gapsBefore"]) == {"T1090.001", "T1552.001", "T1213"}
     assert camp["gapsAfter"] == [] and camp["covered"] and camp["source"] == "search"
+
+
+def test_vanguard_covers_the_whole_catalogue_from_the_real_captures():
+    # ARM-64: vanguard's real captures (caldera pivot + decoy + tarpit) now demonstrate every
+    # posture, so its breadth-aware coverage (ARM-63) saturates, while reference — which fields no
+    # containment guard — still lacks D-COUPE-FEU and keeps headroom below 1.0.
+    snap = build_snapshot()
+    all_methods = {m["id"] for m in snap["defense"]}
+    grades = {g["tier"]: g for g in snap["defenseGrades"]}
+    vanguard_held = {mid for mid, v in grades["vanguard"]["scores"].items() if v > 0}
+    assert vanguard_held == all_methods  # every posture of the catalogue, fielded for real
+    assert grades["vanguard"]["coverage"] == 1.0
+    reference_held = {mid for mid, v in grades["reference"]["scores"].items() if v > 0}
+    assert "D-COUPE-FEU" not in reference_held
+    assert grades["reference"]["coverage"] < 1.0

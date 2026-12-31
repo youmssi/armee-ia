@@ -148,8 +148,9 @@ Each tier also carries one continuous **robustness** in `[0,1]`
 (`1 - mean(false_alert_rate)` — it eliminates false positives) and *coverage* (postures mastered
 over the **whole** catalogue, ARM-63 — it covers real attacks across the army's full posture set, so
 only a tier that fields every posture saturates it). Harmonic, so a tier can't win by being only
-clean or only aggressive: the no-defence tier is clean yet reads `0.00` because it covers nothing,
-and `reference` (5 of 6 postures) and `vanguard` (4 of 6) stay distinct and sub-`1.0` with room to
+clean or only aggressive: the no-defence tier is clean yet reads `0.00` because it covers nothing.
+`vanguard` fields all six postures on real captures (sensing + containment + decoy + tarpit, ARM-64)
+and saturates at `1.00`, while `reference` (5 of 6 — no containment guard) stays `0.91` with room to
 grow. It is a reporting figure; releases are still gated by the doctrine comparison, not by it.
 
 The exploration engine's third proposer is the reasoning tier: `python -m bench elite` has a local
