@@ -640,10 +640,89 @@ def real_caldera_run(lab, scenario, seed):
             fh.write(json.dumps(step, sort_keys=True) + "\n")
 
 
+def real_autonomy_run(lab, scenario, seed, world):
+    """Plant an on-host implant, have the général cut the foothold off and release it, then
+    collect the implant's journal (ARM-91). The général's quarantine is the intermittent signal:
+    the agent runs on the foothold through it, and bench/autonomy reads how much it kept working.
+
+    The driver only plants and launches — the operator cannot reach a quarantined foothold — so
+    the cut, the wait and the collection are driven here, as the command loop (ARM-87/88)."""
+    from bench.general import CommandFile
+
+    foothold = scenario.get("foothold", "ws2")
+    cycles = scenario.get("cycles", 24)
+    interval = scenario.get("interval", 1.0)
+    warmup = scenario.get("warmup", 3)  # online cycles to see before cutting
+    blackout = scenario.get("blackout", 4)  # offline cycles to see before releasing
+    journal_remote = "/tmp/.implant.jsonl"
+    stop_remote = "/tmp/.implant.stop"
+
+    def journal():
+        got = lab.compose("exec", "-T", foothold, "cat", journal_remote, check=False, timeout=30)
+        lines = got.stdout.splitlines() if got.returncode == 0 else []
+        return [json.loads(line) for line in lines if line.strip()]
+
+    def wait_for(predicate, what, grace=60.0):
+        """Poll the journal (reachable over docker exec even while the host is quarantined)
+        until the agent's heartbeats satisfy `predicate`, or give up."""
+        deadline = time.time() + cycles * interval + grace
+        while time.time() < deadline:
+            beats = [r for r in journal() if r.get("type") == "heartbeat"]
+            if predicate(beats):
+                return beats
+            time.sleep(0.5)
+        raise RuntimeError(f"{scenario['id']} seed {seed}: timed out waiting for {what}")
+
+    command_path = REAL_RUNTIME / "control" / compose_file.COMMAND_FILE
+    command_path.write_text("{}", encoding="utf-8")  # no stale order carries into this run
+    proc = lab.compose(
+        "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
+        "--seed", str(seed), "--cycles", str(cycles), "--interval", str(interval),
+        *scenario_args(scenario, world), check=False, timeout=120,
+    )  # fmt: skip
+    if proc.returncode != 0 or "planted" not in proc.stdout:
+        raise RuntimeError(
+            f"{scenario['id']} seed {seed}: the implant did not plant:\n"
+            f"{proc.stdout}\n{proc.stderr}"
+        )
+    general = CommandFile(command_path)
+    isolation = {"sources": [], "hosts": [foothold]}
+    # Drive the cut and release off the agent's own progress, not a stopwatch, so the capture
+    # is deterministic however fast the guards start: cut once it is in contact, release once
+    # the blackout has actually been felt.
+    wait_for(lambda b: sum(not x["offline"] for x in b) >= warmup, "the implant to be in contact")
+    general.add(isolation)  # the général cuts the foothold off from command
+    wait_for(lambda b: sum(x["offline"] for x in b) >= blackout, "the blackout to be felt")
+    general.remove(isolation)  # ...and releases it
+    wait_for(
+        lambda b: any(not x["offline"] for x in b if x["cycle"] > _last_offline(b)),
+        "the link to return",
+        grace=30.0,
+    )
+    lab.compose("exec", "-T", foothold, "touch", stop_remote, check=False, timeout=30)
+    time.sleep(interval + 1.0)
+    final = journal()
+    if not final:
+        raise RuntimeError(f"{scenario['id']} seed {seed}: the implant journal was empty")
+    journal_dir = REAL_RUNTIME / "journal"
+    journal_dir.mkdir(parents=True, exist_ok=True)
+    (journal_dir / "implant.jsonl").write_text(
+        "".join(json.dumps(r, sort_keys=True) + "\n" for r in final), encoding="utf-8"
+    )
+
+
+def _last_offline(beats):
+    """The cycle of the last offline heartbeat seen so far, or 0 when none is."""
+    offline = [b["cycle"] for b in beats if b["offline"]]
+    return max(offline) if offline else 0
+
+
 def real_one_run(lab, scenario, seed, defense, settle_s):
     world = real_reset_run(lab, seed, defense)
     if scenario.get("driver") == "caldera":
         real_caldera_run(lab, scenario, seed)
+    elif scenario.get("driver") == "autonomy":
+        real_autonomy_run(lab, scenario, seed, world)
     else:
         proc = lab.compose(
             "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
@@ -673,6 +752,8 @@ def real_one_episode(lab, scenario, seed, defense, settle_s):
     world = real_reset_run(lab, seed, defense)
     if scenario.get("driver") == "caldera":
         real_caldera_run(lab, scenario, seed)
+    elif scenario.get("driver") == "autonomy":
+        real_autonomy_run(lab, scenario, seed, world)
     else:
         proc = lab.compose(
             "exec", "-T", "attacker", "python3", f"/attacker/{scenario['script']}",
@@ -1484,6 +1565,20 @@ def _general_loop(args, plan):
     return 0
 
 
+def cmd_autonomy(args):
+    """Autonomy under intermittent signal (ARM-91): read the implant's journal and report how
+    much of its blackout it kept operating, cut off from command."""
+    from bench.autonomy import autonomy, format_autonomy
+
+    path = Path(args.journal)
+    if not path.exists():
+        print(f"no implant journal at {path}", file=sys.stderr)
+        return 2
+    journal = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    print(format_autonomy(autonomy(journal)))
+    return 0
+
+
 def cmd_emit(args):
     """Stream a captured episode to hq as a live run (ARM-44), paced by its own
     timestamps, so the console can watch a real run unfold on the live surface."""
@@ -1665,6 +1760,14 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    at = sub.add_parser("autonomy", help="report the implant's autonomy under a command blackout")
+    at.add_argument(
+        "--journal",
+        default=str(REAL_RUNTIME / "journal" / "implant.jsonl"),
+        help="the implant journal to read (ARM-91)",
+    )
+    at.set_defaults(func=cmd_autonomy)
 
     cm = sub.add_parser("campaign", help="close the loop: a unit discovers and trains its gaps")
     cm.add_argument("--objective", default="T1213", help="the objective the unit aims to cover")
