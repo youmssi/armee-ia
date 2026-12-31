@@ -73,4 +73,5 @@ starts only when its dependencies are merged.
 | [ARM-64](ARM-64-vanguard-full-breadth.md) | vanguard earns full breadth: decoy + tarpit captured on the real lab | 7 | done |
 | [ARM-65](ARM-65-graded-stolen-time.md) | distinguer des gains serrés: stolen time graded on its magnitude | 7 | done |
 | [ARM-66](ARM-66-beacon-sensing-posture.md) | the sentinel earns a seventh posture: beacon sensing, captured on the real Caldera lab | 7 | done |
-| [ARM-67](ARM-67-graded-isolation-speed.md) | distinguer les gains serrés sur le temps: isolation speed graded on the decisive pivot | 7 | in review |
+| [ARM-67](ARM-67-graded-isolation-speed.md) | distinguer les gains serrés sur le temps: isolation speed graded on the decisive pivot | 7 | done |
+| [ARM-68](ARM-68-worst-case-aggregation.md) | a tier must hold on every ground: worst-case aggregation replaces best-run | 7 | in review |

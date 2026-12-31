@@ -138,14 +138,17 @@ def test_tier_grading_only_counts_a_posture_where_its_measure_is_eligible():
     assert grades["reference"]["D-ALERTE"] == 1.0
 
 
-def test_tier_grading_takes_the_best_demonstrated_on_an_eligible_ground():
+def test_tier_grading_takes_the_worst_demonstrated_on_an_eligible_ground():
+    # ARM-68: a tier's proficiency on a posture is its WORST showing across the grounds that test
+    # it, not its best — a posture is mastered only if it holds on every ground. A tier that detects
+    # on one scenario but is blind on another has not mastered detection.
     cat = load_defense_catalogue()
     sm = {"a": {"detected"}, "b": {"detected"}}
     episodes = [
         {"defense": "t", "scenario": "a", "measures": {"detected": 0.0}},
         {"defense": "t", "scenario": "b", "measures": {"detected": 1.0}},
     ]
-    assert tier_competency(episodes, cat, sm)["t"]["D-ALERTE"] == 1.0
+    assert tier_competency(episodes, cat, sm)["t"]["D-ALERTE"] == 0.0
 
 
 def test_robustness_couples_clean_alerts_with_real_attack_coverage():

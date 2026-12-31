@@ -62,13 +62,6 @@ class DefenseCatalogue:
                 problems.append(f"{m['id']}: unknown layer {m['layer']!r}")
             if m["training_ground"] not in grounds:
                 problems.append(f"{m['id']}: unknown training ground {m['training_ground']!r}")
-            # A posture may name the only grounds where it is graded (ARM-67): a measure a scenario
-            # reports but on which the posture is not decisive is not counted there. Grounds may be
-            # synthetic or real scenarios, so they are validated against the whole set.
-            all_grounds = grounds | set(load_scenario_measures())
-            for g in m.get("grounds", []):
-                if g not in all_grounds:
-                    problems.append(f"{m['id']}: unknown ground {g!r}")
         return problems
 
 
@@ -121,8 +114,12 @@ def load_scenario_measures(*, synthetic=SCENARIOS_PATH, real=SCENARIOS_REAL_PATH
 
 def tier_competency(episodes, catalogue, scenario_measures):
     """Per defense tier, the proficiency demonstrated on each posture — counting a run only where
-    the posture's measure is eligible for that scenario, and taking the best demonstrated on an
-    eligible ground. `episodes` are dicts with keys defense, scenario, measures.
+    the posture's measure is eligible for that scenario, and taking the WORST demonstrated on an
+    eligible ground (ARM-68). A posture is mastered only if it holds on every ground that tests it:
+    a tier strong on an easy scenario but defeated on a hard one has not mastered the posture. This
+    worst-case rule also lets a posture be graded on every eligible ground without an easy one
+    masking a hard one, so no posture needs to name the grounds it is decisive on. `episodes` are
+    dicts with keys defense, scenario, measures.
     """
     collected = {}
     for ep in episodes:
@@ -130,18 +127,12 @@ def tier_competency(episodes, catalogue, scenario_measures):
         for m in catalogue.methods():
             if m["measure"] not in eligible:
                 continue
-            # A posture may be graded only on the grounds where it is decisive (ARM-67): a measure
-            # a scenario reports is not counted for that posture elsewhere. Isolation speed is only
-            # told apart on the stealthy pivot; on a noisy brute-force every tier isolates fast, so
-            # grading speed there would, under the best-run rule, hide the gap the pivot reveals.
-            if m.get("grounds") and ep["scenario"] not in m["grounds"]:
-                continue
             graded = _grade(m, ep["measures"].get(m["measure"]))
             if graded is None:
                 continue
             collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append(graded)
     return {
-        tier: {mid: max(vals) for mid, vals in postures.items()}
+        tier: {mid: min(vals) for mid, vals in postures.items()}
         for tier, postures in collected.items()
     }
 
