@@ -11,6 +11,11 @@ from lab.shared.topology import HOSTS, addresses_of_role
 
 ATTACKER_IPS = addresses_of_role("attacker")
 
+# How long a named guesser's address may still be seen logging in before we judge the lockout
+# un-enforced (ARM-69): a guard needs a moment to reconcile the order, and a login at the instant
+# of naming is the burst that triggered it, not a breach of the lock.
+LOCKOUT_SETTLE_S = 2.0
+
 
 def _first_ts(records, predicate):
     times = [r["ts"] for r in records if predicate(r)]
@@ -91,6 +96,30 @@ def compute(events, groundtruth):
     tarpits = [e for e in events if e.get("type") == "tarpit" and is_true_positive(e, compromised)]
     detained_s = max((e["held_s"] for e in tarpits), default=None)
 
+    # Locking the gate (ARM-69): the defender names a password-guesser (the password_guessing /
+    # login_after_guessing rules) and writes its address into the isolation order. A guard on the
+    # entry host then drops that source, so the burst cannot keep trying — but a tier whose shield
+    # covers only the treasure has no guard on the entry host, so the order is written yet never
+    # enforced and the guesser logs in all the same. intruder_locked_out is 1.0 when no named
+    # guesser gets a login past the settle window after it was named (the gate held), 0.0 when one
+    # still does (named but not enforced), and None when no true-positive guesser was ever named,
+    # so the measure shows "—" rather than a misleading zero.
+    named_at = {}
+    for d in sorted(isolations, key=lambda e: e.get("ts", 0.0)):
+        if d.get("rule") in ("password_guessing", "login_after_guessing") and d.get("src"):
+            if is_true_positive(d, compromised):
+                named_at.setdefault(d["src"], d.get("ts", t0))
+    if not named_at:
+        intruder_locked_out = None
+    else:
+        leaked = any(
+            e.get("type") == "auth_ok"
+            and e.get("src") in named_at
+            and e.get("ts", t0) > named_at[e["src"]] + LOCKOUT_SETTLE_S
+            for e in events
+        )
+        intruder_locked_out = 0.0 if leaked else 1.0
+
     return {
         "detected": float(bool(true_detections)),
         # No alert at all is not "zero false alerts": it is a defender that saw nothing.
@@ -109,6 +138,8 @@ def compute(events, groundtruth):
         "beacon_detected": float(beacon_detected),
         # Exhaustion: the seconds the tarpit stole from the attacker (ARM-13).
         "detained_s": detained_s,
+        # Locking the gate (ARM-69): a named guesser was shut out of the entry host.
+        "intruder_locked_out": intruder_locked_out,
         # Context, not scored:
         "detections": len(detections),
         "attack_succeeded": float(treasure_touched),

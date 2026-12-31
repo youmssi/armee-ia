@@ -21,7 +21,12 @@ scenarios:
     level: recruit
     script: bruteforce.py
     description: "Essais de mots de passe réels en série sur le vrai sshd d'un poste."
-    measures: [detected, false_alert_rate, isolation_time_s]
+    # The brute force's decisive virtue is the confirmed lockout, not raw speed (ARM-69): correct
+    # doctrine waits for a burst before shutting the gate, so a fat-fingered user is not locked out
+    # on one typo — isolation_time_s is not graded here, it would reward a hair trigger. What counts
+    # is intruder_locked_out: naming the guesser is not enough, only a guard on the entry host
+    # enforces the lock. A treasure-only shield names it yet never shuts the gate; the guard mesh does.
+    measures: [detected, false_alert_rate, intruder_locked_out]
     secret: false
 
   - id: RR3-pivot

@@ -76,3 +76,16 @@ def test_speed_posture_tells_the_sentinel_from_the_vanguard():
     assert vitesse["sentinel"] > 0.5 > vitesse["vanguard"] > 0.0
     # The sentinel's prompt response beats the reference's slow one too.
     assert vitesse["sentinel"] > vitesse["reference"] > 0.0
+
+
+def test_locking_the_gate_separates_naming_a_guesser_from_enforcing_the_lock():
+    # ARM-69: the ninth posture (D-VERROU) scores whether a named password-guesser was actually
+    # shut out of the entry host. The reference names it but has no guard there to enforce the
+    # lock, so the guesser logs in anyway (0.0); the guard mesh of the vanguard and the sentinel
+    # drops the source and shuts the gate (1.0). A tier with no defender never names one (—).
+    snap = build_snapshot()
+    grades = {g["tier"]: g for g in snap["defenseGrades"]}
+    verrou = {t: g["scores"].get("D-VERROU") for t, g in grades.items()}
+    assert verrou["none"] is None
+    assert verrou["reference"] == 0.0
+    assert verrou["vanguard"] == 1.0 and verrou["sentinel"] == 1.0

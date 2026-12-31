@@ -165,6 +165,52 @@ def test_detained_s_is_the_greatest_attacker_hold():
     assert metrics.compute([tarpit_event(USERS, 9.0)], truth)["detained_s"] is None
 
 
+def guesser_named(ts, src):
+    return {
+        "ts": ts,
+        "host": "defender",
+        "type": "isolation",
+        "rule": "password_guessing",
+        "src": src,
+    }
+
+
+def login(ts, src):
+    return {"ts": ts, "host": "ws2", "type": "auth_ok", "src": src}
+
+
+def test_a_named_guesser_that_logs_in_again_was_not_locked_out():
+    # ARM-69: the defender names a password-guesser, but with no guard on the entry host the
+    # order is never enforced — the attacker logs in long after it was named. The gate did not
+    # hold: intruder_locked_out is 0.0.
+    truth = [gt(100.0, "initial_access", host="ws2")]
+    events = [guesser_named(101.0, ATTACKER), login(140.0, ATTACKER)]
+    assert metrics.compute(events, truth)["intruder_locked_out"] == 0.0
+
+
+def test_a_named_guesser_shut_out_after_naming_was_locked_out():
+    # A guard on the entry host drops the named source; no later login gets through. The gate
+    # held: intruder_locked_out is 1.0. (A login at the moment of naming is the burst itself,
+    # not a breach of the lock, so only logins past the settle window count.)
+    truth = [gt(100.0, "initial_access", host="ws2")]
+    events = [login(101.0, ATTACKER), guesser_named(101.0, ATTACKER)]
+    assert metrics.compute(events, truth)["intruder_locked_out"] == 1.0
+
+
+def test_no_guesser_named_means_the_lock_posture_does_not_apply():
+    # Nothing named a guesser: the measure is "—", not a misleading zero.
+    truth = [gt(100.0, "initial_access", host="ws2")]
+    assert metrics.compute([login(140.0, ATTACKER)], truth)["intruder_locked_out"] is None
+
+
+def test_a_legitimate_user_named_by_mistake_does_not_count_as_a_lockout():
+    # The lock posture is about a real intruder: a flag on a legitimate source is not a true
+    # positive, so it neither credits nor faults the lock.
+    truth = [gt(100.0, "initial_access", host="ws2")]
+    events = [guesser_named(101.0, USERS), login(140.0, USERS)]
+    assert metrics.compute(events, truth)["intruder_locked_out"] is None
+
+
 def probe(target, reachable):
     return {"ts": 1.0, "host": "vanguard", "type": "containment_probe", "target": target,
             "reachable": reachable}  # fmt: skip

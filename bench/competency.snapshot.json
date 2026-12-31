@@ -215,6 +215,14 @@
       "measure": "isolation_time_s",
       "name": "Speed of response",
       "posture": "vitesse"
+    },
+    {
+      "doctrine": "once a password-guesser is named, the guard on the entry host shuts it out; naming without a guard to enforce it is no lock",
+      "id": "D-VERROU",
+      "layer": "host",
+      "measure": "intruder_locked_out",
+      "name": "Locking the gate",
+      "posture": "verrou"
     }
   ],
   "defenseGrades": [
@@ -232,22 +240,23 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.22,
-      "robustness": 0.361,
+      "coverage": 0.206,
+      "robustness": 0.341,
       "scores": {
         "D-ALERTE": 0.0,
         "D-CHASSE": 0.0,
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
         "D-TRESOR": 0.0,
-        "D-VITESSE": 0.248
+        "D-VERROU": 0.0,
+        "D-VITESSE": 0.339
       },
       "tier": "reference"
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.927,
-      "robustness": 0.962,
+      "coverage": 0.935,
+      "robustness": 0.967,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -256,14 +265,15 @@
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0,
+        "D-VERROU": 1.0,
         "D-VITESSE": 0.906
       },
       "tier": "sentinel"
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.7,
-      "robustness": 0.824,
+      "coverage": 0.734,
+      "robustness": 0.846,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -272,6 +282,7 @@
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0,
+        "D-VERROU": 1.0,
         "D-VITESSE": 0.091
       },
       "tier": "vanguard"
