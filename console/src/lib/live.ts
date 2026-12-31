@@ -188,6 +188,96 @@ export function useHqFleet(
   return { fleet, ok };
 }
 
+/** One proposal on the général's board, from GET /v1/command — mirrors hq's CommandProposal.
+ * Unlike the snapshot's proposals, each carries an `id` hq decides against (ARM-82). */
+export interface HqProposal {
+  id: string;
+  action: string;
+  level: string;
+  rationale: string;
+  route: string;
+  state: string;
+  approver: string;
+  scenario: string;
+  tier: string;
+  note?: string;
+}
+
+/** The général's board, from GET /v1/command — mirrors hq's CommandBoard. */
+export interface HqCommandBoard {
+  threshold: string;
+  proposals: HqProposal[];
+  autopilot: number;
+  awaiting: number;
+}
+
+export type CommandFetcher = (url: string) => Promise<HqCommandBoard>;
+
+/** The default fetcher for the live board, over hq's HTTP API. */
+export const defaultCommandFetcher: CommandFetcher = async (url) => {
+  const res = await fetch(`${url.replace(/\/$/, "")}/v1/command`);
+  if (!res.ok) throw new Error(`hq ${res.status}`);
+  return (await res.json()) as HqCommandBoard;
+};
+
+export type DecisionPoster = (
+  url: string,
+  id: string,
+  decision: "approve" | "reject",
+  approver: string,
+  note?: string,
+) => Promise<HqProposal>;
+
+/** Record a human général's decision on an escalated proposal (ARM-82): POST to hq. */
+export const defaultDecisionPoster: DecisionPoster = async (url, id, decision, approver, note) => {
+  const base = url.replace(/\/$/, "");
+  const res = await fetch(`${base}/v1/command/${encodeURIComponent(id)}/${decision}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ approver, note: note ?? "" }),
+  });
+  if (!res.ok) throw new Error(`hq ${res.status}`);
+  return (await res.json()) as HqProposal;
+};
+
+/** Poll hq for the général's board. Returns it (or null) and whether hq answered. Bumping
+ * `reloadKey` refetches at once, so a just-recorded decision shows without waiting a tick. The
+ * fetcher is injectable so the desk is tested without a network. */
+export function useHqCommand(
+  url: string | null,
+  opts?: { intervalMs?: number; fetcher?: CommandFetcher; reloadKey?: number },
+): { board: HqCommandBoard | null; ok: boolean } {
+  const intervalMs = opts?.intervalMs ?? 2000;
+  const fetcher = opts?.fetcher ?? defaultCommandFetcher;
+  const reloadKey = opts?.reloadKey ?? 0;
+  const [board, setBoard] = useState<HqCommandBoard | null>(null);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    const tick = async () => {
+      try {
+        const b = await fetcher(url);
+        if (alive) {
+          setBoard(b);
+          setOk(true);
+        }
+      } catch {
+        if (alive) setOk(false);
+      }
+    };
+    void tick();
+    const handle = setInterval(() => void tick(), intervalMs);
+    return () => {
+      alive = false;
+      clearInterval(handle);
+    };
+  }, [url, intervalMs, fetcher, reloadKey]);
+
+  return { board, ok };
+}
+
 /** One streamed record — a telemetry event or an attack_step ground-truth row. */
 export type RunRecord = Record<string, unknown> & { ts?: number; type?: string };
 

@@ -1,8 +1,9 @@
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { ApprovalDesk } from "@/components/ApprovalDesk";
 import type { CommandBoard } from "@/lib/competency";
+import type { HqCommandBoard } from "@/lib/live";
 
 function board(partial: Partial<CommandBoard> = {}): CommandBoard {
   return {
@@ -56,5 +57,49 @@ describe("ApprovalDesk", () => {
   it("has an empty state when there is no board", () => {
     const { getByText } = render(<ApprovalDesk board={null} />);
     expect(getByText(/Aucune décision/)).toBeTruthy();
+  });
+
+  it("shows no decision buttons when hq is absent (read-only fallback)", () => {
+    const { queryByText } = render(<ApprovalDesk board={board()} />);
+    expect(queryByText("Approuver")).toBeNull();
+    expect(queryByText("Rejeter")).toBeNull();
+  });
+
+  it("lets the général approve an escalated proposal, sending the decision to hq", async () => {
+    const liveBoard: HqCommandBoard = {
+      threshold: "MANEUVER",
+      autopilot: 0,
+      awaiting: 1,
+      proposals: [
+        {
+          id: "c2",
+          action: "Isoler la zone compromise",
+          level: "MANEUVER",
+          rationale: "R3-pivot : l'intrus a percé",
+          route: "escalate",
+          state: "pending",
+          approver: "",
+          scenario: "R3-pivot",
+          tier: "none",
+        },
+      ],
+    };
+    const fetcher = vi.fn().mockResolvedValue(liveBoard);
+    const poster = vi
+      .fn()
+      .mockResolvedValue({ ...liveBoard.proposals[0], state: "approved", approver: "general-console" });
+
+    const { findByText } = render(
+      <ApprovalDesk board={null} hqUrl="http://hq" fetcher={fetcher} poster={poster} />,
+    );
+
+    // The live board arrives from hq, so the général's buttons appear.
+    const approve = await findByText("Approuver");
+    fireEvent.click(approve);
+
+    // The decision goes to hq as a human approval (never a machine id).
+    await waitFor(() =>
+      expect(poster).toHaveBeenCalledWith("http://hq", "c2", "approve", "general-console"),
+    );
   });
 });

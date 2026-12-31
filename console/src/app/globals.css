@@ -298,6 +298,50 @@ table.runs a:hover {
   color: #ffc98a;
 }
 
+.cmd-state.no {
+  color: #ff9a9a;
+}
+
+.cmd-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cmd-actions button {
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cmd-actions button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.btn-approve {
+  background: #163a2a;
+  border-color: #2f7d58 !important;
+  color: #9af5c4;
+}
+
+.btn-reject {
+  background: #3a1a1a;
+  border-color: #7d3030 !important;
+  color: #ff9a9a;
+}
+
+.cmd-live {
+  color: #9af5c4;
+}
+
+.cmd-offline {
+  color: #8ea2c0;
+}
+
 .back {
   color: #8ea2c0;
   font-size: 13px;
