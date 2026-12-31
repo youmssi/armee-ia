@@ -66,3 +66,14 @@ def test_the_committed_real_capture_carries_its_blackout_haul_out():
     assert result["carried"] > 0
     assert result["carried"] == result["gathered_offline"]  # it dropped nothing
     assert result["capacity"] == result["carried"]
+
+
+def test_the_committed_tethered_capture_carried_nothing():
+    # The contrast (ARM-97): a dormant tethered implant gathered nothing while cut off, so it
+    # carried nothing — capacity 0, against the autonomous capture's full haul.
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "captures" / "real-vanguard-RR7b-tethered.jsonl"
+    journal = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    assert information_capacity(journal)["capacity"] == 0
