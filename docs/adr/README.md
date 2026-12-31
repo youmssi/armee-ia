@@ -37,3 +37,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [029](029-command-autonomy-gate.md) | The command autonomy gate — human-on-the-loop, deterministic order levels | accepted |
 | [030](030-terminal-general.md) | The terminal général — the command loop of Arc B, in a terminal | accepted |
 | [031](031-general-orders-reach-the-guards.md) | The général's orders reach the guards through a command file | accepted |
+| [032](032-intel-fusion-confidence.md) | A reconstituted fragment is tagged by confidence, rule-based first | accepted |
