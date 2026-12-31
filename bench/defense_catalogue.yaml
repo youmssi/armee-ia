@@ -65,3 +65,12 @@ methods:
     budget: 10
     training_ground: R1-scan
     doctrine: the tarpit detains the scanner and steals its time; the more stolen, the better
+
+  - id: D-CIEL
+    name: Beacon sensing
+    posture: ciel
+    layer: network
+    measure: beacon_detected
+    grade: ratio
+    training_ground: R3-pivot
+    doctrine: the patrol hears the foothold call home and names the implant's channel

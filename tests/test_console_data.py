@@ -38,18 +38,23 @@ def test_the_snapshot_carries_the_whole_competency_state():
     assert camp["gapsAfter"] == [] and camp["covered"] and camp["source"] == "search"
 
 
-def test_vanguard_covers_the_whole_catalogue_from_the_real_captures():
-    # ARM-64: vanguard's real captures (caldera pivot + decoy + tarpit) now demonstrate every
-    # posture, so its breadth-aware coverage (ARM-63) saturates, while reference — which fields no
-    # containment guard — still lacks D-COUPE-FEU and keeps headroom below 1.0.
+def test_the_sentinel_alone_fields_the_whole_catalogue_including_beacon_sensing():
+    # ARM-66: beacon sensing (D-CIEL) is a seventh posture. Only the sentinel runs the patrol, so
+    # it alone hears the implant call home on the real captures and covers the whole catalogue;
+    # vanguard fields every posture but that one, and reference also lacks containment.
     snap = build_snapshot()
     all_methods = {m["id"] for m in snap["defense"]}
     grades = {g["tier"]: g for g in snap["defenseGrades"]}
-    vanguard_held = {mid for mid, v in grades["vanguard"]["scores"].items() if v > 0}
-    assert vanguard_held == all_methods  # every posture of the catalogue, fielded for real
-    reference_held = {mid for mid, v in grades["reference"]["scores"].items() if v > 0}
-    assert "D-COUPE-FEU" not in reference_held
-    # vanguard fields more postures than reference, so it covers more and is the more robust tier
-    # (its one sub-1.0 posture is exhaustion, graded on magnitude since ARM-65).
-    assert grades["vanguard"]["coverage"] > grades["reference"]["coverage"]
-    assert grades["vanguard"]["robustness"] > grades["reference"]["robustness"] > 0.0
+    held = {t: {mid for mid, v in g["scores"].items() if v > 0} for t, g in grades.items()}
+    # The sentinel is the only tier that senses the beacon, and it covers everything.
+    assert held["sentinel"] == all_methods
+    assert "D-CIEL" not in held["vanguard"] and "D-CIEL" not in held["reference"]
+    # vanguard still fields every other posture; reference also lacks containment.
+    assert held["vanguard"] == all_methods - {"D-CIEL"}
+    assert "D-COUPE-FEU" not in held["reference"]
+    # Breadth widens with each tier, so coverage and robustness rise none < reference < vanguard
+    # < sentinel — the catalogue grew, so no tier below the sentinel saturates (headroom reopens).
+    cov = {t: g["coverage"] for t, g in grades.items()}
+    rob = {t: g["robustness"] for t, g in grades.items()}
+    assert cov["sentinel"] > cov["vanguard"] > cov["reference"] > 0.0
+    assert rob["sentinel"] > rob["vanguard"] > rob["reference"] > 0.0

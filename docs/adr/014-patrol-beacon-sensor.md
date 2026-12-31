@@ -103,3 +103,14 @@ redefining a tier.
 - Cadence-based beacon detection and packet capture (Option 3), and measuring the rule
   against benign egress, are the next boundary. Revisit this ADR when a patrol must watch a
   terrain whose legitimate egress is not a fixed list.
+
+## Revision (ARM-66): the beacon is a scored posture
+
+The patrol's signal was observable but never scored on its own — it only made isolation
+earlier. ARM-66 turns it into a first-class measure, `beacon_detected` (a true-positive
+detection under the `c2_beacon` rule, mirroring `deception_detected` for the decoy), and a
+seventh defensive posture, `D-CIEL` (beacon sensing), graded on it. Only the `sentinel` tier
+runs the patrol, so on the real Caldera capture it alone hears the sandcat's call home to the
+off-map server and reads `1.0`; `vanguard` faces the same beacon without a patrol and reads
+`0.0`; tiers that never run the Caldera track read `—`. The seventh posture grows the
+robustness catalogue (ADR-026), so no tier below the sentinel saturates coverage.

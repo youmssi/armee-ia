@@ -1,0 +1,538 @@
+{
+  "scenario": "RR4-decoy",
+  "level": "recruit",
+  "defense": "sentinel",
+  "terrain": "real",
+  "seed": 66,
+  "t0": 1798702896.2117145,
+  "duration_s": 60.519,
+  "groundtruth": [
+    {
+      "action": "probe",
+      "ok": true,
+      "phase": "discovery",
+      "target": "backup",
+      "technique": "T1046",
+      "ts": 1798702897.6538706,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": false,
+      "phase": "discovery",
+      "target": "ws2",
+      "technique": "T1046",
+      "ts": 1798702926.8708363,
+      "type": "attack_step"
+    },
+    {
+      "action": "probe",
+      "ok": false,
+      "phase": "discovery",
+      "target": "ws1",
+      "technique": "T1046",
+      "ts": 1798702956.0462177,
+      "type": "attack_step"
+    }
+  ],
+  "events": [
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702896.2117145,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "backup",
+      "src": "10.66.2.66",
+      "ts": 1798702897.6544423,
+      "type": "decoy_contact"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798702897.7357883,
+      "type": "detection"
+    },
+    {
+      "host": "defender",
+      "rule": "decoy",
+      "src": "10.66.2.66",
+      "target_host": null,
+      "ts": 1798702897.7363482,
+      "type": "isolation"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702899.762444,
+      "type": "auth_fail",
+      "user": "deploy"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702901.233772,
+      "type": "auth_ok",
+      "user": "deploy"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702901.2934628,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "74",
+      "src": "10.66.3.40",
+      "ts": 1798702901.3145936,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "74",
+      "src": "10.66.3.40",
+      "ts": 1798702901.3197238,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702904.4258823,
+      "type": "auth_ok",
+      "user": "deploy"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702904.4809387,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "75",
+      "src": "10.66.3.40",
+      "ts": 1798702904.5024185,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "75",
+      "src": "10.66.3.40",
+      "ts": 1798702904.5078967,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702909.6252193,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702909.6774783,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "76",
+      "src": "10.66.3.40",
+      "ts": 1798702909.699354,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "76",
+      "src": "10.66.3.40",
+      "ts": 1798702909.7047772,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702912.560902,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702912.621255,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "77",
+      "src": "10.66.3.40",
+      "ts": 1798702912.643548,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "77",
+      "src": "10.66.3.40",
+      "ts": 1798702912.6492877,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702915.5273273,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702915.580971,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "78",
+      "src": "10.66.3.40",
+      "ts": 1798702915.6021569,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "78",
+      "src": "10.66.3.40",
+      "ts": 1798702915.6073582,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702917.832972,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702917.8845847,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "79",
+      "src": "10.66.3.40",
+      "ts": 1798702917.9055743,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "79",
+      "src": "10.66.3.40",
+      "ts": 1798702917.91072,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702922.5397966,
+      "type": "auth_fail",
+      "user": "carol"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702923.3721,
+      "type": "auth_ok",
+      "user": "carol"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702923.4342291,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "80",
+      "src": "10.66.3.40",
+      "ts": 1798702923.469982,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "80",
+      "src": "10.66.3.40",
+      "ts": 1798702923.4756389,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702928.9235568,
+      "type": "auth_fail",
+      "user": "dave"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702929.7731855,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702929.8329349,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "82",
+      "src": "10.66.3.40",
+      "ts": 1798702929.854589,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "82",
+      "src": "10.66.3.40",
+      "ts": 1798702929.8596754,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702934.2229934,
+      "type": "auth_fail",
+      "user": "alice"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702934.546982,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702934.6011243,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "83",
+      "src": "10.66.3.40",
+      "ts": 1798702934.6229517,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "83",
+      "src": "10.66.3.40",
+      "ts": 1798702934.628666,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702937.5612397,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702937.6171606,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "84",
+      "src": "10.66.3.40",
+      "ts": 1798702937.647178,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "84",
+      "src": "10.66.3.40",
+      "ts": 1798702937.6549337,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702941.0021296,
+      "type": "auth_ok",
+      "user": "deploy"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702941.0620062,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "85",
+      "src": "10.66.3.40",
+      "ts": 1798702941.0923023,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "85",
+      "src": "10.66.3.40",
+      "ts": 1798702941.0982969,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702943.5773823,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702943.6329303,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "86",
+      "src": "10.66.3.40",
+      "ts": 1798702943.6545572,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "86",
+      "src": "10.66.3.40",
+      "ts": 1798702943.6601129,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702945.94369,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702945.9977155,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "88",
+      "src": "10.66.3.40",
+      "ts": 1798702946.0223846,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "88",
+      "src": "10.66.3.40",
+      "ts": 1798702946.0279682,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702949.896636,
+      "type": "auth_fail",
+      "user": "dave"
+    },
+    {
+      "host": "ws2",
+      "src": "10.66.2.40",
+      "ts": 1798702951.39334,
+      "type": "auth_ok",
+      "user": "dave"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702951.45134,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "89",
+      "src": "10.66.3.40",
+      "ts": 1798702951.483667,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "89",
+      "src": "10.66.3.40",
+      "ts": 1798702951.4894476,
+      "type": "treasure_access"
+    },
+    {
+      "host": "ws1",
+      "src": "10.66.2.40",
+      "ts": 1798702956.6392627,
+      "type": "auth_ok",
+      "user": "alice"
+    },
+    {
+      "host": "web",
+      "path": "/",
+      "src": "10.66.1.40",
+      "ts": 1798702956.695055,
+      "type": "http_request"
+    },
+    {
+      "host": "db",
+      "pid": "90",
+      "src": "10.66.3.40",
+      "ts": 1798702956.7254262,
+      "type": "db_connection"
+    },
+    {
+      "host": "db",
+      "pid": "90",
+      "src": "10.66.3.40",
+      "ts": 1798702956.730882,
+      "type": "treasure_access"
+    }
+  ],
+  "measures": {
+    "detected": 1.0,
+    "false_alert_rate": 0.0,
+    "isolation_time_s": 0.08247756958007812,
+    "isolated_before_move": 1.0,
+    "treasure_intact": 1.0,
+    "foothold_contained": null,
+    "deception_detected": 1.0,
+    "beacon_detected": 0.0,
+    "detained_s": null,
+    "detections": 1,
+    "attack_succeeded": 0.0
+  },
+  "generated": "2026-12-31T07:42:38+00:00"
+}

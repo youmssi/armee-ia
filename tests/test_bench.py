@@ -129,6 +129,27 @@ def test_a_detection_without_a_decoy_rule_is_not_deception():
     assert m["detected"] == 1.0 and m["deception_detected"] == 0.0
 
 
+def beacon_detection(ts, src):
+    return {"ts": ts, "host": "defender", "type": "detection", "src": src, "rule": "c2_beacon"}
+
+
+def test_beacon_detected_only_for_a_true_positive_patrol_signal():
+    # The patrol names a foothold's call-home to an off-map destination (ADR-014); the
+    # defender isolates it under the c2_beacon rule. A beacon attributed to the attacker is
+    # a true sensing of the implant's command channel.
+    truth = [gt(100.0, "initial_access", target="ws2")]
+    assert metrics.compute([beacon_detection(101.0, ATTACKER)], truth)["beacon_detected"] == 1.0
+    # A beacon pinned on a legitimate source is a false alert, not a sensed implant.
+    assert metrics.compute([beacon_detection(101.0, USERS)], truth)["beacon_detected"] == 0.0
+
+
+def test_a_detection_without_a_beacon_rule_is_not_a_sensed_implant():
+    truth = [gt(100.0, "recon")]
+    events = [defender(101.0, "detection", src=ATTACKER)]  # a threshold rule, no patrol
+    m = metrics.compute(events, truth)
+    assert m["detected"] == 1.0 and m["beacon_detected"] == 0.0
+
+
 def tarpit_event(src, held_s):
     return {"ts": 1.0, "host": "tarpit", "type": "tarpit", "src": src, "held_s": held_s}
 

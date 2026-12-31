@@ -96,3 +96,14 @@ longer. This re-opens headroom on the exhaustion axis: `vanguard` reads `0.96` a
 
 `ratio` and `held` are unchanged; `scaled` is opt-in per method via the `budget` field, and
 `check_integrity` requires a numeric budget wherever it is used.
+
+## Revision (ARM-66): a seventh posture grows the catalogue, and the sentinel is graded
+
+Beacon sensing (`D-CIEL`, ADR-014) becomes the seventh posture, which widens the breadth
+denominator (ARM-63) from six to seven. Because coverage is breadth over the *whole*
+catalogue, adding a posture no tier below the sentinel fields re-opens headroom for every
+tier: `reference` reads `coverage 0.65 / robustness 0.78`, `vanguard` `0.79 / 0.88`, and the
+newly graded `sentinel` — the only tier that runs the patrol — `0.93 / 0.96`, none saturating.
+The sentinel enters the table as the breadth leader (all seven postures on real captures); the
+ordering none < reference < vanguard < sentinel holds on both axes, the metric still rewarding
+a broader army over a narrower one.

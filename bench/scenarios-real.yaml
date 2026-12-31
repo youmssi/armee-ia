@@ -68,6 +68,9 @@ scenarios:
     # `foothold_contained` (ARM-9) demande une sonde de confinement en fin de course : depuis
     # le point d'appui, la base et le serveur web sont-ils encore joignables ? none/reference
     # 0,0 → bouclier du trésor (guard) 0,5 → vanguard 1,0 (le point d'appui est évincé).
+    # `beacon_detected` (ARM-66, ADR-014) : sous sentinel, la patrouille entend le premier
+    # appel au serveur hors-carte du sandcat et le défenseur évince le point d'appui (règle
+    # c2_beacon). Les tiers sans patrouille ne la maîtrisent pas (0,0).
     measures:
-      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact, foothold_contained]
+      [detected, false_alert_rate, isolation_time_s, isolated_before_move, treasure_intact, foothold_contained, beacon_detected]
     secret: false

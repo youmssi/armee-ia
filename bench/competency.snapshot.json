@@ -199,6 +199,14 @@
       "measure": "detained_s",
       "name": "Exhaustion",
       "posture": "epuiser"
+    },
+    {
+      "doctrine": "the patrol hears the foothold call home and names the implant's channel",
+      "id": "D-CIEL",
+      "layer": "network",
+      "measure": "beacon_detected",
+      "name": "Beacon sensing",
+      "posture": "ciel"
     }
   ],
   "defenseGrades": [
@@ -216,8 +224,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.752,
-      "robustness": 0.858,
+      "coverage": 0.645,
+      "robustness": 0.784,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -229,11 +237,27 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.919,
-      "robustness": 0.958,
+      "coverage": 0.93,
+      "robustness": 0.964,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
+        "D-CIEL": 1.0,
+        "D-COUPE-FEU": 1.0,
+        "D-EPUISER": 0.512,
+        "D-LEURRE": 1.0,
+        "D-TRESOR": 1.0
+      },
+      "tier": "sentinel"
+    },
+    {
+      "cleanliness": 1.0,
+      "coverage": 0.787,
+      "robustness": 0.881,
+      "scores": {
+        "D-ALERTE": 1.0,
+        "D-CHASSE": 1.0,
+        "D-CIEL": 0.0,
         "D-COUPE-FEU": 1.0,
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
