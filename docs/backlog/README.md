@@ -105,3 +105,10 @@ starts only when its dependencies are merged.
 | [ARM-98](ARM-98-console-measures.md) | the implant's autonomy and capacity shown on the console beside the fused picture | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |
+| [ARM-99](ARM-99-autonomy-decision-function.md) | the autonomy gate decides from an order's effect: blast radius, reversibility, intel confidence; the level is a cap (ADR-034) | 8 | planned |
+| [ARM-100](ARM-100-measure-distributions.md) | a validation suite: every unit measure played over many episodes, reported as a distribution with its spread | 8 | planned |
+| [ARM-101](ARM-101-attacker-diversity.md) | a varied, parametric attacker, so the archetype is read from what the defence saw, not from the attacker's own label | 8 | planned |
+| [ARM-102](ARM-102-realistic-link-loss.md) | realistic link loss: a partial, intermittent, one-way link, not only a clean cut and release | 8 | planned |
+| [ARM-103](ARM-103-guard-target-state.md) | the guards converge on a reconciled target state, and a guard that comes back resynchronises | 8 | planned |
+| [ARM-104](ARM-104-fusion-source-weighting.md) | fusion weighs its sources: independent corroboration, contradictions kept, one planted feed cannot firm the picture | 8 | planned |
+| [ARM-105](ARM-105-negative-and-false-positive-tests.md) | negative tests: an innocent host isolated, a false picture firmed, a harmful order offered, and what each mistake costs | 8 | planned |

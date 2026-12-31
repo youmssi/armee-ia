@@ -34,8 +34,9 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [026](026-robustness-score.md) | A defender's robustness is cleanliness x coverage | accepted |
 | [027](027-adversary-strategy-chain.md) | The adversary is a chain of strategies, simplest first | accepted |
 | [028](028-next-arcs-lateral-command-capabilities-intel.md) | Four next arcs — lateral movement, human command, a capability registry, and intelligence fusion | proposed |
-| [029](029-command-autonomy-gate.md) | The command autonomy gate — human-on-the-loop, deterministic order levels | accepted |
+| [029](029-command-autonomy-gate.md) | The command autonomy gate — human-on-the-loop, deterministic order levels | superseded by ADR-034 (the scalar threshold; the order levels and the approval rule carry over) |
 | [030](030-terminal-general.md) | The terminal général — the command loop of Arc B, in a terminal | accepted |
 | [031](031-general-orders-reach-the-guards.md) | The général's orders reach the guards through a command file | accepted |
 | [032](032-intel-fusion-confidence.md) | A reconstituted fragment is tagged by confidence, rule-based first | accepted |
 | [033](033-patrol-flow-correlation.md) | The patrol senses in-lab flows from both ends, and hq correlates them | accepted |
+| [034](034-autonomy-gate-decision-function.md) | The autonomy gate decides from an order's effect — blast radius, reversibility, intel confidence; the level is a cap | accepted |
