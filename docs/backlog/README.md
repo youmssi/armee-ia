@@ -83,6 +83,7 @@ starts only when its dependencies are merged.
 | [ARM-74](ARM-74-liaison-and-implant.md) | the liaison between two devices: the bridge the pivot rides, from the real topology (Arc A step 1) | 8 | done |
 | [ARM-78](ARM-78-passive-spy.md) | the passive spy: an implant that lands quietly and only beacons, caught on the real lab by the patrol alone (Arc A step 2) | 8 | done |
 | [ARM-79](ARM-79-implant-archetype.md) | spy or soldier: name the implant archetype from its footprint and badge it in the console (Arc A step 3, closes the arc) | 8 | done |
+| [ARM-80](ARM-80-handoff-overview.md) | handoff overview: a single entry point to resume the project with full context (cap, roadmap, decisions, playbook, resources) | 8 | done |
 | [ARM-75](ARM-75-human-general-ai-advisor.md) | a human général assisted by the AI, with an autonomy/approval gate | 8 | planned |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |
