@@ -1262,3 +1262,22 @@ ol.log .when {
 .verdict.bad {
   color: #ff5468;
 }
+
+/* hq's fused intelligence picture (ARM-96) */
+.fusion-row {
+  margin-top: 0.75rem;
+}
+.fusion-row h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+.fusion-row ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+.fusion-row [data-quality="confirmed"] {
+  color: var(--ok, #2e7d32);
+}
+.fusion-row [data-quality="half"] {
+  color: var(--warn, #b26a00);
+}

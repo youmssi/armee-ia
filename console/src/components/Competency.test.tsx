@@ -97,6 +97,7 @@ const SNAPSHOT: CompetencySnapshot = {
     { technique: "T1213", name: "Exfiltrer le trésor (la base)" },
   ],
   command: null,
+  fusion: null,
 };
 
 describe("Competency", () => {

@@ -100,5 +100,6 @@ starts only when its dependencies are merged.
 | [ARM-93](ARM-93-confidence-tagging.md) | intelligence fusion step one: a fragment carried in from a blackout is held as partial, not fact (Arc D) | 8 | done |
 | [ARM-94](ARM-94-flow-correlation.md) | the patrol hears both ends of an in-lab flow, hq joins the two halves into one confirmed exchange (Arc D) | 8 | done |
 | [ARM-95](ARM-95-fuse-confidence.md) | the fusion payoff: a flow seen from both ends raises the fragments an implant carried in from a blackout (Arc D) | 8 | done |
+| [ARM-96](ARM-96-console-fusion.md) | hq's fused picture on the console: firm against partial, and what a flow raised (Arc D) | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |

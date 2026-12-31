@@ -16,6 +16,7 @@ from bench.defense import (
 )
 from bench.escalation import assault, load_roster
 from bench.explore import explore, explore_plans, plan_reaches, required_methods
+from bench.fusion import correlate, fuse, reconstitute
 from bench.promote import read_playbook
 
 HERE = CATALOGUE_PATH.parent
@@ -23,6 +24,7 @@ PLAYBOOK_PATH = HERE / "playbooks.yaml"
 ROSTER_PATH = HERE / "roster.yaml"
 SNAPSHOT_PATH = HERE / "competency.snapshot.json"
 EPISODES_DIR = HERE.parent / "episodes"
+CAPTURES_DIR = HERE.parent / "captures"
 
 
 def _load_episode_measures(episodes_dir=EPISODES_DIR):
@@ -154,6 +156,24 @@ def _adversary_tail():
     ]
 
 
+def _build_fusion(host="ws2"):
+    """hq's fused intelligence picture from the committed real captures (ARM-93/94/95): the
+    implant's reconstituted fragments, the correlated flows, and the firm picture after a
+    confirmed flow raises the partial fragments. None when a capture is missing."""
+    journal_path = CAPTURES_DIR / "real-vanguard-RR7-autonomy.jsonl"
+    flows_path = CAPTURES_DIR / "real-sentinel-flow.jsonl"
+    if not journal_path.exists() or not flows_path.exists():
+        return None
+    journal = [json.loads(x) for x in journal_path.read_text(encoding="utf-8").splitlines() if x]
+    flows = [json.loads(x) for x in flows_path.read_text(encoding="utf-8").splitlines() if x]
+    return {
+        "host": host,
+        "reconstitute": reconstitute(journal),
+        "correlate": correlate(flows),
+        "fuse": fuse(journal, flows, host),
+    }
+
+
 def build_snapshot(*, objective="T1213"):
     """The whole competency state the console renders, computed from the doctrine files."""
     cat = load_catalogue()
@@ -214,6 +234,7 @@ def build_snapshot(*, objective="T1213"):
         "exploration": _build_exploration(cat, names, objective=objective),
         "campaign": _build_campaign(cat, names, objective=objective),
         "command": command_board(_load_episode_measures(), read_playbook(PLAYBOOK_PATH)),
+        "fusion": _build_fusion(),
     }
 
 
