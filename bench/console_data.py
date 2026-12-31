@@ -6,6 +6,8 @@ discipline as the lab's topology.json.
 
 import json
 
+from bench.autonomy import autonomy, grade_autonomy
+from bench.capacity import grade_capacity, information_capacity
 from bench.catalogue import CATALOGUE_PATH, load_catalogue
 from bench.command_board import command_board
 from bench.defense import (
@@ -166,8 +168,17 @@ def _build_fusion(host="ws2"):
         return None
     journal = [json.loads(x) for x in journal_path.read_text(encoding="utf-8").splitlines() if x]
     flows = [json.loads(x) for x in flows_path.read_text(encoding="utf-8").splitlines() if x]
+    auto = autonomy(journal)
+    cap = information_capacity(journal)
+    capacity_budget = 50.0
     return {
         "host": host,
+        "autonomy": {**auto, "grade": grade_autonomy(auto["autonomy"])},
+        "capacity": {
+            **cap,
+            "budget": capacity_budget,
+            "grade": grade_capacity(cap["capacity"], budget=capacity_budget),
+        },
         "reconstitute": reconstitute(journal),
         "correlate": correlate(flows),
         "fuse": fuse(journal, flows, host),
