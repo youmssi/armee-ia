@@ -66,7 +66,7 @@ def load_defense_catalogue(path=DEFENSE_CATALOGUE_PATH):
     return DefenseCatalogue(data["methods"])
 
 
-def _grade(method, value):
+def grade(method, value):
     """Map a raw measure value to a 0..1 proficiency per the method's grade."""
     if value is None:
         return None
@@ -90,7 +90,7 @@ def defender_competency(measures, catalogue):
     A method whose measure the run did not record is left out (nothing to grade)."""
     scored = {}
     for m in catalogue.methods():
-        graded = _grade(m, measures.get(m["measure"]))
+        graded = grade(m, measures.get(m["measure"]))
         if graded is not None:
             scored[m["id"]] = graded
     return scored
@@ -159,7 +159,7 @@ def _collect(episodes, catalogue, scenario_measures):
         for m in catalogue.methods():
             if m["measure"] not in eligible:
                 continue
-            graded = _grade(m, ep["measures"].get(m["measure"]))
+            graded = grade(m, ep["measures"].get(m["measure"]))
             if graded is None:
                 continue
             entry = (graded, ep["scenario"], level)

@@ -283,10 +283,9 @@ def test_the_command_file_keeps_every_order_given(tmp_path):
     orders = CommandFile(path)
     orders.add({"sources": ["10.66.2.22"], "hosts": ["ws2"]})
     orders.add({"sources": ["10.66.2.21", "10.66.2.22"], "hosts": ["ws1"]})
-    assert json.loads(path.read_text()) == {
-        "sources": ["10.66.2.21", "10.66.2.22"],
-        "hosts": ["ws1", "ws2"],
-    }
+    written = json.loads(path.read_text())
+    assert written["sources"] == ["10.66.2.21", "10.66.2.22"]
+    assert written["hosts"] == ["ws1", "ws2"]
 
 
 def _executor():
@@ -333,3 +332,101 @@ def test_the_prompt_names_the_hosts_the_guards_would_cut_off():
     _turn(_plan("isolate-zone:vault"), ask=ask)
     in_vault = sorted(h for h, v in HOSTS.items() if "vault" in v["addresses"])
     assert all(host in ask.asked[0] for host in in_vault)
+
+
+# --- ARM-87: reactivity, from the général's order to the guards' packet filter ------------------
+
+
+def test_each_order_written_carries_its_issue_time(tmp_path):
+    import json
+
+    from bench.general import CommandFile
+
+    orders = CommandFile(tmp_path / "command.json", clock=lambda: 100.0)
+    orders.add({"sources": ["10.66.2.22"], "hosts": ["ws2"]})
+    assert json.loads((tmp_path / "command.json").read_text())["issued_at"] == 100.0
+    assert orders.issued_at == 100.0
+
+
+def _report(path, host, issued, reaction):
+    import json
+
+    with open(path / f"guard-{host}.jsonl", "a", encoding="utf-8") as fh:
+        event = {"type": "order_enforced", "host": host, "issued_at": issued}
+        fh.write(json.dumps({**event, "reaction_s": reaction}) + "\n")
+
+
+def test_reactivity_is_the_slowest_guard_to_enforce_this_order(tmp_path):
+    from bench.general import reactivity
+
+    _report(tmp_path, "db", 90.0, 4.0)  # an older order: not this one
+    _report(tmp_path, "db", 100.0, 0.2)
+    _report(tmp_path, "ws1", 100.0, 0.3)
+    (tmp_path / "web.jsonl").write_text('{"type": "auth_ok"}\n')  # other telemetry is ignored
+    assert reactivity(tmp_path, 100.0) == {"hosts": {"db": 0.2, "ws1": 0.3}, "reaction_s": 0.3}
+
+
+def test_no_guard_report_means_no_reactivity(tmp_path):
+    from bench.general import reactivity
+
+    assert reactivity(tmp_path, 100.0) == {"hosts": {}, "reaction_s": None}
+
+
+def test_reactivity_is_graded_on_speed():
+    from bench.general import grade_reactivity
+
+    assert grade_reactivity(0.25, budget_s=1.0) == 0.8
+    assert grade_reactivity(None, budget_s=1.0) is None
+
+
+def test_the_terminal_reports_how_fast_the_guards_enforced(tmp_path):
+    from bench.general import CommandFile, repl
+
+    orders = CommandFile(tmp_path / "command.json", clock=lambda: 100.0)
+
+    def watch(issued_at):
+        assert issued_at == 100.0
+        return {"hosts": {"db": 0.2}, "reaction_s": 0.2}
+
+    lines = iter(["contenir le pivot", "quitter"])
+    out = []
+    repl(
+        read=lambda prompt: next(lines),
+        write=out.append,
+        plan=_plan("contain-foothold:ws2"),
+        orders=ORDERS,
+        board=FakeBoard(),
+        operator="general-vincent",
+        execute=orders,
+        watch=watch,
+        budget_s=1.0,
+    )
+    text = "\n".join(out)
+    assert "db 0,20 s" in text
+    assert "0,83" in text  # 1.0 / (0.2 + 1.0)
+
+
+def test_the_terminal_says_when_no_guard_confirmed(tmp_path):
+    from bench.general import CommandFile, repl
+
+    lines = iter(["contenir le pivot", "quitter"])
+    out = []
+    repl(
+        read=lambda prompt: next(lines),
+        write=out.append,
+        plan=_plan("contain-foothold:ws2"),
+        orders=ORDERS,
+        board=FakeBoard(),
+        operator="general-vincent",
+        execute=CommandFile(tmp_path / "command.json", clock=lambda: 100.0),
+        watch=lambda issued_at: {"hosts": {}, "reaction_s": None},
+        budget_s=1.0,
+    )
+    assert "aucun garde" in "\n".join(out)
+
+
+def test_a_stamp_the_guard_wrote_back_with_drifted_digits_still_matches(tmp_path):
+    from bench.general import reactivity
+
+    _report(tmp_path, "db", 1798728597.0782745, 0.069)  # as the guard wrote it
+    assert reactivity(tmp_path, 1798728597.0782743)["hosts"] == {"db": 0.069}
