@@ -6,6 +6,8 @@ import type { Fusion } from "@/lib/competency";
 
 const fusion: Fusion = {
   host: "ws2",
+  autonomy: { autonomy: 1.0, grade: 1.0, offline_cycles: 4, productive_cycles: 4 },
+  capacity: { capacity: 84, carried: 84, gathered_offline: 84, budget: 50, grade: 0.63 },
   reconstitute: {
     confirmed: 4,
     partial: 4,
@@ -58,6 +60,13 @@ describe("FusionPicture", () => {
     const fuse = container.querySelector('[data-testid="fuse"]') as HTMLElement;
     expect(fuse.getAttribute("data-corroborated")).toBe("true");
     expect(fuse.querySelector("[data-lifted]")?.textContent).toBe("4");
+  });
+
+  it("shows the implant's autonomy and capacity (ARM-98)", () => {
+    const { container } = render(<FusionPicture fusion={fusion} />);
+    const m = container.querySelector('[data-testid="measures"]') as HTMLElement;
+    expect(m.querySelector("[data-autonomy]")?.textContent).toBe("100 %");
+    expect(m.querySelector("[data-capacity]")?.textContent).toBe("63 %");
   });
 
   it("has an empty state when there is no fusion capture", () => {

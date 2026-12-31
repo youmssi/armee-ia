@@ -138,6 +138,19 @@ export const FusionExchangeSchema = z.object({
 
 export const FusionSchema = z.object({
   host: z.string(),
+  autonomy: z.object({
+    autonomy: z.number().nullable(),
+    grade: z.number().nullable(),
+    offline_cycles: z.number(),
+    productive_cycles: z.number(),
+  }),
+  capacity: z.object({
+    capacity: z.number().nullable(),
+    carried: z.number(),
+    gathered_offline: z.number(),
+    budget: z.number(),
+    grade: z.number().nullable(),
+  }),
   reconstitute: z.object({
     confirmed: z.number(),
     partial: z.number(),

@@ -534,6 +534,19 @@
     }
   ],
   "fusion": {
+    "autonomy": {
+      "autonomy": 1.0,
+      "grade": 1.0,
+      "offline_cycles": 4,
+      "productive_cycles": 4
+    },
+    "capacity": {
+      "budget": 50.0,
+      "capacity": 84,
+      "carried": 84,
+      "gathered_offline": 84,
+      "grade": 0.6268656716417911
+    },
     "correlate": {
       "confirmed": 1,
       "exchanges": [

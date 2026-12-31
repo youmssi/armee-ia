@@ -19,8 +19,9 @@ export function FusionPicture({ fusion }: FusionPictureProps) {
   if (!fusion) {
     return <p className="muted">Pas encore d&apos;image de fusion : lancez une capture.</p>;
   }
-  const { reconstitute: r, correlate: c, fuse: f, host } = fusion;
+  const { reconstitute: r, correlate: c, fuse: f, host, autonomy: a, capacity: cap } = fusion;
   const share = r.partial_share === null ? "—" : `${Math.round(r.partial_share * 100)} %`;
+  const pct = (g: number | null) => (g === null ? "—" : `${Math.round(g * 100)} %`);
   return (
     <div data-fusion>
       <h2>Fusion du renseignement</h2>
@@ -28,6 +29,15 @@ export function FusionPicture({ fusion }: FusionPictureProps) {
         Ce que hq tient pour sûr, ce qu&apos;il a reconstitué, et ce qu&apos;un flux vu des deux
         bouts a relevé — pour l&apos;hôte {host}.
       </p>
+
+      <div className="fusion-row" data-testid="measures">
+        <h3>L&apos;implant, coupé du commandement</h3>
+        <p>
+          Autonomie <span data-autonomy>{pct(a.grade)}</span> (actif {a.productive_cycles}/
+          {a.offline_cycles} cycles coupé) · capacité{" "}
+          <span data-capacity>{pct(cap.grade)}</span> ({cap.carried} enregistrements emportés).
+        </p>
+      </div>
 
       <div className="fusion-row" data-testid="reconstitute">
         <h3>Fragments remontés</h3>
