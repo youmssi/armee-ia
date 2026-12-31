@@ -4,7 +4,8 @@
 #
 # Labels are the words the console's approval desk shows. `target` says what an order acts on, a
 # host or a zone of the topology (ADR-031): the strategy names it as `order:target`, and the
-# guards enforce it. An order with no target only reports.
+# guards enforce it. An order with no target only reports. `effect: release` lifts an isolation the
+# général gave (ARM-88); every other order with a target isolates.
 
 orders:
   - id: report-decoy
@@ -28,3 +29,13 @@ orders:
   - id: inscribe-doctrine
     label: Inscrire la tactique dans la doctrine
     level: DOCTRINE
+  - id: release-host
+    label: Lever l'isolement de l'hôte
+    level: MANEUVER
+    target: host
+    effect: release
+  - id: release-zone
+    label: Lever l'isolement de la zone
+    level: MANEUVER
+    target: zone
+    effect: release
