@@ -1593,6 +1593,20 @@ def cmd_capacity(args):
     return 0
 
 
+def cmd_fusion(args):
+    """Intelligence fusion step one (ARM-93): read the implant's journal and report hq's
+    reconstituted picture — what it saw live against what it pieced together from the blackout."""
+    from bench.fusion import format_fusion, reconstitute
+
+    path = Path(args.journal)
+    if not path.exists():
+        print(f"no implant journal at {path}", file=sys.stderr)
+        return 2
+    journal = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    print(format_fusion(reconstitute(journal)))
+    return 0
+
+
 def cmd_emit(args):
     """Stream a captured episode to hq as a live run (ARM-44), paced by its own
     timestamps, so the console can watch a real run unfold on the live surface."""
@@ -1774,6 +1788,16 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    fu = sub.add_parser(
+        "fusion", help="report hq's reconstituted picture: fragments confirmed vs partial (ARM-93)"
+    )
+    fu.add_argument(
+        "--journal",
+        default=str(REAL_RUNTIME / "journal" / "implant.jsonl"),
+        help="the implant journal to read (ARM-93)",
+    )
+    fu.set_defaults(func=cmd_fusion)
 
     cap = sub.add_parser(
         "capacity", help="report how much the implant carried out across a command blackout"
