@@ -1,35 +1,42 @@
-### ARM-74 — the liaison between two devices, and the implant
+### ARM-74 — the liaison between two devices (Arc A, step 1)
 
 **Type:** feature  ·  **Repos:** armee-ia  ·
-**Dependencies:** ARM-58 (adaptive adversary on the lab), ADR-028  ·  **Size:** L (arc, 2–3 stories)  ·
-**Theme:** lateral movement made concrete — the attacker/defender duel on a real pivot
+**Dependencies:** ARM-58 (adaptive adversary on the lab), ADR-028  ·  **Size:** S  ·
+**Theme:** lateral movement made concrete — name the bridge the pivot rides, from the real terrain
 
 #### Why
 
-The lab already pivots (the Caldera `RRC` scenario, an AI adversary), but the move is opaque: there
-is no explicit model of the **liaison** between two devices, nor of the **implant** left on the far
-side. The owner wants to see how one reaches device B from device A, and what the dropped agent is.
+Arc A (ADR-028) makes lateral movement explicit. Today the pivot reaches the treasure through an
+*implicit* bridge: `ws2` is dual-homed across the office and the vault, so a foothold on it can relay
+across the perimeter — but nothing names that. The owner asked "le pont, c'est quoi ?" This first
+step answers it from the real topology, before any implant is modelled.
 
-#### What (arc)
+#### What
 
-1. **The liaison** — a first-class edge of the lab graph: `Link{from, to, protocol, reachable}`,
-   derived from the compose mesh. Pivoting = traversing an edge after gaining the means (stolen
-   credentials or an exploit on the link).
-2. **The implant** — a small agent dropped on B that opens a **beacon to an in-lab C2** (no off-map
-   egress). It is captured on the real lab and is **detected by patrol / cut by the guard** — the
-   capability exists to exercise the blue detections, nothing more.
-3. **Spy vs soldier** — two archetypes with distinct detection profiles: the *éclaireur* (passive,
-   minimal footprint, quiet beacon) and the *soldat* (active, lateral, louder). Each becomes a
-   graded posture with its own training ground.
+- **lab/shared/topology.py** — `is_bridge`, `zones_of`, `zones_of_role`, and `treasure_liaisons`:
+  the dual-homed hosts that hold an address in the treasure's zone AND an outer one, so a foothold on
+  one can relay across the perimeter. Pure, stdlib, shared by lab and bench.
+- **bench liaisons** — a command that renders the liaisons into the treasure and names the one the
+  pivot rides. Derived from the committed topology, so the bridge the attack crosses is a bridge the
+  terrain actually has.
+
+#### Behaviour (real topology)
+
+Three liaisons into the vault where `db` sits: `web` (dmz→vault), `ws2` (office→vault), and `users`
+(the legitimate user — a structural bridge, benign: who *can* cross, not who intends to). `ws1` is
+office-only and bridges nothing; the treasure host itself is the far end, never a liaison. The pivot
+takes its foothold on `ws2` — a real bridge.
 
 #### Acceptance
 
-- Red-first: a real capture where the implant beacons from B and patrol names it; the guard cuts the
-  liaison edge; the two archetypes read distinct detection scores.
-- Grounded: captured on the lab, no fabricated events, nothing leaves the lab. Visual proof (hq live
-  + console).
-- Lead story ADR for the posture definitions; `cargo` + `ruff` + `pytest` + console gates green.
+- Red-first: `ws2`/`web`/`users` are the treasure liaisons, `ws1` and `db` are not, and the pivot's
+  `foothold` is among them (`tests/test_topology.py`).
+- `ruff check` + `ruff format --check` + `pytest` (209) clean; `bench liaisons` renders the bridges
+  (visual proof).
 
-#### Scope / not yet
+#### Scope / not yet (rest of Arc A)
 
-- No new off-map network. The confidence/fusion of what the implant hears is Arc D (ARM-77).
+- The **implant** dropped across a liaison onto device B (spy vs soldier, distinct detection
+  profiles), captured on the real lab and cut by the guard — a follow-up story (ARM-78).
+- Surfacing the liaison in the console / hq map — a follow-up.
+- No new off-map network; nothing leaves the lab.

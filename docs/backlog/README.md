@@ -80,7 +80,8 @@ starts only when its dependencies are merged.
 | [ARM-71](ARM-71-worst-case-legible-in-console.md) | the console explains each worst-case score: structural gap vs forgiven defeat | 7 | done |
 | [ARM-72](ARM-72-scoring-arc-consolidation.md) | consolidation of the scoring arc: clear debt, harden invariants, confirm coherence | 7 | done |
 | [ARM-73](#) | roadmap: four next arcs (ADR-028) — lateral movement, human command, capability registry, intelligence fusion | 8 | done |
-| [ARM-74](ARM-74-liaison-and-implant.md) | the liaison between two devices, and the implant (spy vs soldier), captured on the real lab | 8 | planned |
+| [ARM-74](ARM-74-liaison-and-implant.md) | the liaison between two devices: the bridge the pivot rides, from the real topology (Arc A step 1) | 8 | in review |
+| [ARM-78](#) | the implant across a liaison: spy vs soldier, captured on the real lab and cut by the guard (Arc A step 2) | 8 | planned |
 | [ARM-75](ARM-75-human-general-ai-advisor.md) | a human général assisted by the AI, with an autonomy/approval gate | 8 | planned |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |

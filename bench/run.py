@@ -936,6 +936,36 @@ def cmd_defense_catalogue(args):
     return 0
 
 
+def cmd_liaisons(args):
+    """Render the liaisons into the treasure's zone (ARM-74, ADR-028): the dual-homed hosts that
+    bridge the perimeter, so a foothold on one can relay across it to the treasure. The pivot rides
+    one of these. Derived from the real topology — the bridge the attack crosses is a bridge the
+    terrain actually has."""
+    from lab.shared import topology
+
+    liaisons = topology.treasure_liaisons()
+    zone = liaisons[0]["treasure_zone"] if liaisons else "?"
+    print(f"Liaisons into the treasure ({zone}) — the bridges an attacker must ride (ARM-74)\n")
+    for ligne in liaisons:
+        outer = ", ".join(ligne["outer_zones"])
+        note = "  (legitimate user, benign)" if ligne["role"] == "users" else ""
+        print(f"    {ligne['host']:<8} [{ligne['role']:<11}]  from {outer:<12}{note}")
+    footholds = {s.get("foothold") for s in _pivot_footholds()}
+    ridden = sorted(b["host"] for b in liaisons if b["host"] in footholds)
+    print()
+    print(
+        f"  {len(liaisons)} liaison(s); the pivot takes its foothold on: {', '.join(ridden) or '—'}"
+    )
+    return 0
+
+
+def _pivot_footholds():
+    """The real scenarios that name an explicit foothold host (the pivot tracks)."""
+    if not REAL_SCENARIOS.exists():
+        return []
+    return [s for s in load_yaml(REAL_SCENARIOS)["scenarios"] if s.get("foothold")]
+
+
 def cmd_defender_grades(args):
     """Grade each defense tier on the postures it demonstrated, from the captured runs, counting a
     posture only where its measure was eligible for the scenario (ARM-32)."""
@@ -1561,6 +1591,11 @@ def main(argv=None):
 
     dg = sub.add_parser("defender-grades", help="grade each defense tier on its eligible measures")
     dg.set_defaults(func=cmd_defender_grades)
+
+    li = sub.add_parser(
+        "liaisons", help="render the liaisons into the treasure (bridges the pivot rides)"
+    )
+    li.set_defaults(func=cmd_liaisons)
 
     el = sub.add_parser("elite", help="proposer (c): the elite LLM proposes; the gate decides")
     el.add_argument("--model", default="qwen2.5:0.5b", help="local Ollama model")
