@@ -1,3 +1,4 @@
+import { ApprovalDesk } from "@/components/ApprovalDesk";
 import { Competency } from "@/components/Competency";
 import { LiveMap } from "@/components/LiveMap";
 import { RunsList } from "@/components/RunsList";
@@ -63,6 +64,10 @@ export default async function Home() {
           ci-dessus pour le rejouer, ou ouvrez-le ici pour le détail.
         </p>
         <RunsList episodes={episodes} />
+      </section>
+
+      <section className="runs-section">
+        <ApprovalDesk board={competency?.command ?? null} />
       </section>
 
       <section className="runs-section">

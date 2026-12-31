@@ -96,6 +96,7 @@ const SNAPSHOT: CompetencySnapshot = {
     { technique: "T1090.001", name: "Rebondir par le poste compromis" },
     { technique: "T1213", name: "Exfiltrer le trésor (la base)" },
   ],
+  command: null,
 };
 
 describe("Competency", () => {

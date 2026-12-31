@@ -151,6 +151,53 @@
       "trainingGround": "R3-pivot"
     }
   ],
+  "command": {
+    "autopilot": 2,
+    "awaiting": 2,
+    "proposals": [
+      {
+        "action": "Isoler le point d'appui compromis",
+        "approver": null,
+        "level": "CONTAIN",
+        "rationale": "R1-scan : pris tôt",
+        "route": "auto",
+        "scenario": "R1-scan",
+        "state": "done",
+        "tier": "none"
+      },
+      {
+        "action": "Isoler la zone compromise",
+        "approver": null,
+        "level": "MANEUVER",
+        "rationale": "R3-pivot : l'intrus a percé",
+        "route": "escalate",
+        "scenario": "R3-pivot",
+        "state": "pending",
+        "tier": "none"
+      },
+      {
+        "action": "Isoler le point d'appui balisé",
+        "approver": null,
+        "level": "CONTAIN",
+        "rationale": "RR6-spy : balise C2",
+        "route": "auto",
+        "scenario": "RR6-spy",
+        "state": "done",
+        "tier": "sentinel"
+      },
+      {
+        "action": "Inscrire « Brute Force » dans la doctrine",
+        "approver": null,
+        "level": "DOCTRINE",
+        "rationale": "tactique éprouvée sur le terrain real",
+        "route": "escalate",
+        "scenario": "playbook",
+        "state": "pending",
+        "tier": "real"
+      }
+    ],
+    "threshold": "MANEUVER"
+  },
   "defense": [
     {
       "doctrine": "the guard quarantines a compromised host and cuts its egress",

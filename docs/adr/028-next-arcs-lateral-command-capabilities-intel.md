@@ -80,8 +80,10 @@ Realized so far: the lead story (ARM-75, **ADR-029**) built the deterministic ga
 order-level scale grounded in the army's hierarchy (`OBSERVE < CONTAIN < MANEUVER < DOCTRINE`), an
 autonomy threshold (default `MANEUVER`), and a `may_run` rule where an escalated action waits for a
 **human** approval the AI can never give itself. This resolves the threshold-granularity open
-question below. Still open for follow-ups: the after-action report per decision (wire to hq's
-roll-up) and the console surface to review, approve, reject and set the threshold.
+question below. ARM-81 then **surfaced** the gate in the console — the général's approval desk,
+splitting what ran on autopilot from what awaits the human, built from the real captures. Still
+open for follow-ups: the after-action report per decision and interactive approve/reject (wire to
+hq's roll-up).
 
 ### Arc C — a capability registry, and new unit measures (ARM-76)
 

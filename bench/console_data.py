@@ -7,6 +7,7 @@ discipline as the lab's topology.json.
 import json
 
 from bench.catalogue import CATALOGUE_PATH, load_catalogue
+from bench.command_board import command_board
 from bench.defense import (
     load_defense_catalogue,
     load_scenario_measures,
@@ -212,6 +213,7 @@ def build_snapshot(*, objective="T1213"):
         "adversaryTail": _adversary_tail(),
         "exploration": _build_exploration(cat, names, objective=objective),
         "campaign": _build_campaign(cat, names, objective=objective),
+        "command": command_board(_load_episode_measures(), read_playbook(PLAYBOOK_PATH)),
     }
 
 
