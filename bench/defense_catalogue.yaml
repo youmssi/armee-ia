@@ -9,6 +9,13 @@
 #                   (ARM-65): proficiency = value / (value + budget), a saturating curve that is 0.5
 #                   at `budget` and climbs with diminishing returns, so a larger hold scores higher
 #                   without ever flat-topping. `budget` is the grounding scale, in the measure's unit.
+#        "decay"  — the measure is a time graded on its speed, not merely its occurrence (ARM-67):
+#                   proficiency = budget / (value + budget), a decaying curve that is 1.0 at an
+#                   instant and 0.5 at `budget`, so a quicker response scores higher. `budget` is
+#                   the grounding scale, in the measure's unit (seconds).
+#
+# grounds: optional list of scenario ids — the only grounds where the posture is graded (ARM-67). A
+#          measure a scenario reports but on which the posture is not decisive is not counted there.
 
 methods:
   - id: D-COUPE-FEU
@@ -74,3 +81,14 @@ methods:
     grade: ratio
     training_ground: R3-pivot
     doctrine: the patrol hears the foothold call home and names the implant's channel
+
+  - id: D-VITESSE
+    name: Speed of response
+    posture: vitesse
+    layer: host
+    measure: isolation_time_s
+    grade: decay
+    budget: 5
+    training_ground: R3-pivot
+    grounds: [RRC-caldera-pivot]
+    doctrine: isolate the stealthy pivot in seconds, not after it has moved; faster is better

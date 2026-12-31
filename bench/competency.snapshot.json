@@ -207,6 +207,14 @@
       "measure": "beacon_detected",
       "name": "Beacon sensing",
       "posture": "ciel"
+    },
+    {
+      "doctrine": "isolate the stealthy pivot in seconds, not after it has moved; faster is better",
+      "id": "D-VITESSE",
+      "layer": "host",
+      "measure": "isolation_time_s",
+      "name": "Speed of response",
+      "posture": "vitesse"
     }
   ],
   "defenseGrades": [
@@ -224,8 +232,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.645,
-      "robustness": 0.784,
+      "coverage": 0.564,
+      "robustness": 0.721,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -237,8 +245,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.93,
-      "robustness": 0.964,
+      "coverage": 0.927,
+      "robustness": 0.962,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -246,14 +254,15 @@
         "D-COUPE-FEU": 1.0,
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
-        "D-TRESOR": 1.0
+        "D-TRESOR": 1.0,
+        "D-VITESSE": 0.906
       },
       "tier": "sentinel"
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.787,
-      "robustness": 0.881,
+      "coverage": 0.7,
+      "robustness": 0.824,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -261,7 +270,8 @@
         "D-COUPE-FEU": 1.0,
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
-        "D-TRESOR": 1.0
+        "D-TRESOR": 1.0,
+        "D-VITESSE": 0.091
       },
       "tier": "vanguard"
     }
