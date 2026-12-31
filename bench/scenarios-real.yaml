@@ -85,8 +85,10 @@ scenarios:
     # Autonomy under intermittent signal (ARM-91, ADR-028, Arc C). The implant runs ON the
     # foothold, beyond the operator's tether. The général quarantines ws2 (ARM-87) and later
     # releases it (ARM-88): while it is cut off the reference host stops answering and an
-    # autonomous implant keeps doing its local recon. Its autonomy is read from the journal,
-    # not the scoreboard (`bench autonomy`), the attacker-side twin of order reactivity. The
+    # autonomous implant keeps doing its local recon. Cut off it cannot send what it gathers,
+    # so it stores it and carries it out when the link returns. One capture feeds two measures,
+    # both read from the journal and not the scoreboard: autonomy (`bench autonomy`, ARM-91) and
+    # information capacity (`bench capacity`, ARM-92), the attacker-side twins of reactivity. The
     # cut needs a guard on the foothold, so run it at vanguard or sentinel (a guard on every
     # workstation, ADR-012). The outcomes stay quiet — a cut-off implant reading local files
     # touches no treasure and the defender sees nothing: detected 0, treasure_intact 1.

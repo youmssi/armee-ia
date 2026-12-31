@@ -96,5 +96,6 @@ starts only when its dependencies are merged.
 | [ARM-89](ARM-89-archetype-in-fleet.md) | the intruder's archetype in hq's fleet view: soldier or scout counted on the battlefield (Arc A follow-up) | 8 | done |
 | [ARM-90](ARM-90-caldera-archetype.md) | a Caldera intruder is classed by its attack plan: stopped before its pivot, still a soldier (Arc A follow-up) | 8 | done |
 | [ARM-91](ARM-91-implant-autonomy.md) | the autonomous implant under intermittent command: the général cuts it off, it keeps operating (Arc C) | 8 | done |
+| [ARM-92](ARM-92-information-capacity.md) | information capacity: how much the implant stores while cut off and carries out when the link returns (Arc C) | 8 | done |
 | [ARM-76](ARM-76-capability-registry-and-unit-measures.md) | a capability registry, and new unit measures (reactivity, autonomy, information capacity) | 8 | planned |
 | [ARM-77](ARM-77-intelligence-fusion.md) | intelligence fusion across intermittent links: reconstitute and correlate the two halves of an exchange | 8 | planned |

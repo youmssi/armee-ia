@@ -1579,6 +1579,20 @@ def cmd_autonomy(args):
     return 0
 
 
+def cmd_capacity(args):
+    """Information capacity (ARM-92): read the implant's journal and report how much it stored
+    and carried out across the command blackout."""
+    from bench.capacity import format_capacity, information_capacity
+
+    path = Path(args.journal)
+    if not path.exists():
+        print(f"no implant journal at {path}", file=sys.stderr)
+        return 2
+    journal = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    print(format_capacity(information_capacity(journal), budget=args.budget))
+    return 0
+
+
 def cmd_emit(args):
     """Stream a captured episode to hq as a live run (ARM-44), paced by its own
     timestamps, so the console can watch a real run unfold on the live surface."""
@@ -1760,6 +1774,17 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    cap = sub.add_parser(
+        "capacity", help="report how much the implant carried out across a command blackout"
+    )
+    cap.add_argument(
+        "--journal",
+        default=str(REAL_RUNTIME / "journal" / "implant.jsonl"),
+        help="the implant journal to read (ARM-92)",
+    )
+    cap.add_argument("--budget", type=float, default=50.0, help="records carried for a 0.5 grade")
+    cap.set_defaults(func=cmd_capacity)
 
     at = sub.add_parser("autonomy", help="report the implant's autonomy under a command blackout")
     at.add_argument(
