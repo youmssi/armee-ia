@@ -148,16 +148,18 @@ Each tier also carries one continuous **robustness** in `[0,1]`
 (`1 - mean(false_alert_rate)` — it eliminates false positives) and *coverage* (postures mastered
 over the **whole** catalogue, ARM-63 — it covers real attacks across the army's full posture set, so
 only a tier that fields every posture saturates it). A posture counts only at a tier's **worst**
-showing across the grounds that test it (ARM-68), so a tier must hold it on every terrain, not just
-its favourite. Harmonic, so a tier can't win by being only clean or only aggressive: the no-defence
-tier is clean yet reads `0.00` because it covers nothing. The catalogue holds nine postures; only
-the `sentinel` — the one tier that runs the patrol — fields them all on real captures (sensing +
-containment + decoy + tarpit + beacon + speed + gate-lock, ARM-64/66/67/69) and reads `0.97`.
-`vanguard` lacks beacon sensing and isolates the stealthy pivot far more slowly (speed `0.09` vs the
-sentinel's `0.91`, ARM-67), reading `0.85`. `reference` reads only `0.34`: it holds deception and
-exhaustion everywhere but is compromised on the real pivot and blind to valid-account abuse, and it
-names a password-guesser without a guard to shut it out — so worst-case denies it detection, early
-isolation, treasure protection and the gate-lock. None tops out: adding a posture no lesser tier
+showing across the grounds that test it (ARM-68), weighted by each ground's difficulty (ARM-70) —
+a defeat on a sophisticated adversary costs less than one on an easy recruit, though a capability
+never shown at all is a structural gap difficulty does not forgive. Harmonic, so a tier can't win by
+being only clean or only aggressive: the no-defence tier is clean yet reads `0.00` because it covers
+nothing. The catalogue holds nine postures; only the `sentinel` — the one tier that runs the patrol
+— fields them all on real captures (sensing + containment + decoy + tarpit + beacon + speed +
+gate-lock, ARM-64/66/67/69) and reads `0.97`. `vanguard` lacks beacon sensing (a structural `0.00`)
+and isolates the AI pivot slowly (speed `0.45` after difficulty weighting, vs the sentinel's `0.94`,
+ARM-67/70), reading `0.87`. `reference` reads only `0.38`: it holds deception and exhaustion
+everywhere but is compromised on the real pivot and names a password-guesser without a guard to shut
+it out — so worst-case denies it early isolation, treasure protection and the gate-lock, while its
+blindness to veteran valid-account abuse only softens its detection to `0.25`. None tops out: adding a posture no lesser tier
 masters re-opens coverage headroom (ARM-63/66/69), a quantity posture like exhaustion is graded on
 magnitude (ARM-65), and a time posture like isolation speed on a decaying curve (ARM-67).
 It is a reporting figure; releases are still gated by the doctrine comparison.

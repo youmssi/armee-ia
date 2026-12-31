@@ -151,6 +151,37 @@ def test_tier_grading_takes_the_worst_demonstrated_on_an_eligible_ground():
     assert tier_competency(episodes, cat, sm)["t"]["D-ALERTE"] == 0.0
 
 
+def test_a_defeat_on_a_harder_ground_costs_less_than_the_same_defeat_on_an_easy_one():
+    # ARM-70: worst-case is weighted by ground difficulty. A tier that holds the easy ground but is
+    # beaten on a harder one has its hard defeat partly forgiven (being beaten by a sophisticated
+    # adversary is understandable); a tier beaten on the easy ground is not forgiven. A missing
+    # level defaults to recruit, so earlier runs are unaffected.
+    cat = load_defense_catalogue()
+    sm = {"easy": {"detected"}, "hard": {"detected"}}
+    proven = [
+        {"defense": "t", "scenario": "easy", "level": "recruit", "measures": {"detected": 1.0}},
+        {"defense": "t", "scenario": "hard", "level": "veteran", "measures": {"detected": 0.0}},
+    ]
+    weak = [
+        {"defense": "t", "scenario": "easy", "level": "recruit", "measures": {"detected": 0.0}},
+        {"defense": "t", "scenario": "hard", "level": "veteran", "measures": {"detected": 1.0}},
+    ]
+    assert 0.0 < tier_competency(proven, cat, sm)["t"]["D-ALERTE"] < 1.0
+    assert tier_competency(weak, cat, sm)["t"]["D-ALERTE"] == 0.0
+
+
+def test_a_capability_never_shown_is_a_structural_gap_difficulty_does_not_forgive():
+    # ARM-70: difficulty forgives a defeat, not an absence. A tier that scores zero on every ground
+    # it faced — even a hard one — never demonstrated the capability, so it stays at zero: a tier
+    # with no beacon sensor is not credited for merely having faced a sophisticated adversary.
+    cat = load_defense_catalogue()
+    sm = {"hard": {"detected"}}
+    never = [
+        {"defense": "t", "scenario": "hard", "level": "ai_adversary", "measures": {"detected": 0.0}}
+    ]
+    assert tier_competency(never, cat, sm)["t"]["D-ALERTE"] == 0.0
+
+
 def test_robustness_couples_clean_alerts_with_real_attack_coverage():
     # Vision §2 (ADR-026): one continuous figure per tier that rewards eliminating false
     # positives WHILE covering real attacks — the harmonic mean of the two, so a tier

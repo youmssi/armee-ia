@@ -240,10 +240,10 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.206,
-      "robustness": 0.341,
+      "coverage": 0.233,
+      "robustness": 0.379,
       "scores": {
-        "D-ALERTE": 0.0,
+        "D-ALERTE": 0.25,
         "D-CHASSE": 0.0,
         "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
@@ -255,8 +255,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.935,
-      "robustness": 0.967,
+      "coverage": 0.94,
+      "robustness": 0.969,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -266,14 +266,14 @@
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0,
         "D-VERROU": 1.0,
-        "D-VITESSE": 0.906
+        "D-VITESSE": 0.944
       },
       "tier": "sentinel"
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.734,
-      "robustness": 0.846,
+      "coverage": 0.774,
+      "robustness": 0.873,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -283,7 +283,7 @@
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0,
         "D-VERROU": 1.0,
-        "D-VITESSE": 0.091
+        "D-VITESSE": 0.454
       },
       "tier": "vanguard"
     }

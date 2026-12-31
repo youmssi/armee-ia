@@ -25,10 +25,12 @@ def test_the_snapshot_carries_the_whole_competency_state():
     # per-tier grades: the no-defence tier is never credited with a posture it did not demonstrate.
     tiers = {g["tier"]: g["scores"] for g in snap["defenseGrades"]}
     assert all(v == 0.0 for v in tiers["none"].values())
-    # reference holds deception on every ground, but under the worst-case rule (ARM-68) it is denied
-    # detection: it is blind to valid-account abuse on one ground, so its worst showing there is 0.
+    # reference holds deception on every ground. It is blind to valid-account abuse, but that is a
+    # veteran ground, so difficulty weighting (ARM-70) only partly denies it detection (0 < x < 1) —
+    # it detects every recruit. Its pivot defeat is on a recruit ground, so containment stays 0.
     assert tiers["reference"].get("D-LEURRE") == 1.0
-    assert tiers["reference"].get("D-ALERTE") == 0.0
+    assert 0.0 < tiers["reference"].get("D-ALERTE") < 1.0
+    assert tiers["reference"].get("D-CHASSE") == 0.0
     # the exploration proposers: (a)/(b) are deterministic and promoted, (c) is the live tier.
     props = {p["id"]: p for p in snap["exploration"]}
     assert props["a"]["discovered"] == "password=hunter2" and props["a"]["promoted"] is True
