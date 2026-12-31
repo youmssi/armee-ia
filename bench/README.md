@@ -135,13 +135,15 @@ assault itself. Discover, measure, learn: the self-improving army.
 
 The same core mirrors onto the defender: `python -m bench defense-catalogue` lists the defensive
 postures the army fields (containment, early isolation, treasure protection, detection, deception,
-exhaustion), each graded by the real measure it moves — so a defending unit earns proficiency from a
-defended run, just as the attacker side earns it on a training ground.
+exhaustion, beacon sensing, isolation speed, gate-locking — nine in all), each graded by the real
+measure it moves — so a defending unit earns proficiency from a defended run, just as the attacker
+side earns it on a training ground.
 
 `python -m bench defender-grades` scores each defense tier from the captured runs — honestly: a
 posture counts only on a scenario where its measure is [eligible](scenarios.yaml), so a stage the
-attack never reached never counts as mastery. The no-defence tier masters nothing; the reference tier
-demonstrates five of the six postures.
+attack never reached never counts as mastery, and a posture is held only at its WORST showing across
+the grounds that test it (ARM-68). The no-defence tier masters nothing; the reference tier holds
+deception outright but, judged at its worst case, only a slice of the nine postures.
 
 Each tier also carries one continuous **robustness** in `[0,1]`
 ([ADR-026](../docs/adr/026-robustness-score.md)): the harmonic mean of *cleanliness*

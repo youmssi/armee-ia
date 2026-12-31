@@ -31,6 +31,14 @@ def test_the_snapshot_carries_the_whole_competency_state():
     assert tiers["reference"].get("D-LEURRE") == 1.0
     assert 0.0 < tiers["reference"].get("D-ALERTE") < 1.0
     assert tiers["reference"].get("D-CHASSE") == 0.0
+    # ARM-71 invariant on the real captures: every score carries its provenance, a structural gap is
+    # exactly a zero (an absence, never a softened score), and no score escapes [0, 1].
+    for g in snap["defenseGrades"]:
+        assert set(g["worst"]) == set(g["scores"])
+        for mid, score in g["scores"].items():
+            assert 0.0 <= score <= 1.0
+            if g["worst"][mid]["structural"]:
+                assert score == 0.0
     # the exploration proposers: (a)/(b) are deterministic and promoted, (c) is the live tier.
     props = {p["id"]: p for p in snap["exploration"]}
     assert props["a"]["discovered"] == "password=hunter2" and props["a"]["promoted"] is True
