@@ -10,12 +10,24 @@ pure — the transport and the clock are injected — so it is tested without a 
 
 import time
 
+from bench.implant import archetype
+
 
 def run_id(episode):
     """The run id hq should use for this episode — the same identity the console's
     episodeId builds, so a live run and its captured replay line up."""
     prefix = "real-" if episode.get("terrain") == "real" else ""
     return f"{prefix}{episode['defense']}-{episode['scenario']}"
+
+
+def finish_payload(episode):
+    """What hq records when the run finishes: its outcome measures (treasure_intact, detected,
+    ...) and the intruder's archetype (ARM-79), named here from the attacker's footprint so hq's
+    fleet view can count the runs by whom they faced (ARM-89)."""
+    return {
+        "measures": episode.get("measures", {}),
+        "archetype": archetype(episode.get("groundtruth", [])),
+    }
 
 
 def emit_episode(episode, post, finish, *, speed=1.0, sleep=time.sleep, max_gap=2.0):

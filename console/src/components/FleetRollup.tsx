@@ -1,5 +1,6 @@
 "use client";
 
+import { ARCHETYPE_LABEL, type Archetype } from "@/lib/episode";
 import { type FleetFetcher, useHqFleet } from "@/lib/live";
 
 export interface FleetRollupProps {
@@ -34,6 +35,26 @@ function Outcomes({ outcomes }: { outcomes: Record<string, { held: number; total
     <span className="fleet-row">
       <span className="fleet-lead">verdict</span>
       <span className="fleet-outcomes">{rows}</span>
+    </span>
+  );
+}
+
+/** The intruders the fleet faced, by archetype (ARM-89): how many finished runs met a soldier
+ * (an implant that moves laterally) and how many a scout (one that only calls home). */
+function Intruders({ counts }: { counts: Record<string, number> }) {
+  const rows = (Object.keys(ARCHETYPE_LABEL) as Archetype[]).filter((a) => counts[a]);
+  if (rows.length === 0) return null;
+  return (
+    <span className="fleet-row fleet-intruders">
+      <span className="fleet-lead">intrus</span>
+      <span className="fleet-chips">
+        {rows.map((a) => (
+          <span className={`fleet-chip implant implant-${a}`} key={a} data-archetype={a}>
+            {ARCHETYPE_LABEL[a]}
+            <b>{counts[a]}</b>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -80,6 +101,7 @@ export function FleetRollup({ url, fetcher }: FleetRollupProps) {
       </div>
       <div className="fleet-breakdowns">
         {fleet.outcomes && <Outcomes outcomes={fleet.outcomes} />}
+        {fleet.byArchetype && <Intruders counts={fleet.byArchetype} />}
         <span className="fleet-row">
           <span className="fleet-lead">par scénario</span>
           <Chips counts={fleet.byScenario} />

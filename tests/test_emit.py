@@ -69,3 +69,15 @@ def test_groundtruth_is_merged_into_the_timeline_in_order():
     n = emit_episode(ep, posted.append, lambda: None, speed=0)
     assert n == 3
     assert [r["type"] for r in posted] == ["auth_ok", "attack_step", "relay"]
+
+
+def test_the_finish_carries_the_outcome_and_the_intruders_archetype():
+    # ARM-89: hq's fleet view counts the runs by the intruder they faced, named by the bench.
+    from bench.emit import finish_payload
+
+    soldier = {
+        "measures": {"treasure_intact": 0.0},
+        "groundtruth": [{"type": "attack_step", "phase": "lateral_movement"}],
+    }
+    assert finish_payload(soldier) == {"measures": {"treasure_intact": 0.0}, "archetype": "soldat"}
+    assert finish_payload({"groundtruth": []}) == {"measures": {}, "archetype": None}

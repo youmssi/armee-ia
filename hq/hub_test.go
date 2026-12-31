@@ -51,7 +51,7 @@ func TestSubscribeAfterFinishHasNoLiveChannel(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R1-scan", "none")
 	run.Append(json.RawMessage(`{"type":"scan"}`))
-	run.Finish(nil)
+	run.Finish(nil, "")
 
 	replay, live, cancel := run.Subscribe()
 	defer cancel()
@@ -70,7 +70,7 @@ func TestFinishCarriesMeasuresIntoTheSummary(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R3b-adaptive", "none")
 	run.Append(json.RawMessage(`{"type":"auth_ok","host":"ws1"}`))
-	run.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 0.0})
+	run.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 0.0}, "")
 
 	sum := run.Summary()
 	if sum.Measures["treasure_intact"] != 1.0 || sum.Measures["detected"] != 0.0 {
@@ -82,9 +82,9 @@ func TestFleetTalliesOutcomesAcrossFinishedRuns(t *testing.T) {
 	hub := NewHub()
 	// two finished runs: one held the treasure, one lost it; one detected, one not
 	a := hub.Ensure("a", "R3-pivot", "vanguard")
-	a.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 1.0})
+	a.Finish(map[string]float64{"treasure_intact": 1.0, "detected": 1.0}, "")
 	b := hub.Ensure("b", "R3-pivot", "none")
-	b.Finish(map[string]float64{"treasure_intact": 0.0, "detected": 0.0})
+	b.Finish(map[string]float64{"treasure_intact": 0.0, "detected": 0.0}, "")
 	// a running run carries no measures yet — it must not be tallied
 	hub.Ensure("c", "R3-pivot", "none")
 
@@ -104,9 +104,39 @@ func TestFleetTalliesOutcomesAcrossFinishedRuns(t *testing.T) {
 func TestAppendAfterFinishIsIgnored(t *testing.T) {
 	hub := NewHub()
 	run := hub.Ensure("r", "R1-scan", "none")
-	run.Finish(nil)
+	run.Finish(nil, "")
 	run.Append(json.RawMessage(`{"type":"late"}`))
 	if n := run.Info().Events; n != 0 {
 		t.Fatalf("append after finish should be dropped, got %d events", n)
+	}
+}
+
+func TestAFinishedRunCarriesTheIntrudersArchetype(t *testing.T) {
+	h := NewHub()
+	run := h.Ensure("real-sentinel-RR3-pivot", "RR3-pivot", "sentinel")
+	run.Finish(map[string]float64{"treasure_intact": 1.0}, "soldat")
+	if got := run.Summary().Archetype; got != "soldat" {
+		t.Fatalf("want the soldat archetype on the run summary, got %q", got)
+	}
+}
+
+func TestAnUnknownArchetypeIsNotRecorded(t *testing.T) {
+	h := NewHub()
+	run := h.Ensure("r", "RR2", "none")
+	run.Finish(nil, "ninja")
+	if got := run.Summary().Archetype; got != "" {
+		t.Fatalf("an unknown archetype must be dropped, got %q", got)
+	}
+}
+
+func TestTheFleetCountsTheIntrudersByArchetype(t *testing.T) {
+	h := NewHub()
+	h.Ensure("a", "RR3-pivot", "none").Finish(nil, "soldat")
+	h.Ensure("b", "RR3-pivot", "sentinel").Finish(nil, "soldat")
+	h.Ensure("c", "RR6-spy", "none").Finish(nil, "eclaireur")
+	h.Ensure("d", "RR2", "none").Finish(nil, "")
+	fleet := h.Fleet()
+	if fleet.ByArchetype["soldat"] != 2 || fleet.ByArchetype["eclaireur"] != 1 || len(fleet.ByArchetype) != 2 {
+		t.Fatalf("want 2 soldat and 1 eclaireur, got %v", fleet.ByArchetype)
 	}
 }

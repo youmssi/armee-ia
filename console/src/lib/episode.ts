@@ -65,6 +65,12 @@ export function wasDetected(ep: Episode): boolean {
  * the attacker's record of what it attempted, so this is the same whatever the defence did. */
 export type Archetype = "eclaireur" | "soldat";
 
+/** How each implant archetype reads in the console: the runs table and the fleet view (ARM-79). */
+export const ARCHETYPE_LABEL: Record<Archetype, string> = {
+  eclaireur: "éclaireur",
+  soldat: "soldat",
+};
+
 export function implantArchetype(ep: Episode): Archetype | null {
   const phases = new Set(ep.groundtruth.map((g) => g.phase));
   if (phases.has("lateral_movement") || phases.has("objective")) return "soldat";

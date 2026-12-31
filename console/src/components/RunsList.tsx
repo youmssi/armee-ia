@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  ARCHETYPE_LABEL,
   attackSucceeded,
   type Episode,
   episodeId,
@@ -8,11 +9,6 @@ import {
   wasDetected,
 } from "@/lib/episode";
 
-/** How each implant archetype reads in the runs table (ARM-79). */
-const ARCHETYPE_LABEL = {
-  eclaireur: "éclaireur",
-  soldat: "soldat",
-} as const;
 
 export interface RunsListProps {
   episodes: Episode[];

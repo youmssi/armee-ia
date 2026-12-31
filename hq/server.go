@@ -146,15 +146,17 @@ func handleFinish(hub *Hub) http.HandlerFunc {
 			return
 		}
 		// The finish body optionally carries the run's outcome measures (treasure_intact,
-		// detected, ...), so the général's roll-up shows how the run ended. An empty or
+		// detected, ...) and the intruder's archetype (ARM-89), so the général's roll-up shows
+		// how the run ended and whom it faced. An empty or
 		// unparseable body just finishes the run with no measures.
 		var body struct {
-			Measures map[string]float64 `json:"measures"`
+			Measures  map[string]float64 `json:"measures"`
+			Archetype string             `json:"archetype"`
 		}
 		if b, err := io.ReadAll(r.Body); err == nil && len(b) > 0 {
 			_ = json.Unmarshal(b, &body)
 		}
-		run.Finish(body.Measures)
+		run.Finish(body.Measures, body.Archetype)
 		writeJSON(w, http.StatusOK, run.Info())
 	}
 }

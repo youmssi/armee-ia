@@ -24,9 +24,9 @@ evicting the oldest (from memory and disk) as new ones arrive; unset means unlim
 | --- | --- |
 | `GET /v1/healthz` | liveness |
 | `GET /v1/runs` | the runs hq knows, newest last (scenario, defense, status, event count) |
-| `GET /v1/summary` | the général's battlefield roll-up: run counts (total, running, done), total events, `byScenario`, `byDefense`, and `outcomes` (finished-run tallies `{held, total}` per binary measure) |
+| `GET /v1/summary` | the général's battlefield roll-up: run counts (total, running, done), total events, `byScenario`, `byDefense`, `outcomes` (finished-run tallies `{held, total}` per binary measure) and `byArchetype` (finished runs by the intruder they faced: `soldat`, `eclaireur`) |
 | `POST /v1/runs/{id}/events?scenario=&defense=` | ingest one event (flat JSON, as in an episode); creates the run on first sight |
-| `POST /v1/runs/{id}/finish` | mark the run done; optional body `{"measures": {...}}` records the run's outcome |
+| `POST /v1/runs/{id}/finish` | mark the run done; optional body `{"measures": {...}, "archetype": "soldat"}` records the run's outcome and the intruder it faced (an unknown archetype is dropped) |
 | `GET /v1/runs/{id}/summary` | the général's roll-up: run info, the events broken down `byType` and `byHost`, and the `measures` (outcome: `treasure_intact`, `detected`, …) once finished |
 | `GET /v1/runs/{id}/stream` | **SSE**: the events so far, then each new one live, until the run finishes |
 | `GET /v1/command` | the général's board (ADR-029): the threshold, every proposal with its route and state, and the `autopilot` / `awaiting` tallies |

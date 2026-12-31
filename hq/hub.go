@@ -39,8 +39,11 @@ type Run struct {
 	status   string
 	events   []Event
 	measures map[string]float64 // the run's outcome, set at finish (treasure_intact, detected, ...)
-	subs     map[chan Event]struct{}
-	store    Store // optional; persists events and finish write-through
+	// archetype is the intruder the run faced, as the bench named it from the attacker's
+	// footprint (ARM-79): "soldat", "eclaireur", or empty for no implant.
+	archetype string
+	subs      map[chan Event]struct{}
+	store     Store // optional; persists events and finish write-through
 }
 
 // Info returns a point-in-time summary of the run.
@@ -64,7 +67,12 @@ type RunSummary struct {
 	ByType   map[string]int     `json:"byType"`
 	ByHost   map[string]int     `json:"byHost"`
 	Measures map[string]float64 `json:"measures,omitempty"`
+	// Archetype is the intruder the run faced (ARM-79): soldat, eclaireur, or omitted.
+	Archetype string `json:"archetype,omitempty"`
 }
+
+// Archetypes hq records. The bench names them (bench/implant.py); hq only keeps a known one.
+var archetypes = map[string]bool{"soldat": true, "eclaireur": true}
 
 // Summary rolls the run's events up by type and by host. Events that do not parse, or
 // carry no type/host, are counted only in the total (Events), not in the breakdowns.
@@ -96,9 +104,10 @@ func (r *Run) Summary() RunSummary {
 			Status:   r.status,
 			Events:   len(r.events),
 		},
-		ByType:   byType,
-		ByHost:   byHost,
-		Measures: r.measures,
+		ByType:    byType,
+		ByHost:    byHost,
+		Measures:  r.measures,
+		Archetype: r.archetype,
 	}
 }
 
@@ -127,7 +136,7 @@ func (r *Run) Append(ev Event) {
 
 // Finish marks the run done and closes every live subscriber's channel, so their
 // streams end cleanly.
-func (r *Run) Finish(measures map[string]float64) {
+func (r *Run) Finish(measures map[string]float64, archetype string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.status != statusRunning {
@@ -135,8 +144,12 @@ func (r *Run) Finish(measures map[string]float64) {
 	}
 	r.status = statusDone
 	r.measures = measures
+	if !archetypes[archetype] {
+		archetype = ""
+	}
+	r.archetype = archetype
 	if r.store != nil {
-		if err := r.store.FinishRun(r.ID, measures); err != nil {
+		if err := r.store.FinishRun(r.ID, measures, archetype); err != nil {
 			log.Printf("hq: persist finish for run %s: %v", r.ID, err)
 		}
 	}
@@ -144,6 +157,13 @@ func (r *Run) Finish(measures map[string]float64) {
 		close(ch)
 		delete(r.subs, ch)
 	}
+}
+
+// Archetype returns the intruder the run faced, or "" for none or not yet finished.
+func (r *Run) Archetype() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.archetype
 }
 
 // Measures returns a copy of the run's outcome measures, or nil until it finishes with some.
@@ -237,14 +257,15 @@ func NewHubWithStore(store Store, opts ...HubOption) (*Hub, error) {
 			status = statusRunning
 		}
 		h.runs[sr.ID] = &Run{
-			ID:       sr.ID,
-			Scenario: sr.Scenario,
-			Defense:  sr.Defense,
-			status:   status,
-			events:   sr.Events,
-			measures: sr.Measures,
-			subs:     make(map[chan Event]struct{}),
-			store:    store,
+			ID:        sr.ID,
+			Scenario:  sr.Scenario,
+			Defense:   sr.Defense,
+			status:    status,
+			events:    sr.Events,
+			measures:  sr.Measures,
+			archetype: sr.Archetype,
+			subs:      make(map[chan Event]struct{}),
+			store:     store,
 		}
 		h.order = append(h.order, sr.ID)
 	}
@@ -316,6 +337,8 @@ type FleetSummary struct {
 	ByScenario map[string]int     `json:"byScenario"`
 	ByDefense  map[string]int     `json:"byDefense"`
 	Outcomes   map[string]Outcome `json:"outcomes"`
+	// ByArchetype counts the finished runs by the intruder they faced (ARM-79): soldat, eclaireur.
+	ByArchetype map[string]int `json:"byArchetype"`
 }
 
 // Outcome tallies one binary measure across the fleet's finished runs: how many held it
@@ -335,9 +358,10 @@ func (h *Hub) Fleet() FleetSummary {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	out := FleetSummary{
-		ByScenario: make(map[string]int),
-		ByDefense:  make(map[string]int),
-		Outcomes:   make(map[string]Outcome),
+		ByScenario:  make(map[string]int),
+		ByDefense:   make(map[string]int),
+		Outcomes:    make(map[string]Outcome),
+		ByArchetype: make(map[string]int),
 	}
 	for _, id := range h.order {
 		run := h.runs[id]
@@ -354,6 +378,9 @@ func (h *Hub) Fleet() FleetSummary {
 		}
 		if info.Defense != "" {
 			out.ByDefense[info.Defense]++
+		}
+		if a := run.Archetype(); a != "" {
+			out.ByArchetype[a]++
 		}
 		// Tally the finished runs' verdicts; a measure is only present once a run reports it.
 		measures := run.Measures()

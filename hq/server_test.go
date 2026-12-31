@@ -228,7 +228,7 @@ func TestStreamReplaysThenStreamsLiveThenEnds(t *testing.T) {
 	}
 
 	// Finishing the run emits an explicit end event, then closes the stream.
-	run.Finish(nil)
+	run.Finish(nil, "")
 	if got := recv(t, lines); got != "event: end" {
 		t.Fatalf("expected the end event after finish, got %q", got)
 	}
@@ -329,5 +329,32 @@ func TestCommandProposalsEndpointAppends(t *testing.T) {
 	bad, _ := http.Post(ts.URL+"/v1/command/proposals", "application/json", strings.NewReader(`{"route":"nope"}`))
 	if bad.StatusCode != http.StatusBadRequest {
 		t.Fatalf("an unknown route must be a 400, got %d", bad.StatusCode)
+	}
+}
+
+func TestFinishCarriesTheArchetypeToTheSummaryAndTheFleet(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	ev := strings.NewReader(`{"type":"attack_step","phase":"lateral_movement"}`)
+	if r, err := http.Post(ts.URL+"/v1/runs/x/events?scenario=RR3-pivot&defense=none", "application/json", ev); err != nil || r.StatusCode >= 300 {
+		t.Fatalf("ingest failed: %v", err)
+	}
+	fin := strings.NewReader(`{"measures":{"treasure_intact":0},"archetype":"soldat"}`)
+	if r, err := http.Post(ts.URL+"/v1/runs/x/finish", "application/json", fin); err != nil || r.StatusCode != http.StatusOK {
+		t.Fatalf("finish failed: %v", err)
+	}
+	resp, _ := http.Get(ts.URL + "/v1/runs/x/summary")
+	var sum RunSummary
+	_ = json.NewDecoder(resp.Body).Decode(&sum)
+	if sum.Archetype != "soldat" {
+		t.Fatalf("want the soldat archetype in the summary, got %q", sum.Archetype)
+	}
+	resp2, _ := http.Get(ts.URL + "/v1/summary")
+	var fleet FleetSummary
+	_ = json.NewDecoder(resp2.Body).Decode(&fleet)
+	if fleet.ByArchetype["soldat"] != 1 {
+		t.Fatalf("want one soldat in the fleet, got %v", fleet.ByArchetype)
 	}
 }
