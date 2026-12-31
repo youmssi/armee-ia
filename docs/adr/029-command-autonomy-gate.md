@@ -1,6 +1,6 @@
 # ADR-029: the command autonomy gate — human-on-the-loop, deterministic
 
-- **Status:** accepted
+- **Status:** superseded by ADR-034 (the scalar threshold; the order levels and the approval rule carry over)
 - **Date:** 2026-12-31
 - **Arc:** B (human command, ADR-028) — lead story ARM-75
 
