@@ -64,8 +64,10 @@ def test_a_defended_run_masters_the_postures_an_undefended_one_masters_none():
         "detained_s": 12.0,
     }
     scored = defender_competency(defended, cat)
-    assert all(v == 1.0 for v in scored.values())
-    assert scored["D-EPUISER"] == 1.0  # held: the tarpit detained the scanner
+    # every ratio posture is mastered; exhaustion is graded on how much time was stolen (ARM-65),
+    # so a 12 s hold against a 10 s budget scores 12/22, not a flat 1.0.
+    assert scored["D-EPUISER"] == pytest.approx(12 / 22)
+    assert all(v == 1.0 for mid, v in scored.items() if mid != "D-EPUISER")
 
     undefended = {k: 0.0 for k in defended}
     assert all(v == 0.0 for v in defender_competency(undefended, cat).values())
@@ -77,10 +79,17 @@ def test_a_measure_the_run_did_not_record_is_left_ungraded():
     assert scored == {"D-COUPE-FEU": 1.0}  # only the one measure present is graded
 
 
-def test_held_grade_is_boolean_on_the_quantity():
+def test_scaled_grade_rewards_the_magnitude_of_the_hold():
+    # ARM-65 ("distinguer des gains serrés"): exhaustion is graded on how much of the attacker's
+    # time was stolen, not merely whether any was — a saturating curve at budget 10 s.
     cat = load_defense_catalogue()
     assert defender_competency({"detained_s": 0.0}, cat)["D-EPUISER"] == 0.0
-    assert defender_competency({"detained_s": 0.1}, cat)["D-EPUISER"] == 1.0
+    assert defender_competency({"detained_s": 10.0}, cat)["D-EPUISER"] == pytest.approx(0.5)
+    assert defender_competency({"detained_s": 30.0}, cat)["D-EPUISER"] == pytest.approx(0.75)
+    # a longer hold scores strictly higher than a shorter one: close gains are distinguished.
+    short = defender_competency({"detained_s": 4.0}, cat)["D-EPUISER"]
+    long = defender_competency({"detained_s": 12.0}, cat)["D-EPUISER"]
+    assert long > short > 0.0
 
 
 def test_tier_grading_only_counts_a_posture_where_its_measure_is_eligible():
@@ -194,10 +203,11 @@ def test_coverage_is_breadth_over_the_whole_catalogue():
     broad = {
         "defense": "broad",
         "scenario": "ground",
-        # every posture of the catalogue, demonstrated and clean
+        # every posture of the catalogue, demonstrated and clean; the exhaustion hold is huge so
+        # its saturating grade (ARM-65) sits at ~1.0 and breadth can approach full.
         "measures": {
             **{m: 1.0 for m in all_measures},
-            "detained_s": 5.0,  # a "held" measure: held at all -> mastered
+            "detained_s": 1e6,
             "false_alert_rate": 0.0,
         },
     }
@@ -209,11 +219,11 @@ def test_coverage_is_breadth_over_the_whole_catalogue():
     r = tier_robustness([broad, narrow], cat, sm)
 
     # a tier that fields every posture saturates coverage; a two-posture tier does not.
-    assert r["broad"]["coverage"] == pytest.approx(1.0)
+    assert r["broad"]["coverage"] == pytest.approx(1.0, abs=1e-3)
     assert r["narrow"]["coverage"] == pytest.approx(2 / total)
     assert r["broad"]["coverage"] > r["narrow"]["coverage"]
     # full breadth AND perfectly clean is the only route to robustness 1.0.
-    assert r["broad"]["robustness"] == pytest.approx(1.0)
+    assert r["broad"]["robustness"] == pytest.approx(1.0, abs=1e-3)
     assert r["narrow"]["robustness"] < 1.0
 
 

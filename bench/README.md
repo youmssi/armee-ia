@@ -150,8 +150,9 @@ over the **whole** catalogue, ARM-63 — it covers real attacks across the army'
 only a tier that fields every posture saturates it). Harmonic, so a tier can't win by being only
 clean or only aggressive: the no-defence tier is clean yet reads `0.00` because it covers nothing.
 `vanguard` fields all six postures on real captures (sensing + containment + decoy + tarpit, ARM-64)
-and saturates at `1.00`, while `reference` (5 of 6 — no containment guard) stays `0.91` with room to
-grow. It is a reporting figure; releases are still gated by the doctrine comparison, not by it.
+and reads `0.96`, while `reference` (5 of 6 — no containment guard) reads `0.86`. Neither tops out: a
+quantity posture like exhaustion is graded on magnitude (ARM-65), so stealing more of the attacker's
+time scores higher. It is a reporting figure; releases are still gated by the doctrine comparison.
 
 The exploration engine's third proposer is the reasoning tier: `python -m bench elite` has a local
 LLM (Ollama) *propose* candidates, which the same multi-seed gate then decides — the elite proposes,

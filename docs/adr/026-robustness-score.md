@@ -73,3 +73,26 @@ eligibility discipline are unchanged. The result: `reference` (5 of 6 postures) 
 sub-`1.0`, each with room to grow as the army broadens. The catalogue is the yardstick,
 so adding a posture dilutes every tier's coverage until it is fielded: the metric
 rewards broadening the army, not only deepening a few postures.
+
+## Revision (ARM-65): quantity postures are graded on magnitude, not mere presence
+
+The posture grades were binary where the measure is a quantity: the exhaustion posture
+(`D-EPUISER`, `detained_s`) scored `1.0` for *any* hold and `0.0` for none. That hides the
+vision's "distinguer des gains serrés": a tarpit that steals two seconds and one that steals
+twenty score identically.
+
+A third grade, `scaled`, grades such a posture on its magnitude with a saturating curve:
+
+- `proficiency = value / (value + budget)`.
+
+It is `0` at `0`, `0.5` at `budget`, and climbs toward `1` with diminishing returns — so a
+larger hold always scores strictly higher, but no finite hold flat-tops. `budget` is a
+grounding scale in the measure's own unit, recorded on the method. For `D-EPUISER` it is the
+scanner's own patience: `ensnare.py` reads the tarpit for a `budget` of 10 s before giving up,
+so 10 s of stolen time is the half-way mark and the real captures (≈10.5 s) read `0.51`. The
+army's tarpit is effective, with the metric now rewarding holding a more patient adversary
+longer. This re-opens headroom on the exhaustion axis: `vanguard` reads `0.96` and `reference`
+`0.86`, both below `1.0`, each improvable by stealing more time.
+
+`ratio` and `held` are unchanged; `scaled` is opt-in per method via the `budget` field, and
+`check_integrity` requires a numeric budget wherever it is used.

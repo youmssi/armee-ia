@@ -70,4 +70,5 @@ starts only when its dependencies are merged.
 | [ARM-61](ARM-61-ci-gates.md) | green the CI gates: ruff format and the Refs trailer | 7 | done |
 | [ARM-62](ARM-62-fleet-outcome.md) | the battlefield verdict: fleet-wide outcomes in the général's view | 7 | done |
 | [ARM-63](ARM-63-breadth-aware-coverage.md) | breadth-aware robustness coverage: progresser sans plafonner | 7 | done |
-| [ARM-64](ARM-64-vanguard-full-breadth.md) | vanguard earns full breadth: decoy + tarpit captured on the real lab | 7 | in review |
+| [ARM-64](ARM-64-vanguard-full-breadth.md) | vanguard earns full breadth: decoy + tarpit captured on the real lab | 7 | done |
+| [ARM-65](ARM-65-graded-stolen-time.md) | distinguer des gains serrés: stolen time graded on its magnitude | 7 | in review |

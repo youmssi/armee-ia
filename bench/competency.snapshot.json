@@ -193,7 +193,7 @@
       "posture": "leurre"
     },
     {
-      "doctrine": "the tarpit detains the scanner and steals its time",
+      "doctrine": "the tarpit detains the scanner and steals its time; the more stolen, the better",
       "id": "D-EPUISER",
       "layer": "network",
       "measure": "detained_s",
@@ -216,12 +216,12 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 0.833,
-      "robustness": 0.909,
+      "coverage": 0.752,
+      "robustness": 0.858,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
-        "D-EPUISER": 1.0,
+        "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0
       },
@@ -229,13 +229,13 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 1.0,
-      "robustness": 1.0,
+      "coverage": 0.919,
+      "robustness": 0.958,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
         "D-COUPE-FEU": 1.0,
-        "D-EPUISER": 1.0,
+        "D-EPUISER": 0.512,
         "D-LEURRE": 1.0,
         "D-TRESOR": 1.0
       },

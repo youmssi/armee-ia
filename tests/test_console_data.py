@@ -47,7 +47,9 @@ def test_vanguard_covers_the_whole_catalogue_from_the_real_captures():
     grades = {g["tier"]: g for g in snap["defenseGrades"]}
     vanguard_held = {mid for mid, v in grades["vanguard"]["scores"].items() if v > 0}
     assert vanguard_held == all_methods  # every posture of the catalogue, fielded for real
-    assert grades["vanguard"]["coverage"] == 1.0
     reference_held = {mid for mid, v in grades["reference"]["scores"].items() if v > 0}
     assert "D-COUPE-FEU" not in reference_held
-    assert grades["reference"]["coverage"] < 1.0
+    # vanguard fields more postures than reference, so it covers more and is the more robust tier
+    # (its one sub-1.0 posture is exhaustion, graded on magnitude since ARM-65).
+    assert grades["vanguard"]["coverage"] > grades["reference"]["coverage"]
+    assert grades["vanguard"]["robustness"] > grades["reference"]["robustness"] > 0.0
