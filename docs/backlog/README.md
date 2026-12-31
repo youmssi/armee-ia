@@ -75,4 +75,5 @@ starts only when its dependencies are merged.
 | [ARM-66](ARM-66-beacon-sensing-posture.md) | the sentinel earns a seventh posture: beacon sensing, captured on the real Caldera lab | 7 | done |
 | [ARM-67](ARM-67-graded-isolation-speed.md) | distinguer les gains serrés sur le temps: isolation speed graded on the decisive pivot | 7 | done |
 | [ARM-68](ARM-68-worst-case-aggregation.md) | a tier must hold on every ground: worst-case aggregation replaces best-run | 7 | done |
-| [ARM-69](ARM-69-gate-lockout-posture.md) | locking the gate: a ninth posture for the enforced brute-force lockout | 7 | in review |
+| [ARM-69](ARM-69-gate-lockout-posture.md) | locking the gate: a ninth posture for the enforced brute-force lockout | 7 | done |
+| [ARM-70](ARM-70-difficulty-weighted-worst-case.md) | a defeat on a harder adversary costs less: difficulty-weighted worst-case | 7 | in review |

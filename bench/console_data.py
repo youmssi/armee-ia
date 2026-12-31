@@ -34,6 +34,7 @@ def _load_episode_measures(episodes_dir=EPISODES_DIR):
                 {
                     "defense": ep["defense"],
                     "scenario": ep["scenario"],
+                    "level": ep.get("level"),
                     "measures": ep.get("measures", {}),
                 }
             )

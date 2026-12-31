@@ -157,3 +157,23 @@ settle window after it was named: `none` `—` (never names one), `reference` `0
 enforced), `vanguard` and `sentinel` `1.0` (the guard mesh shuts the gate). The denominator for
 coverage is now nine; adding a posture the lesser tiers do not hold re-opens headroom, as ARM-63
 and ARM-66 did.
+
+## Revision (ARM-70): a defeat on a harder adversary costs less
+
+The worst showing is now weighted by the **difficulty** of the ground it was on. A tier is expected
+to hold the easy ground outright, so a recruit shortfall counts in full; being beaten by a
+sophisticated adversary is more forgivable, so a harder ground discounts the gap: the adjusted
+proficiency is `1 - (1 - p) * cost(level)`, with `cost` `1.0` for recruit, `0.75` for veteran, and
+`0.6` for the elite / AI adversary. The worst of the adjusted showings is the tier's proficiency.
+
+Difficulty forgives a *defeat*, not an *absence*. If a tier never demonstrates a posture — its best
+showing across every ground is zero — there is no capability to forgive, so it stays at its raw
+worst (zero). This keeps the breadth story (ARM-63/66) honest: `vanguard`, which runs no patrol,
+still reads `0.00` on beacon sensing, not a softened score for merely having faced the Caldera
+adversary. But where a tier *has* shown a capability and is then beaten on a hard ground, the defeat
+is softened: `vanguard` isolates the recruit decoy in a flash yet is slow on the AI pivot, so its
+speed reads `0.45` (not `0.09`); `reference` detects every recruit scenario and is blind only to
+veteran valid-account abuse, so its detection reads `0.25` (not `0`). Its recruit-ground defeats
+(the real pivot) stay at zero. Coverage: none `0.00`, reference `0.23`, vanguard `0.77`, sentinel
+`0.94`; the none < reference < vanguard < sentinel ordering holds on both axes, now reading a tier's
+record against how hard each fight was.

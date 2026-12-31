@@ -112,27 +112,65 @@ def load_scenario_measures(*, synthetic=SCENARIOS_PATH, real=SCENARIOS_REAL_PATH
     return eligible
 
 
+# How much a shortfall on a ground counts, by the sophistication of the adversary it ran (ARM-70).
+# A tier is expected to hold the easy ground outright, so a recruit shortfall counts in full; being
+# beaten by a sophisticated adversary is more forgivable, so a harder ground discounts the gap.
+# 1.0 is full cost; lower forgives more. A missing or unknown level counts in full (recruit).
+LEVEL_COST = {
+    "recruit": 1.0,
+    "veteran": 0.75,
+    "elite": 0.6,
+    "ai_adversary": 0.6,
+    "autonomous": 0.6,
+}
+DEFAULT_LEVEL_COST = 1.0
+
+
+def _difficulty_adjusted(proficiency, level):
+    """Lift a proficiency toward 1.0 in proportion to how hard its ground was (ARM-70): the gap
+    `1 - proficiency` is scaled by the ground's cost, so the same defeat costs less on a harder
+    adversary. A full showing (1.0) is unchanged; a recruit ground (cost 1.0) is unchanged.
+    """
+    return 1.0 - (1.0 - proficiency) * LEVEL_COST.get(level, DEFAULT_LEVEL_COST)
+
+
+def _worst_showing(pairs):
+    """The worst showing on a posture across the grounds that tested it (ARM-68), weighted by ground
+    difficulty (ARM-70). `pairs` are (proficiency, level). Difficulty forgives a *defeat* — a low
+    score where the tier has shown the capability on an easier ground — but not a *structural gap*:
+    a posture the tier never demonstrated (its best showing is zero) has no capability to forgive,
+    so it stays at its raw worst. This keeps the breadth story honest — a tier with no patrol still
+    reads zero on beacon sensing, it is not credited for merely facing a hard adversary.
+    """
+    if max(p for p, _ in pairs) <= 0.0:
+        return 0.0
+    return min(_difficulty_adjusted(p, level) for p, level in pairs)
+
+
 def tier_competency(episodes, catalogue, scenario_measures):
     """Per defense tier, the proficiency demonstrated on each posture — counting a run only where
     the posture's measure is eligible for that scenario, and taking the WORST demonstrated on an
-    eligible ground (ARM-68). A posture is mastered only if it holds on every ground that tests it:
-    a tier strong on an easy scenario but defeated on a hard one has not mastered the posture. This
-    worst-case rule also lets a posture be graded on every eligible ground without an easy one
-    masking a hard one, so no posture needs to name the grounds it is decisive on. `episodes` are
-    dicts with keys defense, scenario, measures.
+    eligible ground (ARM-68), weighted by ground difficulty (ARM-70): a defeat on a sophisticated
+    adversary costs less than the same defeat on an easy recruit, as long as the tier has shown the
+    capability somewhere. A posture is mastered only if it holds on every ground that tests it;
+    worst-case also lets a posture be graded on every eligible ground without an easy one masking a
+    hard one, so no posture needs to name the grounds it is decisive on. `episodes` are dicts with
+    keys defense, scenario, measures, and optionally level (the adversary's sophistication; a
+    missing level counts in full).
     """
     collected = {}
     for ep in episodes:
         eligible = scenario_measures.get(ep["scenario"], set())
+        level = ep.get("level")
         for m in catalogue.methods():
             if m["measure"] not in eligible:
                 continue
             graded = _grade(m, ep["measures"].get(m["measure"]))
             if graded is None:
                 continue
-            collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append(graded)
+            collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append((graded, level))
     return {
-        tier: {mid: min(vals) for mid, vals in postures.items()}
+        tier: {mid: _worst_showing(pairs) for mid, pairs in postures.items()}
         for tier, postures in collected.items()
     }
 
