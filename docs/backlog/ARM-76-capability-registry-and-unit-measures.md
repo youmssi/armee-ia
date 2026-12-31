@@ -22,7 +22,9 @@ qualities the current postures do not: reactivity, autonomy under weak signal, i
   keep acting/exploring when the C2 link drops, without being caught. *Done on the attack side, by
   the owner's choice: the général cuts the foothold off (ARM-87) and releases it (ARM-88), and the
   on-host implant keeps its local recon through the blackout.*
-- **information capacity** — how much a unit stores and carries, measured on the implant.
+- **information capacity** ([ARM-92](ARM-92-information-capacity.md), done) — how much a unit
+  stores and carries, measured on the implant: the haul it gathers while cut off and carries out
+  when the link returns (store-and-forward, shared with Arc D).
 
 #### Acceptance
 

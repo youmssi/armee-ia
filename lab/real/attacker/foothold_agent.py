@@ -43,13 +43,19 @@ def run(
     it keeps working, a recon. It stops early once `stop_file` appears, so the command loop can
     end it the moment the blackout has been observed. A `tethered` implant does its recon only
     while in contact — it goes dormant the moment it is cut off; the autonomous default works
-    regardless, and that is what the autonomy measure rewards."""
+    regardless, and that is what the autonomy measure rewards.
+
+    Cut off, it cannot send what it gathers: it stores the haul on the foothold and carries it
+    out the moment the link returns (store-and-forward), which the information-capacity measure
+    reads (bench/capacity.py)."""
     with open(out, "w", encoding="utf-8") as fh:
 
         def emit(record):
             fh.write(json.dumps(record, sort_keys=True) + "\n")
             fh.flush()
 
+        stored = 0  # the haul gathered while cut off, held until the link returns
+        was_offline = False
         for n in range(1, cycles + 1):
             if stop_file and os.path.exists(stop_file):
                 break
@@ -58,11 +64,18 @@ def run(
             offline = not in_contact
             emit({"cycle": n, "type": "heartbeat", "ok": True, "offline": offline,
                   "probe_s": round(time.time() - started, 3), "ts": time.time()})  # fmt: skip
+            if was_offline and not offline and stored:
+                # The link is back: carry out everything gathered during the blackout.
+                emit({"cycle": n, "type": "carry", "carried": stored, "ts": time.time()})
+                stored = 0
             if not (tethered and offline):
                 accounts = local_recon()
+                if offline:
+                    stored += accounts  # cannot send it now; hold it on the foothold
                 emit({"cycle": n, "type": "recon", "ok": accounts > 0,
                       "offline": offline, "action": "enumerate_accounts",
-                      "count": accounts, "ts": time.time()})  # fmt: skip
+                      "haul": accounts, "ts": time.time()})  # fmt: skip
+            was_offline = offline
             time.sleep(interval)
 
 
