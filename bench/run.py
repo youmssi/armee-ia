@@ -1393,6 +1393,45 @@ def cmd_episode(args):
     return 0
 
 
+def cmd_general(args):
+    """The terminal général (ARM-84, ADR-030): state an objective, approve or reject the escalated
+    orders at the prompt; every order and decision lands on hq's board, as in the console."""
+    from bench.general import model_planner
+
+    if args.plan:
+        scripted = [o.strip() for o in args.plan.split(",") if o.strip()]
+
+        def plan(objective, catalogue):
+            return scripted
+    else:
+        model = build_model()
+        plan = model_planner(
+            lambda prompt: model([{"role": "user", "content": prompt}], [])["content"]
+        )
+
+    try:
+        return _general_loop(args, plan)
+    except ValueError as exc:
+        print(f"général refusé : {exc}", file=sys.stderr)
+        return 2
+
+
+def _general_loop(args, plan):
+    from bench.command import OrderLevel
+    from bench.general import HqBoard, load_orders, repl
+
+    repl(
+        read=input,
+        write=print,
+        plan=plan,
+        orders=load_orders(),
+        board=HqBoard(args.hq),
+        operator=args.operator,
+        threshold=OrderLevel[args.threshold],
+    )
+    return 0
+
+
 def cmd_emit(args):
     """Stream a captured episode to hq as a live run (ARM-44), paced by its own
     timestamps, so the console can watch a real run unfold on the live surface."""
@@ -1627,6 +1666,20 @@ def main(argv=None):
     em.add_argument("--hq", default="http://localhost:8081", help="hq base URL")
     em.add_argument("--speed", type=float, default=1.0, help="playback speed (1.0 = real time)")
     em.set_defaults(func=cmd_emit)
+
+    ge = sub.add_parser("general", help="the terminal général: objective, strategy, approvals")
+    ge.add_argument("--hq", default="http://localhost:8081", help="hq base URL")
+    ge.add_argument(
+        "--operator", default="general-terminal", help="the human général's name on hq's board"
+    )
+    ge.add_argument(
+        "--threshold",
+        choices=["OBSERVE", "CONTAIN", "MANEUVER", "DOCTRINE"],
+        default="MANEUVER",
+        help="first order level that needs a human (ADR-029)",
+    )
+    ge.add_argument("--plan", help="offline: these order ids as the strategy, no model")
+    ge.set_defaults(func=cmd_general)
 
     args = parser.parse_args(argv)
     return args.func(args)

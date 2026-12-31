@@ -309,3 +309,25 @@ func TestCommandEndpointSeedsReadsAndDecides(t *testing.T) {
 		t.Fatalf("want 0 awaiting after approval, got %d", board.Awaiting)
 	}
 }
+
+func TestCommandProposalsEndpointAppends(t *testing.T) {
+	hub := NewHub()
+	ts := httptest.NewServer(NewServer(hub))
+	defer ts.Close()
+
+	body := `{"action":"Isoler la zone compromise","level":"MANEUVER","route":"escalate","state":"approved"}`
+	resp, err := http.Post(ts.URL+"/v1/command/proposals", "application/json", strings.NewReader(body))
+	if err != nil || resp.StatusCode != http.StatusCreated {
+		t.Fatalf("append failed: %v / %v", err, resp.StatusCode)
+	}
+	var p CommandProposal
+	_ = json.NewDecoder(resp.Body).Decode(&p)
+	if p.ID == "" || p.State != "pending" {
+		t.Fatalf("want a fresh id and a pending state, got %+v", p)
+	}
+
+	bad, _ := http.Post(ts.URL+"/v1/command/proposals", "application/json", strings.NewReader(`{"route":"nope"}`))
+	if bad.StatusCode != http.StatusBadRequest {
+		t.Fatalf("an unknown route must be a 400, got %d", bad.StatusCode)
+	}
+}

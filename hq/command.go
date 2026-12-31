@@ -29,6 +29,9 @@ type CommandBoard struct {
 	Awaiting  int               `json:"awaiting"`
 }
 
+// defaultThreshold is the board's threshold before any seed (ADR-029).
+const defaultThreshold = "MANEUVER"
+
 // machineApprovers can never approve a proposal: the AI never authorises its own draft (ADR-029).
 var machineApprovers = map[string]bool{"": true, "engine": true, "ai": true, "autopilot": true}
 
@@ -36,6 +39,7 @@ type commandState struct {
 	mu        sync.Mutex
 	threshold string
 	proposals []CommandProposal
+	added     int
 }
 
 func (c *commandState) board() CommandBoard {
@@ -76,6 +80,46 @@ func (h *Hub) SetCommand(board CommandBoard) {
 	defer c.mu.Unlock()
 	c.threshold = board.Threshold
 	c.proposals = append([]CommandProposal(nil), board.Proposals...)
+}
+
+// AddProposal appends one proposal to the board, as the terminal général does order by order
+// (ARM-84), and returns it with a fresh id. hq owns the decision lifecycle, so a proposal never
+// arrives decided: an escalated one starts pending with no approver, an autopilot one is done.
+func (h *Hub) AddProposal(p CommandProposal) (CommandProposal, error) {
+	switch p.Route {
+	case "escalate":
+		p.State = "pending"
+	case "auto":
+		p.State = "done"
+	default:
+		return CommandProposal{}, fmt.Errorf("unknown route: %q", p.Route)
+	}
+	p.Approver, p.Note = "", ""
+
+	c := h.command()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.threshold == "" {
+		c.threshold = defaultThreshold
+	}
+	for {
+		c.added++
+		p.ID = fmt.Sprintf("t%d", c.added)
+		if !c.has(p.ID) {
+			break
+		}
+	}
+	c.proposals = append(c.proposals, p)
+	return p, nil
+}
+
+func (c *commandState) has(id string) bool {
+	for _, p := range c.proposals {
+		if p.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 // Command returns the current board.

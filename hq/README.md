@@ -29,6 +29,10 @@ evicting the oldest (from memory and disk) as new ones arrive; unset means unlim
 | `POST /v1/runs/{id}/finish` | mark the run done; optional body `{"measures": {...}}` records the run's outcome |
 | `GET /v1/runs/{id}/summary` | the général's roll-up: run info, the events broken down `byType` and `byHost`, and the `measures` (outcome: `treasure_intact`, `detected`, …) once finished |
 | `GET /v1/runs/{id}/stream` | **SSE**: the events so far, then each new one live, until the run finishes |
+| `GET /v1/command` | the général's board (ADR-029): the threshold, every proposal with its route and state, and the `autopilot` / `awaiting` tallies |
+| `POST /v1/command` | seed (replace) the board with the proposals the bench drafted |
+| `POST /v1/command/proposals` | append one proposal, as the terminal général does order by order (ARM-84); answers it with a fresh id. A proposal never arrives decided: escalated starts `pending`, autopilot is `done` |
+| `POST /v1/command/{id}/approve` · `/reject` | a human général decides an escalated proposal; body `{"approver": "...", "note": "..."}`; a machine approver (`ai`, `engine`, `autopilot`, empty) is refused |
 
 ## See it stream
 
