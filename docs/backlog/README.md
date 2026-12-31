@@ -76,4 +76,5 @@ starts only when its dependencies are merged.
 | [ARM-67](ARM-67-graded-isolation-speed.md) | distinguer les gains serrés sur le temps: isolation speed graded on the decisive pivot | 7 | done |
 | [ARM-68](ARM-68-worst-case-aggregation.md) | a tier must hold on every ground: worst-case aggregation replaces best-run | 7 | done |
 | [ARM-69](ARM-69-gate-lockout-posture.md) | locking the gate: a ninth posture for the enforced brute-force lockout | 7 | done |
-| [ARM-70](ARM-70-difficulty-weighted-worst-case.md) | a defeat on a harder adversary costs less: difficulty-weighted worst-case | 7 | in review |
+| [ARM-70](ARM-70-difficulty-weighted-worst-case.md) | a defeat on a harder adversary costs less: difficulty-weighted worst-case | 7 | done |
+| [ARM-71](ARM-71-worst-case-legible-in-console.md) | the console explains each worst-case score: structural gap vs forgiven defeat | 7 | in review |

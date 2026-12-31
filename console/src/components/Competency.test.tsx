@@ -26,8 +26,22 @@ const SNAPSHOT: CompetencySnapshot = {
     { id: "D-LEURRE", name: "Deception", posture: "leurre", layer: "network", measure: "deception_detected", doctrine: "a decoy betrays the intruder" },
   ],
   defenseGrades: [
-    { tier: "none", scores: { "D-LEURRE": 0 }, robustness: 0, cleanliness: 1, coverage: 0 },
-    { tier: "reference", scores: { "D-LEURRE": 1 }, robustness: 1, cleanliness: 1, coverage: 1 },
+    {
+      tier: "none",
+      scores: { "D-LEURRE": 0 },
+      worst: { "D-LEURRE": { ground: "R1-scan", level: "recruit", structural: true } },
+      robustness: 0,
+      cleanliness: 1,
+      coverage: 0,
+    },
+    {
+      tier: "reference",
+      scores: { "D-LEURRE": 1 },
+      worst: { "D-LEURRE": { ground: "R1-scan", level: "recruit", structural: false } },
+      robustness: 1,
+      cleanliness: 1,
+      coverage: 1,
+    },
   ],
   exploration: [
     {
@@ -109,6 +123,18 @@ describe("Competency", () => {
     const { container } = render(<Competency snapshot={SNAPSHOT} />);
     expect(container.querySelector('[data-tier="none"]')?.textContent).toContain("0.00");
     expect(container.querySelector('[data-tier="reference"]')?.textContent).toContain("1.00");
+  });
+
+  it("sets a structural gap apart from a forgiven defeat (ARM-71)", () => {
+    const { container } = render(<Competency snapshot={SNAPSHOT} />);
+    // the none tier never demonstrated deception: its cell is a structural gap (dimmed, italic).
+    const gap = container.querySelector('[data-tier="none"] td.gap');
+    expect(gap).not.toBeNull();
+    expect(gap?.getAttribute("title")).toContain("absence");
+    // the reference tier holds it: no gap marker, and its tooltip names the decisive ground.
+    expect(container.querySelector('[data-tier="reference"] td.gap')).toBeNull();
+    const held = container.querySelector('[data-tier="reference"] td[title^="pire terrain"]');
+    expect(held?.getAttribute("title")).toContain("R1-scan");
   });
 
   it("shows the adaptive adversary's chain with its escalation edge", () => {

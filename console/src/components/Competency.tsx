@@ -369,8 +369,12 @@ export function Competency({ snapshot }: CompetencyProps) {
               <p className="muted">
                 Chaque tier de défense, noté sur ses runs capturés — une posture ne compte que là où
                 sa mesure était éligible, et au pire cas sur les terrains qui l&apos;éprouvent : il
-                faut la tenir partout, pas seulement sur le terrain facile. La{" "}
-                <strong>robustesse</strong> combine propreté (élimine les faux positifs) et
+                faut la tenir partout, pas seulement sur le terrain facile. Ce pire cas est{" "}
+                <strong>pondéré par la difficulté</strong> : une défaite sur un adversaire
+                sophistiqué coûte moins qu&apos;une sur une recrue — mais une capacité{" "}
+                <em>jamais démontrée</em> est une absence, pas une défaite pardonnée, et reste à
+                zéro (en italique dans le tableau). Survolez une case pour voir le terrain décisif.
+                La <strong>robustesse</strong> combine propreté (élimine les faux positifs) et
                 couverture (postures maîtrisées sur l&apos;ensemble des postures de l&apos;armée) —
                 leur moyenne harmonique, donc une défense ne peut pas briller en n&apos;étant que
                 propre ou qu&apos;agressive, et seule une armée qui tient toutes ses postures sature
@@ -404,13 +408,23 @@ export function Competency({ snapshot }: CompetencyProps) {
                         const v = g.scores[d.id];
                         if (v === undefined) {
                           return (
-                            <td key={d.id} className="muted-cell">
+                            <td key={d.id} className="muted-cell" title="jamais rencontrée">
                               —
                             </td>
                           );
                         }
+                        const w = g.worst[d.id];
+                        const structural = w?.structural ?? false;
+                        const title = structural
+                          ? `absence — capacité jamais démontrée (vue sur ${w?.ground})`
+                          : w
+                            ? `pire terrain : ${w.ground}${w.level ? ` (${w.level})` : ""}`
+                            : undefined;
+                        const cls = [v >= 0.7 ? "grad" : "muted-cell", structural ? "gap" : ""]
+                          .filter(Boolean)
+                          .join(" ");
                         return (
-                          <td key={d.id} className={v >= 0.7 ? "grad" : "muted-cell"}>
+                          <td key={d.id} className={cls} title={title}>
                             {v.toFixed(2)}
                           </td>
                         );

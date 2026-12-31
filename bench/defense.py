@@ -134,17 +134,53 @@ def _difficulty_adjusted(proficiency, level):
     return 1.0 - (1.0 - proficiency) * LEVEL_COST.get(level, DEFAULT_LEVEL_COST)
 
 
-def _worst_showing(pairs):
+def _worst_showing_detail(entries):
     """The worst showing on a posture across the grounds that tested it (ARM-68), weighted by ground
-    difficulty (ARM-70). `pairs` are (proficiency, level). Difficulty forgives a *defeat* — a low
-    score where the tier has shown the capability on an easier ground — but not a *structural gap*:
-    a posture the tier never demonstrated (its best showing is zero) has no capability to forgive,
-    so it stays at its raw worst. This keeps the breadth story honest — a tier with no patrol still
-    reads zero on beacon sensing, it is not credited for merely facing a hard adversary.
+    difficulty (ARM-70), with the provenance that explains it (ARM-71). `entries` are
+    (proficiency, ground, level). Difficulty forgives a *defeat* — a low score where the tier has
+    shown the capability on an easier ground — but not a *structural gap*: a posture the tier never
+    demonstrated (its best showing is zero) has no capability to forgive, so it stays at its raw
+    worst. This keeps the breadth story honest — a tier with no patrol still reads zero on beacon
+    sensing, it is not credited for merely facing a hard adversary. Returns the score and the
+    decisive ground (the one that set it), its level, and whether the score is a structural gap.
     """
-    if max(p for p, _ in pairs) <= 0.0:
-        return 0.0
-    return min(_difficulty_adjusted(p, level) for p, level in pairs)
+    if max(p for p, _, _ in entries) <= 0.0:
+        prof, ground, level = min(entries, key=lambda e: e[0])
+        return {"score": 0.0, "ground": ground, "level": level, "structural": True}
+    score, ground, level = min(
+        ((_difficulty_adjusted(p, lvl), g, lvl) for p, g, lvl in entries),
+        key=lambda e: e[0],
+    )
+    return {"score": score, "ground": ground, "level": level, "structural": False}
+
+
+def _collect(episodes, catalogue, scenario_measures):
+    """Per tier and posture, the list of (proficiency, ground, level) on each eligible ground."""
+    collected = {}
+    for ep in episodes:
+        eligible = scenario_measures.get(ep["scenario"], set())
+        level = ep.get("level")
+        for m in catalogue.methods():
+            if m["measure"] not in eligible:
+                continue
+            graded = _grade(m, ep["measures"].get(m["measure"]))
+            if graded is None:
+                continue
+            entry = (graded, ep["scenario"], level)
+            collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append(entry)
+    return collected
+
+
+def tier_competency_detail(episodes, catalogue, scenario_measures):
+    """Like tier_competency, but each posture carries the provenance of its worst-case score
+    (ARM-71): the decisive ground that set it, that ground's level, and whether the score is a
+    structural gap (a capability never demonstrated) rather than a hard-fought defeat.
+    """
+    collected = _collect(episodes, catalogue, scenario_measures)
+    return {
+        tier: {mid: _worst_showing_detail(entries) for mid, entries in postures.items()}
+        for tier, postures in collected.items()
+    }
 
 
 def tier_competency(episodes, catalogue, scenario_measures):
@@ -158,20 +194,9 @@ def tier_competency(episodes, catalogue, scenario_measures):
     keys defense, scenario, measures, and optionally level (the adversary's sophistication; a
     missing level counts in full).
     """
-    collected = {}
-    for ep in episodes:
-        eligible = scenario_measures.get(ep["scenario"], set())
-        level = ep.get("level")
-        for m in catalogue.methods():
-            if m["measure"] not in eligible:
-                continue
-            graded = _grade(m, ep["measures"].get(m["measure"]))
-            if graded is None:
-                continue
-            collected.setdefault(ep["defense"], {}).setdefault(m["id"], []).append((graded, level))
+    detail = tier_competency_detail(episodes, catalogue, scenario_measures)
     return {
-        tier: {mid: _worst_showing(pairs) for mid, pairs in postures.items()}
-        for tier, postures in collected.items()
+        tier: {mid: d["score"] for mid, d in postures.items()} for tier, postures in detail.items()
     }
 
 

@@ -177,3 +177,14 @@ veteran valid-account abuse, so its detection reads `0.25` (not `0`). Its recrui
 (the real pivot) stay at zero. Coverage: none `0.00`, reference `0.23`, vanguard `0.77`, sentinel
 `0.94`; the none < reference < vanguard < sentinel ordering holds on both axes, now reading a tier's
 record against how hard each fight was.
+
+## Revision (ARM-71): the console explains each worst-case score
+
+The scoring is unchanged; the snapshot now carries, per tier and posture, the **provenance** of the
+worst-case score — the decisive ground that set it, that ground's level, and whether the score is a
+*structural gap* (a capability never demonstrated) or a *hard-fought defeat* (beaten where the tier
+has otherwise shown the capability). `tier_competency_detail` returns this alongside the score;
+`tier_competency` derives the score from it, so there is one aggregation. The console sets a
+structural gap apart from a defeat — a `0.00` the tier never earned reads dimmed and italic, a
+`0.00` it was beaten into reads upright, and a hover names the decisive ground — so a reader can
+tell "no patrol, no beacon sensing" from "has it, lost the hard fight".
