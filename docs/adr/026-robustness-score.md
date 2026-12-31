@@ -53,3 +53,23 @@ All three figures are in `[0, 1]`.
   either collapses).
 - Because coverage reuses `tier_competency`, robustness inherits its eligibility
   discipline: a posture counts only on grounds where its measure could be produced.
+
+## Revision (ARM-63): coverage is breadth over the whole catalogue
+
+The first definition took `coverage = mean(posture proficiencies)` over the postures a
+tier *demonstrated*. That let a narrow tier saturate: on the captured runs both
+`reference` and `vanguard` reached robustness `1.0` — a plateau the [vision §2](../vision/README.md)
+explicitly argues against ("plus la note est forte, plus la défense est robuste", a
+score an army should keep pushing).
+
+Coverage is now **breadth over the full catalogue**:
+
+- `coverage = sum(posture proficiencies) / total postures in the catalogue`.
+
+A posture a tier never demonstrates contributes `0` to its breadth, so only a tier that
+fields *every* posture saturates coverage. cleanliness, the harmonic mean, and the
+eligibility discipline are unchanged. The result: `reference` (5 of 6 postures) scores
+`coverage 0.83 / robustness 0.91`, `vanguard` (4 of 6) `0.67 / 0.80` — distinct,
+sub-`1.0`, each with room to grow as the army broadens. The catalogue is the yardstick,
+so adding a posture dilutes every tier's coverage until it is fielded: the metric
+rewards broadening the army, not only deepening a few postures.

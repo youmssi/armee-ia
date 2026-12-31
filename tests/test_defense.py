@@ -153,12 +153,15 @@ def test_robustness_couples_clean_alerts_with_real_attack_coverage():
     ]
     r = tier_robustness(episodes, cat, sm)
 
-    assert r["clean"]["robustness"] == pytest.approx(1.0)
-    assert r["noisy"]["robustness"] == pytest.approx(2 * 1.0 * 0.5 / 1.5)  # HM(1.0, 0.5)
+    # coverage is breadth over the whole catalogue (ARM-63): these tiers field two of the
+    # army's postures, so neither saturates however effective it is on those two.
+    cov = 2 / len(cat.methods())
+    assert r["clean"]["robustness"] == pytest.approx(2 * 1.0 * cov / (1.0 + cov))  # HM(1.0, cov)
+    assert r["noisy"]["robustness"] == pytest.approx(2 * 0.5 * cov / (0.5 + cov))  # HM(0.5, cov)
     assert r["silent"]["robustness"] == 0.0
     # cleanliness and coverage are reported alongside the combined figure.
     assert r["noisy"]["cleanliness"] == pytest.approx(0.5)
-    assert r["noisy"]["coverage"] == pytest.approx(1.0)
+    assert r["noisy"]["coverage"] == pytest.approx(cov)
     # a clean tier still outranks a noisy one of equal coverage.
     assert r["clean"]["robustness"] > r["noisy"]["robustness"] > r["silent"]["robustness"]
 
@@ -178,6 +181,40 @@ def test_robustness_is_zero_when_coverage_is_zero_however_clean():
     assert r["quiet"]["cleanliness"] == pytest.approx(1.0)
     assert r["quiet"]["coverage"] == 0.0
     assert r["quiet"]["robustness"] == 0.0
+
+
+def test_coverage_is_breadth_over_the_whole_catalogue():
+    # Vision §2 (ARM-63): coverage is postures mastered / ALL the army's postures, so a tier
+    # that fields a narrow slice scores lower, and only one that handles every posture reaches
+    # 1.0 — leaving reference and vanguard distinct, sub-1.0, with natural room to grow.
+    cat = load_defense_catalogue()
+    total = len(cat.methods())
+    all_measures = {m["measure"] for m in cat.methods()}
+    sm = {"ground": all_measures}
+    broad = {
+        "defense": "broad",
+        "scenario": "ground",
+        # every posture of the catalogue, demonstrated and clean
+        "measures": {
+            **{m: 1.0 for m in all_measures},
+            "detained_s": 5.0,  # a "held" measure: held at all -> mastered
+            "false_alert_rate": 0.0,
+        },
+    }
+    narrow = {
+        "defense": "narrow",
+        "scenario": "ground",
+        "measures": {"detected": 1.0, "treasure_intact": 1.0, "false_alert_rate": 0.0},
+    }
+    r = tier_robustness([broad, narrow], cat, sm)
+
+    # a tier that fields every posture saturates coverage; a two-posture tier does not.
+    assert r["broad"]["coverage"] == pytest.approx(1.0)
+    assert r["narrow"]["coverage"] == pytest.approx(2 / total)
+    assert r["broad"]["coverage"] > r["narrow"]["coverage"]
+    # full breadth AND perfectly clean is the only route to robustness 1.0.
+    assert r["broad"]["robustness"] == pytest.approx(1.0)
+    assert r["narrow"]["robustness"] < 1.0
 
 
 def test_method_lookup_and_by_layer():
