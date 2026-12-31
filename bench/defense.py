@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 DEFENSE_CATALOGUE_PATH = HERE / "defense_catalogue.yaml"
 SCENARIOS_PATH = HERE / "scenarios.yaml"
 SCENARIOS_REAL_PATH = HERE / "scenarios-real.yaml"
-GRADES = {"ratio", "held"}
+GRADES = {"ratio", "held", "scaled"}
 
 # The keys metrics.compute actually returns — the only measures a method may be graded by.
 # A single ground-truth row (just a timestamp) is enough to make compute return its whole dict.
@@ -56,6 +56,8 @@ class DefenseCatalogue:
                 problems.append(f"{m['id']}: unknown measure {m['measure']!r}")
             if m["grade"] not in GRADES:
                 problems.append(f"{m['id']}: unknown grade {m['grade']!r}")
+            if m["grade"] == "scaled" and not isinstance(m.get("budget"), (int, float)):
+                problems.append(f"{m['id']}: scaled grade needs a numeric budget")
             if m["layer"] not in LAYERS:
                 problems.append(f"{m['id']}: unknown layer {m['layer']!r}")
             if m["training_ground"] not in grounds:
@@ -74,6 +76,11 @@ def _grade(method, value):
         return None
     if method["grade"] == "held":
         return 1.0 if value > 0 else 0.0
+    if method["grade"] == "scaled":
+        # Graded on magnitude, not mere presence (ARM-65): a saturating curve, 0.5 at `budget`,
+        # climbing with diminishing returns so a larger hold scores higher but never flat-tops.
+        v = max(0.0, float(value))
+        return v / (v + method["budget"])
     return max(0.0, min(1.0, float(value)))
 
 

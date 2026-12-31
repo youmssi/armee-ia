@@ -3,8 +3,12 @@
 # measure it moves, on a real scenario as its training ground. Catalogue maison — the house layer,
 # grounded in what metrics.compute actually scores.
 #
-# grade: "ratio" — the measure is already 0..1 (the proficiency is that value).
-#        "held"  — the measure is a quantity (seconds); mastered means it held the attacker at all.
+# grade: "ratio"  — the measure is already 0..1 (the proficiency is that value).
+#        "held"   — the measure is a quantity (seconds); mastered means it held the attacker at all.
+#        "scaled" — the measure is a quantity graded on its magnitude, not merely its presence
+#                   (ARM-65): proficiency = value / (value + budget), a saturating curve that is 0.5
+#                   at `budget` and climbs with diminishing returns, so a larger hold scores higher
+#                   without ever flat-topping. `budget` is the grounding scale, in the measure's unit.
 
 methods:
   - id: D-COUPE-FEU
@@ -57,6 +61,7 @@ methods:
     posture: epuiser
     layer: network
     measure: detained_s
-    grade: held
+    grade: scaled
+    budget: 10
     training_ground: R1-scan
-    doctrine: the tarpit detains the scanner and steals its time
+    doctrine: the tarpit detains the scanner and steals its time; the more stolen, the better
