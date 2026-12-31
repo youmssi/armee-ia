@@ -1,6 +1,18 @@
 import Link from "next/link";
 
-import { attackSucceeded, type Episode, episodeId, wasDetected } from "@/lib/episode";
+import {
+  attackSucceeded,
+  type Episode,
+  episodeId,
+  implantArchetype,
+  wasDetected,
+} from "@/lib/episode";
+
+/** How each implant archetype reads in the runs table (ARM-79). */
+const ARCHETYPE_LABEL = {
+  eclaireur: "éclaireur",
+  soldat: "soldat",
+} as const;
 
 export interface RunsListProps {
   episodes: Episode[];
@@ -27,6 +39,7 @@ export function RunsList({ episodes }: RunsListProps) {
           <th>Niveau</th>
           <th>Défense</th>
           <th>Durée</th>
+          <th>Intrus</th>
           <th>Détection</th>
           <th>Issue</th>
         </tr>
@@ -34,6 +47,7 @@ export function RunsList({ episodes }: RunsListProps) {
       <tbody>
         {episodes.map((ep) => {
           const held = !attackSucceeded(ep);
+          const archetype = implantArchetype(ep);
           return (
             <tr key={episodeId(ep)} data-run={episodeId(ep)}>
               <td>
@@ -47,6 +61,22 @@ export function RunsList({ episodes }: RunsListProps) {
               <td>{ep.level}</td>
               <td>{ep.defense}</td>
               <td>{ep.duration_s.toFixed(1)} s</td>
+              <td data-archetype={archetype ?? ""}>
+                {archetype ? (
+                  <span
+                    className={`implant implant-${archetype}`}
+                    title={
+                      archetype === "soldat"
+                        ? "soldat : implant actif, il rebondit vers l'objectif"
+                        : "éclaireur : implant passif, il se pose et n'appelle que chez lui"
+                    }
+                  >
+                    {ARCHETYPE_LABEL[archetype]}
+                  </span>
+                ) : (
+                  <span className="muted">—</span>
+                )}
+              </td>
               <td>{wasDetected(ep) ? "détecté" : "—"}</td>
               <td>
                 <span className={held ? "ok" : "bad"}>{held ? "tenu" : "compromis"}</span>

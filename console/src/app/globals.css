@@ -179,6 +179,28 @@ table.runs a:hover {
   text-decoration: underline;
 }
 
+/* The implant archetype a run faced (ARM-79): the soldier moves, the scout only listens. */
+.implant {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.implant-soldat {
+  color: #ff9a9a;
+  background: #2a1414;
+  border-color: #4a2020;
+}
+
+.implant-eclaireur {
+  color: #a9b6ff;
+  background: #16183a;
+  border-color: #2a2d55;
+}
+
 .back {
   color: #8ea2c0;
   font-size: 13px;

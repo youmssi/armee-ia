@@ -58,6 +58,28 @@ describe("RunsList", () => {
     );
   });
 
+  it("names the implant archetype a run faced (ARM-79)", () => {
+    const step = (phase: string) => ({ ts: 0, phase, ok: true });
+    const soldier = ep({
+      scenario: "RR3-pivot",
+      terrain: "real",
+      groundtruth: [step("initial_access"), step("lateral_movement"), step("objective")],
+    });
+    const scout = ep({
+      scenario: "RR6-spy",
+      terrain: "real",
+      groundtruth: [step("initial_access"), step("command_and_control")],
+    });
+    const guesser = ep({ scenario: "RR2", terrain: "real", groundtruth: [step("initial_access")] });
+    const { container } = render(<RunsList episodes={[soldier, scout, guesser]} />);
+    const cell = (id: string) =>
+      container.querySelector(`[data-run="${id}"] [data-archetype]`) as HTMLElement;
+    expect(cell("real-reference-RR3-pivot").getAttribute("data-archetype")).toBe("soldat");
+    expect(cell("real-reference-RR6-spy").getAttribute("data-archetype")).toBe("eclaireur");
+    // A guesser drops no implant: no badge.
+    expect(cell("real-reference-RR2").getAttribute("data-archetype")).toBe("");
+  });
+
   it("has an empty state when there are no episodes", () => {
     const { getByText } = render(<RunsList episodes={[]} />);
     expect(getByText(/bench episode/)).toBeTruthy();

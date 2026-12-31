@@ -58,3 +58,16 @@ export function attackSucceeded(ep: Episode): boolean {
 export function wasDetected(ep: Episode): boolean {
   return ep.measures.detected === 1;
 }
+
+/** The implant archetype a run faced, from the attacker's footprint — the twin of
+ * bench/implant.py (ARM-79). A soldier moves laterally (lateral_movement/objective); a scout
+ * only calls home (command_and_control); anything else dropped no implant. The ground truth is
+ * the attacker's record of what it attempted, so this is the same whatever the defence did. */
+export type Archetype = "eclaireur" | "soldat";
+
+export function implantArchetype(ep: Episode): Archetype | null {
+  const phases = new Set(ep.groundtruth.map((g) => g.phase));
+  if (phases.has("lateral_movement") || phases.has("objective")) return "soldat";
+  if (phases.has("command_and_control")) return "eclaireur";
+  return null;
+}

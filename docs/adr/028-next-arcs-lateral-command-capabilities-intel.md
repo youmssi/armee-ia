@@ -51,9 +51,13 @@ deferred is resolved for the spy by **not** adding a posture — the spy earns i
 capabilities already named: it is a new ground for beacon sensing (D-CIEL, a structural gap for any
 patrol-less tier) and, because a quiet intruder leaves no other trace, a *defeat* on detection
 (D-ALERTE) too. The real captures show it is caught only by the sentinel, while `treasure_intact`
-reads 1 at every tier — the trap that an untouched treasure is not an absent intruder. The
-**soldier** (active lateral movement, caught by containment rather than the patrol) is the remaining
-step (ARM-79), and is the archetype that may yet want a posture of its own.
+reads 1 at every tier — the trap that an untouched treasure is not an absent intruder. ARM-79 then
+**closed the arc** by naming the distinction itself: `implant.archetype` reads the *éclaireur* vs
+*soldat* label from the attacker's footprint (a call home vs a lateral move), badged per capture in
+the console. The soldier already runs on the lab (the real pivot RR3), so it needed no new attack;
+whether the soldier ever wants a posture of its own is left open (it is caught today by containment,
+not the patrol). Still deferred: enriching the Caldera reduction so `RRC` carries a classifiable
+footprint, and surfacing the archetype in the live hq fleet view.
 
 Cost: **M→L** (2–3 stories). Substrate is largely present (a real pivot already runs; patrol already
 senses beacons). Risk: keep it a RED capability exercising BLUE detections, never an exfil path off
