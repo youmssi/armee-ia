@@ -20,6 +20,7 @@ Pure: a reduction of the implant journal, surfaced by `bench fusion`.
 
 RECON = "recon"
 CARRY = "carry"
+FLOW = "flow"
 
 CONFIRMED = 1.0
 PARTIAL = 0.5
@@ -78,4 +79,49 @@ def format_fusion(result):
     return (
         f"  hq : {result['confirmed']} fragments confirmés, {result['partial']} partiels "
         f"({result['partial_records']} enregistrements reconstitués) — part partielle {share}"
+    )
+
+
+def correlate(events):
+    """Join the two halves of each in-lab flow into one exchange (ARM-94). Each patrol reports
+    the leg of a connection it saw on its own host (a `flow` event, two endpoints); a flow seen
+    by two hosts is one exchange corroborated from both ends — confirmed. A flow only one patrol
+    saw is a half: a partner has yet to confirm it.
+
+    Pure: a reduction of the patrol flow events the reader produced."""
+    by_pair = {}
+    for event in events:
+        if event.get("type") != FLOW:
+            continue
+        pair = frozenset({event.get("local"), event.get("remote")})
+        if len(pair) != 2:
+            continue  # a malformed or self-addressed leg is no exchange
+        by_pair.setdefault(pair, set()).add(event.get("host"))
+    exchanges = []
+    for pair, hosts in by_pair.items():
+        both = len(hosts) >= 2
+        exchanges.append(
+            {
+                "endpoints": sorted(pair),
+                "hosts": sorted(h for h in hosts if h is not None),
+                "quality": "confirmed" if both else "half",
+                "confidence": CONFIRMED if both else PARTIAL,
+            }
+        )
+    exchanges.sort(key=lambda x: x["endpoints"])
+    return {
+        "exchanges": exchanges,
+        "confirmed": sum(1 for x in exchanges if x["quality"] == "confirmed"),
+        "half": sum(1 for x in exchanges if x["quality"] == "half"),
+    }
+
+
+def format_correlation(result):
+    """One line on hq's correlated picture of the in-lab flows."""
+    exchanges = result["exchanges"]
+    if not exchanges:
+        return "  hq : aucun flux interne observé."
+    return (
+        f"  hq : {len(exchanges)} flux, {result['confirmed']} confirmés des deux bouts, "
+        f"{result['half']} à une seule moitié"
     )

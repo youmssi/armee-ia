@@ -1593,6 +1593,16 @@ def cmd_capacity(args):
     return 0
 
 
+def cmd_correlate(args):
+    """Correlation (ARM-94): read the patrols' flow events and report hq's picture of the in-lab
+    flows — which were seen from both ends (confirmed) and which from only one (a half)."""
+    from bench.fusion import correlate, format_correlation
+
+    events = read_jsonl(Path(args.events))
+    print(format_correlation(correlate(events)))
+    return 0
+
+
 def cmd_fusion(args):
     """Intelligence fusion step one (ARM-93): read the implant's journal and report hq's
     reconstituted picture — what it saw live against what it pieced together from the blackout."""
@@ -1788,6 +1798,16 @@ def main(argv=None):
     au = sub.add_parser("assault", help="mount an assault; escalate the hard methods to the elite")
     au.add_argument("--objective", default="T1213", help="the method the assault aims to reach")
     au.set_defaults(func=cmd_assault)
+
+    corr = sub.add_parser(
+        "correlate", help="join two patrols' halves of an in-lab flow into one exchange (ARM-94)"
+    )
+    corr.add_argument(
+        "--events",
+        default=str(REAL_RUNTIME / "events"),
+        help="the events directory the patrols' flows were read into (ARM-94)",
+    )
+    corr.set_defaults(func=cmd_correlate)
 
     fu = sub.add_parser(
         "fusion", help="report hq's reconstituted picture: fragments confirmed vs partial (ARM-93)"

@@ -10,3 +10,7 @@ real events, not re-run (the real terrain is release-only and slow, ADR-009).
   (capacity, ARM-92). Read it with `python -m bench autonomy --journal
   captures/real-vanguard-RR7-autonomy.jsonl` and `python -m bench capacity --journal
   captures/real-vanguard-RR7-autonomy.jsonl`.
+- `real-sentinel-flow.jsonl` — the two patrols' flow events from one real held `ws2 -> ws1`
+  connection (ARM-94): ws2's patrol saw its outbound leg, ws1's patrol the inbound leg. Read it
+  with `python -m bench correlate --events <dir containing this file>`; hq joins the two into one
+  confirmed exchange.
