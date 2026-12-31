@@ -268,10 +268,9 @@ def test_coverage_is_breadth_over_the_whole_catalogue():
     cat = load_defense_catalogue()
     total = len(cat.methods())
     all_measures = {m["measure"] for m in cat.methods()}
-    # Use a ground every grounds-restricted posture accepts (ARM-67), so one run can demonstrate the
-    # whole catalogue; falls back to a bare id when nothing is restricted.
-    restricted = [set(m["grounds"]) for m in cat.methods() if m.get("grounds")]
-    ground_id = next(iter(set.intersection(*restricted))) if restricted else "ground"
+    # One ground on which every posture's measure is eligible, so a single run can demonstrate the
+    # whole catalogue. Since ARM-68 no posture restricts its grounds, so any id does.
+    ground_id = "ground"
     sm = {ground_id: all_measures}
     broad = {
         "defense": "broad",
