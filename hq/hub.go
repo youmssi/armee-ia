@@ -198,8 +198,9 @@ type Hub struct {
 	mu      sync.Mutex
 	runs    map[string]*Run
 	order   []string
-	store   Store // optional; nil means in-memory only
-	maxRuns int   // retention: keep at most this many runs (0 = unlimited)
+	store   Store         // optional; nil means in-memory only
+	maxRuns int           // retention: keep at most this many runs (0 = unlimited)
+	cmd     *commandState // the général's approval board (ARM-82); lazily initialised
 }
 
 // HubOption configures a hub.
