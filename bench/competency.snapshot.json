@@ -236,7 +236,29 @@
         "D-LEURRE": 0.0,
         "D-TRESOR": 0.0
       },
-      "tier": "none"
+      "tier": "none",
+      "worst": {
+        "D-ALERTE": {
+          "ground": "R1-scan",
+          "level": "recruit",
+          "structural": true
+        },
+        "D-CHASSE": {
+          "ground": "R3-pivot",
+          "level": "recruit",
+          "structural": true
+        },
+        "D-LEURRE": {
+          "ground": "R1-scan",
+          "level": "recruit",
+          "structural": true
+        },
+        "D-TRESOR": {
+          "ground": "R3-pivot",
+          "level": "recruit",
+          "structural": true
+        }
+      }
     },
     {
       "cleanliness": 1.0,
@@ -251,7 +273,44 @@
         "D-VERROU": 0.0,
         "D-VITESSE": 0.339
       },
-      "tier": "reference"
+      "tier": "reference",
+      "worst": {
+        "D-ALERTE": {
+          "ground": "V2-valid-accounts",
+          "level": "veteran",
+          "structural": false
+        },
+        "D-CHASSE": {
+          "ground": "RR3-pivot",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-EPUISER": {
+          "ground": "RR5-tarpit",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-LEURRE": {
+          "ground": "RR4-decoy",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-TRESOR": {
+          "ground": "RR3-pivot",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-VERROU": {
+          "ground": "RR2-password-guessing",
+          "level": "recruit",
+          "structural": true
+        },
+        "D-VITESSE": {
+          "ground": "RR3-pivot",
+          "level": "recruit",
+          "structural": false
+        }
+      }
     },
     {
       "cleanliness": 1.0,
@@ -268,7 +327,54 @@
         "D-VERROU": 1.0,
         "D-VITESSE": 0.944
       },
-      "tier": "sentinel"
+      "tier": "sentinel",
+      "worst": {
+        "D-ALERTE": {
+          "ground": "RR2-password-guessing",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-CHASSE": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-CIEL": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-COUPE-FEU": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-EPUISER": {
+          "ground": "RR5-tarpit",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-LEURRE": {
+          "ground": "RR4-decoy",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-TRESOR": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-VERROU": {
+          "ground": "RR2-password-guessing",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-VITESSE": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        }
+      }
     },
     {
       "cleanliness": 1.0,
@@ -285,7 +391,54 @@
         "D-VERROU": 1.0,
         "D-VITESSE": 0.454
       },
-      "tier": "vanguard"
+      "tier": "vanguard",
+      "worst": {
+        "D-ALERTE": {
+          "ground": "RR2-password-guessing",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-CHASSE": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-CIEL": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": true
+        },
+        "D-COUPE-FEU": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-EPUISER": {
+          "ground": "RR5-tarpit",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-LEURRE": {
+          "ground": "RR4-decoy",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-TRESOR": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        },
+        "D-VERROU": {
+          "ground": "RR2-password-guessing",
+          "level": "recruit",
+          "structural": false
+        },
+        "D-VITESSE": {
+          "ground": "RRC-caldera-pivot",
+          "level": "ai_adversary",
+          "structural": false
+        }
+      }
     }
   ],
   "exploration": [

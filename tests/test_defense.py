@@ -8,6 +8,7 @@ from bench.defense import (
     defender_competency,
     load_defense_catalogue,
     tier_competency,
+    tier_competency_detail,
     tier_robustness,
 )
 
@@ -180,6 +181,26 @@ def test_a_capability_never_shown_is_a_structural_gap_difficulty_does_not_forgiv
         {"defense": "t", "scenario": "hard", "level": "ai_adversary", "measures": {"detected": 0.0}}
     ]
     assert tier_competency(never, cat, sm)["t"]["D-ALERTE"] == 0.0
+
+
+def test_the_worst_case_detail_names_the_decisive_ground_and_the_kind_of_shortfall():
+    # ARM-71: the console needs to explain each worst-case score. The detail names the ground that
+    # set it, that ground's level, and whether it is a structural gap (never demonstrated) or a
+    # hard-fought defeat — so a reader can tell "no capability" from "beaten on a hard ground".
+    cat = load_defense_catalogue()
+    sm = {"easy": {"detected"}, "hard": {"detected"}}
+    beaten = [
+        {"defense": "t", "scenario": "easy", "level": "recruit", "measures": {"detected": 1.0}},
+        {"defense": "t", "scenario": "hard", "level": "veteran", "measures": {"detected": 0.0}},
+    ]
+    d = tier_competency_detail(beaten, cat, sm)["t"]["D-ALERTE"]
+    assert d["ground"] == "hard" and d["level"] == "veteran" and d["structural"] is False
+    assert 0.0 < d["score"] < 1.0
+    absent = [
+        {"defense": "t", "scenario": "hard", "level": "ai_adversary", "measures": {"detected": 0.0}}
+    ]
+    g = tier_competency_detail(absent, cat, sm)["t"]["D-ALERTE"]
+    assert g["structural"] is True and g["score"] == 0.0 and g["ground"] == "hard"
 
 
 def test_robustness_couples_clean_alerts_with_real_attack_coverage():

@@ -47,9 +47,19 @@ export const DefenseMethodSchema = z.object({
   doctrine: z.string(),
 });
 
+// Provenance of a posture's worst-case score (ARM-71): the ground that set it, that ground's
+// level, and whether the score is a structural gap (never demonstrated) vs a hard-fought defeat.
+export const WorstShowingSchema = z.object({
+  ground: z.string(),
+  level: z.string().nullable(),
+  structural: z.boolean(),
+});
+
 export const DefenseGradeSchema = z.object({
   tier: z.string(),
   scores: z.record(z.string(), z.number()),
+  // Per-posture provenance of the worst-case score (ARM-71). Defaulted for older snapshots.
+  worst: z.record(z.string(), WorstShowingSchema).default({}),
   // Continuous robustness — cleanliness x coverage (ADR-026). Defaulted for snapshots
   // captured before ARM-49.
   robustness: z.number().default(0),

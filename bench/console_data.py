@@ -10,7 +10,7 @@ from bench.catalogue import CATALOGUE_PATH, load_catalogue
 from bench.defense import (
     load_defense_catalogue,
     load_scenario_measures,
-    tier_competency,
+    tier_competency_detail,
     tier_robustness,
 )
 from bench.escalation import assault, load_roster
@@ -221,15 +221,23 @@ def _defender_grades(defense):
     robustness — cleanliness x coverage (ADR-026, ARM-49)."""
     episodes = _load_episode_measures()
     scenario_measures = load_scenario_measures()
-    grades = tier_competency(episodes, defense, scenario_measures)
+    detail = tier_competency_detail(episodes, defense, scenario_measures)
     robustness = tier_robustness(episodes, defense, scenario_measures)
     out = []
-    for tier, scores in sorted(grades.items()):
+    for tier, postures in sorted(detail.items()):
         r = robustness.get(tier, {})
         out.append(
             {
                 "tier": tier,
-                "scores": {mid: round(v, 3) for mid, v in sorted(scores.items())},
+                "scores": {mid: round(d["score"], 3) for mid, d in sorted(postures.items())},
+                "worst": {
+                    mid: {
+                        "ground": d["ground"],
+                        "level": d["level"],
+                        "structural": d["structural"],
+                    }
+                    for mid, d in sorted(postures.items())
+                },
                 "robustness": round(r.get("robustness", 0.0), 3),
                 "cleanliness": round(r.get("cleanliness", 0.0), 3),
                 "coverage": round(r.get("coverage", 0.0), 3),

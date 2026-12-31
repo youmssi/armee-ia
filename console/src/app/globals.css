@@ -307,6 +307,13 @@ ol.log .when {
   color: #8ea2c0;
 }
 
+/* A structural gap (a capability never demonstrated, ARM-71) reads as an absence, not a
+   hard-fought low score: dimmed and italic, set apart from a defeat that was merely forgiven. */
+.comp .gap {
+  color: #5d6b84;
+  font-style: italic;
+}
+
 .comp .layer {
   font-size: 11px;
   font-weight: 600;
