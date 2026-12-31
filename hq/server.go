@@ -20,6 +20,7 @@ func NewServer(hub *Hub) http.Handler {
 	mux.HandleFunc("GET /v1/runs/{id}/stream", handleStream(hub))
 	mux.HandleFunc("GET /v1/command", handleCommand(hub))
 	mux.HandleFunc("POST /v1/command", handleSeedCommand(hub))
+	mux.HandleFunc("POST /v1/command/proposals", handleAddProposal(hub))
 	mux.HandleFunc("POST /v1/command/{id}/approve", handleDecide(hub, true))
 	mux.HandleFunc("POST /v1/command/{id}/reject", handleDecide(hub, false))
 	return withCORS(mux)
@@ -58,6 +59,23 @@ func handleSeedCommand(hub *Hub) http.HandlerFunc {
 		}
 		hub.SetCommand(board)
 		writeJSON(w, http.StatusOK, hub.Command())
+	}
+}
+
+// handleAddProposal appends one proposal to the board and answers it with its fresh id.
+func handleAddProposal(hub *Hub) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var p CommandProposal
+		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid proposal"})
+			return
+		}
+		added, err := hub.AddProposal(p)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusCreated, added)
 	}
 }
 

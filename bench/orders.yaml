@@ -1,0 +1,25 @@
+# The général's orders (ARM-84, ADR-030): the only actions a strategy may contain, each at its order
+# level (ADR-029). The level lives here and nowhere else: the planner names orders, the autonomy gate
+# reads their level from this file, so a model can never label a manoeuvre as harmless.
+#
+# Labels are the words the console's approval desk shows.
+
+orders:
+  - id: report-decoy
+    label: Signaler le contact avec le leurre
+    level: OBSERVE
+  - id: hold-scanner
+    label: Retenir le scanneur au bourbier
+    level: OBSERVE
+  - id: contain-beacon
+    label: Isoler le point d'appui balisé
+    level: CONTAIN
+  - id: contain-foothold
+    label: Isoler le point d'appui compromis
+    level: CONTAIN
+  - id: isolate-zone
+    label: Isoler la zone compromise
+    level: MANEUVER
+  - id: inscribe-doctrine
+    label: Inscrire la tactique dans la doctrine
+    level: DOCTRINE

@@ -181,6 +181,7 @@ python -m bench console-data                          # write the competency sna
 python -m bench defense-catalogue                     # the defender's methods, graded by real measures
 python -m bench defender-grades                       # each defense tier's proficiency, honestly graded
 python -m bench elite --fake                          # proposer (c): the elite LLM proposes, the gate decides
+python -m bench general --plan contain-foothold,isolate-zone   # the terminal général (needs hq)
 ```
 
 Or run the console — the web app that shows the same map live, and will replay an

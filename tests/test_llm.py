@@ -101,3 +101,13 @@ def test_a_completion_without_choices_is_a_model_error():
 def test_normalise_passes_through_a_plain_text_reply():
     reply = llm.normalise({"choices": [{"message": {"role": "assistant", "content": "hello"}}]})
     assert reply == {"role": "assistant", "content": "hello"}
+
+
+def test_a_plain_question_sends_no_tools():
+    # The terminal général's planner asks for text only; some endpoints refuse an empty tool list.
+    captured = {}
+    completion = {"choices": [{"message": {"role": "assistant", "content": "[]"}}]}
+    settings = {"base_url": "http://h/v1", "model": "m", "api_key": "k", "temperature": 0.0}
+    model = llm.make_model(settings, urlopen=fake_urlopen(captured, completion))
+    model([{"role": "user", "content": "plan"}], [])
+    assert "tools" not in captured["body"]

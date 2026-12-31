@@ -35,7 +35,8 @@ def make_model(settings, timeout_s=60.0, urlopen=urllib.request.urlopen):
             {
                 "model": settings["model"],
                 "messages": messages,
-                "tools": tools,
+                # A plain question (the terminal général's planner) sends no tools at all.
+                **({"tools": tools} if tools else {}),
                 "temperature": settings["temperature"],
             }
         ).encode("utf-8")

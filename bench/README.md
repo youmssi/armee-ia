@@ -35,6 +35,13 @@ timestamps, so the console can watch it unfold live (ADR-025):
 `python -m bench emit episodes/none-R3-pivot.json --hq http://localhost:8081 --speed 8`.
 The committed episode stays the offline fallback; `emit` just replays it onto the wire.
 
+`general` is the **terminal général** (ARM-84, ADR-030): you state an objective, the model drafts a
+strategy by naming orders from [`orders.yaml`](orders.yaml), and the autonomy gate (ADR-029) routes
+each one. Observe and contain orders run on autopilot; a manoeuvre or a doctrine change goes to hq's
+board and waits for your `o` / `n` at the prompt (or for the console's buttons, whichever decides
+first). Each turn ends with a report. `--plan a,b,c` replaces the model with a fixed strategy:
+`python -m bench general --hq http://localhost:8081 --operator general-vincent --plan contain-foothold,isolate-zone`.
+
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent
 on a workstation, and its report is reduced by [`caldera.py`](caldera.py) to the same
