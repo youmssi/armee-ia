@@ -46,5 +46,5 @@ Option 2.
   Arc D's fusion, grounded on real patrol captures (`captures/real-sentinel-flow.jsonl`).
 - The patrol reports every in-lab connection, which is noisier than calls home alone; hq's
   correlation collapses the two legs of each into one exchange.
-- Raising a *partial carried fragment* (ADR-032) to confirmed by a correlated partner is the next
-  step; this ADR builds the flow correlation it will use.
+- Raising a *partial carried fragment* (ADR-032) to confirmed by a correlated partner — realised in
+  ARM-95 (`bench fuse`), which uses this flow correlation.
