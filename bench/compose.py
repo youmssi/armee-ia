@@ -219,7 +219,7 @@ def _guard_service(host):
     order — the defender's and the général's together (ADR-031). `GUARD_HOST` tells it which
     machine it is, so it quarantines itself — cutting the host off in both directions — when
     the order names it (eviction), and drops the isolated sources otherwise. It reads only the
-    orders, read-only; it never writes one.
+    orders, read-only; it never writes one. It writes only its own report file in /events.
     """
     return {
         "build": {"context": "../../agents", "dockerfile": "guard/Dockerfile"},
@@ -232,10 +232,12 @@ def _guard_service(host):
             "GUARD_CONTROL_FILE": "/control/isolated.json",
             # The général's orders (ADR-031), enforced together with the defender's reflexes.
             "GUARD_COMMAND_FILE": f"/control/{COMMAND_FILE}",
+            # Where it reports each général's order it enforced (ARM-87, reactivity).
+            "GUARD_EVENTS_FILE": f"/events/guard-{host}.jsonl",
             "GUARD_HOST": host,
             **{k: f"${{{k}:?missing, see .env.example}}" for k in GUARD_SETTINGS},
         },
-        "volumes": ["./runtime-real/control:/control:ro"],
+        "volumes": ["./runtime-real/control:/control:ro", "./runtime-real/events:/events"],
     }
 
 

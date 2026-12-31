@@ -12,6 +12,7 @@ never decides above the threshold.
 """
 
 import json
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -33,6 +34,9 @@ from lab.shared.topology import HOSTS, TOPOLOGY
 
 ORDERS_PATH = Path(__file__).with_name("orders.yaml")
 ZONES = TOPOLOGY["zones"]
+
+#: How far a guard's copy of an order's stamp may drift from ours (a float read and written back).
+STAMP_TOLERANCE_S = 1e-5
 
 #: Answers that mean yes at the prompt. Anything else, an empty line included, is a no.
 YES = frozenset({"o", "oui", "y", "yes"})
@@ -169,8 +173,11 @@ class CommandFile:
     """The général's isolation order on disk, beside the defender's (ADR-031). Each order that
     runs adds to it; it is written whole and atomically, so a guard never reads half of it."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, clock=time.time):
         self._path = Path(path)
+        self._clock = clock
+        #: When the latest order was written: the stamp the guards report back (ARM-87).
+        self.issued_at = None
 
     def _read(self):
         try:
@@ -185,7 +192,8 @@ class CommandFile:
         hosts |= set(isolation["hosts"])
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
-        body = {"sources": sorted(sources), "hosts": sorted(hosts)}
+        self.issued_at = self._clock()
+        body = {"sources": sorted(sources), "hosts": sorted(hosts), "issued_at": self.issued_at}
         tmp.write_text(json.dumps(body), encoding="utf-8")
         tmp.replace(self._path)
 
@@ -193,6 +201,61 @@ class CommandFile:
         isolation = isolation_for(order, target)
         if isolation is not None:
             self.add(isolation)
+
+
+def reactivity(events_dir, issued_at):
+    """How fast the guards enforced the général's order issued at ``issued_at`` (ARM-87), from the
+    ``order_enforced`` lines each guard writes. The order is in force everywhere only once its
+    slowest guard has it, so the reactivity is that guard's reaction time."""
+    hosts = {}
+    for path in sorted(Path(events_dir).glob("guard-*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            stamp = event.get("issued_at")
+            # The guard reads the stamp as a float and writes it back: allow its last digits to
+            # differ, far below the gap between two orders.
+            if (
+                event.get("type") == "order_enforced"
+                and stamp is not None
+                and abs(stamp - issued_at) < STAMP_TOLERANCE_S
+            ):
+                hosts[event["host"]] = event["reaction_s"]
+    return {"hosts": hosts, "reaction_s": max(hosts.values()) if hosts else None}
+
+
+def grade_reactivity(reaction_s, *, budget_s):
+    """The reactivity graded on speed, like the defender's isolation speed (ARM-67): 1.0 at an
+    instant, 0.5 at ``budget_s``."""
+    from bench.defense import grade
+
+    return grade({"grade": "decay", "budget": budget_s}, reaction_s)
+
+
+def watch_guards(events_dir, *, wait_s, sleep=time.sleep):
+    """A watcher for the terminal: give the guards ``wait_s`` to enforce, then read their
+    reports."""
+
+    def watch(issued_at):
+        sleep(wait_s)
+        return reactivity(events_dir, issued_at)
+
+    return watch
+
+
+def _seconds(value):
+    return f"{value:.2f}".replace(".", ",") + " s"
+
+
+def format_reactivity(result, *, budget_s):
+    """One line on how fast the guards enforced the turn's orders."""
+    if not result["hosts"]:
+        return "  Gardes : aucun garde n'a confirmé l'ordre."
+    hosts = ", ".join(f"{h} {_seconds(v)}" for h, v in sorted(result["hosts"].items()))
+    score = f"{grade_reactivity(result['reaction_s'], budget_s=budget_s):.2f}".replace(".", ",")
+    return f"  Gardes : {hosts} — réactivité {score}"
 
 
 def _carry_out(execute, order, target):
@@ -349,7 +412,19 @@ def _answer(read, prompt):
         return ""
 
 
-def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESHOLD, execute=None):
+def repl(
+    *,
+    read,
+    write,
+    plan,
+    orders,
+    board,
+    operator,
+    threshold=DEFAULT_THRESHOLD,
+    execute=None,
+    watch=None,
+    budget_s=None,
+):
     """The interactive loop: one turn per objective, until an empty line or ``quitter``."""
     approve(draft("check", OrderLevel.MANEUVER, ""), operator)  # fail fast on a machine id
     write(f"Général {operator} — seuil d'autonomie {threshold.name}. Objectif vide pour quitter.")
@@ -360,6 +435,7 @@ def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESH
             break
         if objective.lower() in QUIT:
             break
+        issued_before = getattr(execute, "issued_at", None)
         report = run_turn(
             objective,
             plan=plan,
@@ -372,3 +448,6 @@ def repl(*, read, write, plan, orders, board, operator, threshold=DEFAULT_THRESH
         )
         write("Compte rendu :")
         write(format_report(report))
+        issued = getattr(execute, "issued_at", None)
+        if watch is not None and issued is not None and issued != issued_before:
+            write(format_reactivity(watch(issued), budget_s=budget_s))

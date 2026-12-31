@@ -43,7 +43,10 @@ first). Each turn ends with a report. `--plan a,b,c` replaces the model with a f
 `python -m bench general --hq http://localhost:8081 --operator general-vincent --plan contain-foothold:ws2,isolate-zone:office`.
 An order names its target (`order:host` or `order:zone`); each order that runs is added to the
 général's isolation order, `lab/real/runtime-real/control/command.json`, which every guard
-enforces next to the defender's (ARM-85, ADR-031).
+enforces next to the defender's (ARM-85, ADR-031). Each order carries its issue time; each guard
+reports when it has it in force, and the terminal prints the guards' reaction times and the
+reactivity grade (ARM-87). `GENERAL_GUARD_WAIT_S` and `GENERAL_REACTIVITY_BUDGET_S` are in
+`.env.example`.
 
 `--adversary caldera` (real terrain only) runs the release-only **MITRE Caldera**
 track (ADR-010): a real Caldera operation drives the kill chain from a `sandcat` agent

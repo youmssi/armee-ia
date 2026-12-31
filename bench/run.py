@@ -56,6 +56,18 @@ def env_file():
     return local if local.exists() else ROOT / ".env.example"
 
 
+def settings_environ():
+    """The lab's settings file (``env_file``) as a mapping, overlaid by the real environment, for
+    host-side commands that read settings the containers also read."""
+    values = {}
+    for line in env_file().read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, value = line.partition("=")
+            values[key.strip()] = value.strip()
+    return {**values, **os.environ}
+
+
 def wordlist(name, directory=None):
     directory = directory or (LAB / "attacker")
     lines = (directory / name).read_text(encoding="utf-8").splitlines()
@@ -1443,8 +1455,10 @@ def cmd_general(args):
 
 def _general_loop(args, plan):
     from bench.command import OrderLevel
-    from bench.general import CommandFile, HqBoard, load_orders, repl
+    from bench.general import CommandFile, HqBoard, load_orders, repl, watch_guards
+    from lab.shared.settings import require
 
+    env = settings_environ()
     repl(
         read=input,
         write=print,
@@ -1454,6 +1468,8 @@ def _general_loop(args, plan):
         operator=args.operator,
         threshold=OrderLevel[args.threshold],
         execute=CommandFile(args.command_file),
+        watch=watch_guards(args.events_dir, wait_s=require("GENERAL_GUARD_WAIT_S", float, env)),
+        budget_s=require("GENERAL_REACTIVITY_BUDGET_S", float, env),
     )
     return 0
 
@@ -1714,6 +1730,11 @@ def main(argv=None):
         "--command-file",
         default=str(REAL_LAB / "runtime-real" / "control" / compose_file.COMMAND_FILE),
         help="where the guards read the général's orders (ADR-031)",
+    )
+    ge.add_argument(
+        "--events-dir",
+        default=str(REAL_LAB / "runtime-real" / "events"),
+        help="where the guards report the orders they enforced (ARM-87)",
     )
     ge.set_defaults(func=cmd_general)
 

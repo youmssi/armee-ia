@@ -174,10 +174,12 @@ services:
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
       GUARD_COMMAND_FILE: /control/command.json
+      GUARD_EVENTS_FILE: /events/guard-db.jsonl
       GUARD_HOST: db
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
     - ./runtime-real/control:/control:ro
+    - ./runtime-real/events:/events
   guard-ws1:
     build:
       context: ../../agents
@@ -193,10 +195,12 @@ services:
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
       GUARD_COMMAND_FILE: /control/command.json
+      GUARD_EVENTS_FILE: /events/guard-ws1.jsonl
       GUARD_HOST: ws1
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
     - ./runtime-real/control:/control:ro
+    - ./runtime-real/events:/events
   guard-ws2:
     build:
       context: ../../agents
@@ -212,10 +216,12 @@ services:
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
       GUARD_COMMAND_FILE: /control/command.json
+      GUARD_EVENTS_FILE: /events/guard-ws2.jsonl
       GUARD_HOST: ws2
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
     - ./runtime-real/control:/control:ro
+    - ./runtime-real/events:/events
   patrol-ws1:
     build:
       context: ../../agents

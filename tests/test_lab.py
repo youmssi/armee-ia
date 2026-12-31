@@ -121,8 +121,13 @@ def test_each_guard_is_an_enforce_sidecar_on_the_machine_it_protects():
         assert guard["profiles"] == ["enforce"]
         assert guard["depends_on"] == [host]
         assert guard["environment"]["GUARD_HOST"] == host
-        # The guard carries out the order; it never reads /world or /groundtruth, nor writes.
-        assert guard["volumes"] == ["./runtime-real/control:/control:ro"]
+        # The guard carries out the orders, read-only; it never reads /world or /groundtruth.
+        # It writes only its own report of the général's orders it enforced (ARM-87).
+        assert guard["volumes"] == [
+            "./runtime-real/control:/control:ro",
+            "./runtime-real/events:/events",
+        ]
+        assert guard["environment"]["GUARD_EVENTS_FILE"] == f"/events/guard-{host}.jsonl"
 
 
 def test_the_treasure_has_a_guard_so_the_shield_mode_can_run_it_alone():

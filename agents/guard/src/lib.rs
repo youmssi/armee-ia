@@ -169,6 +169,9 @@ pub struct Config {
     /// The général's command order (ADR-031), enforced together with the defender's. Optional:
     /// a guard with no général keeps enforcing the reflexes alone.
     pub command_file: Option<PathBuf>,
+    /// Where the guard reports each général's order it has enforced (ARM-87), one JSON line per
+    /// order. Optional: without it the guard enforces and stays silent.
+    pub events_file: Option<PathBuf>,
     pub host: String,
     pub poll: Duration,
 }
@@ -178,6 +181,7 @@ impl Config {
         Ok(Config {
             control_file: PathBuf::from(require("GUARD_CONTROL_FILE")?),
             command_file: std::env::var("GUARD_COMMAND_FILE").ok().map(PathBuf::from),
+            events_file: std::env::var("GUARD_EVENTS_FILE").ok().map(PathBuf::from),
             host: require("GUARD_HOST")?,
             poll: Duration::from_secs_f64(
                 require("GUARD_POLL_S")?
@@ -221,6 +225,68 @@ pub fn reconcile_once(
     Ok(Some(ruleset))
 }
 
+/// The stamp the général put on its order (`issued_at`, seconds since the epoch), if any.
+pub fn read_issued_at(path: &std::path::Path) -> Result<Option<f64>> {
+    #[derive(Deserialize)]
+    struct Stamp {
+        issued_at: Option<f64>,
+    }
+    match fs::read_to_string(path) {
+        Ok(text) if !text.trim().is_empty() => Ok(serde_json::from_str::<Stamp>(&text)
+            .context("the command order is not valid JSON")?
+            .issued_at),
+        Ok(_) => Ok(None),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e).context("failed to read the command file"),
+    }
+}
+
+/// One `order_enforced` event: this host enforced the général's order issued at `issued_at`, at
+/// `enforced_at`. `reaction_s` is the reactivity the bench grades (ARM-87). Pure.
+pub fn enforced_event(host: &str, issued_at: f64, enforced_at: f64) -> String {
+    serde_json::json!({
+        "type": "order_enforced",
+        "host": host,
+        "issued_at": issued_at,
+        "enforced_at": enforced_at,
+        "reaction_s": ((enforced_at - issued_at) * 1000.0).round() / 1000.0,
+    })
+    .to_string()
+}
+
+/// After a reconcile, report the général's order once it is in force. `stamp` is the order's
+/// `issued_at` as read *before* that reconcile, so a newer order written meanwhile is never
+/// reported as enforced. Appends one `order_enforced` line for a stamp not yet reported; returns
+/// the last stamp reported, for the next call.
+pub fn report_enforced(
+    cfg: &Config,
+    stamp: Option<f64>,
+    last: Option<f64>,
+    now: f64,
+) -> Result<Option<f64>> {
+    let (Some(events), Some(issued_at)) = (&cfg.events_file, stamp) else {
+        return Ok(last);
+    };
+    if last == Some(issued_at) {
+        return Ok(last);
+    }
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(events)
+        .context("failed to open the events file")?;
+    writeln!(file, "{}", enforced_event(&cfg.host, issued_at, now))
+        .context("failed to write the events file")?;
+    Ok(Some(issued_at))
+}
+
+fn epoch_seconds() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or_default()
+}
+
 /// Run the reconcile loop forever: apply an empty baseline, then poll the control
 /// file and re-apply whenever the order changes. A transient read error is logged and
 /// the current rules are left in place.
@@ -236,13 +302,25 @@ pub fn run(cfg: &Config, applier: &dyn Applier) -> Result<()> {
             .unwrap_or_default()
     );
     let mut current: Option<String> = None;
+    let mut reported: Option<f64> = None;
     loop {
+        // Read the général's stamp first: what is reported below is what this reconcile saw.
+        let stamp = match &cfg.command_file {
+            Some(command) => read_issued_at(command).unwrap_or_default(),
+            None => None,
+        };
         match reconcile_once(cfg, applier, current.as_deref()) {
-            Ok(Some(ruleset)) => {
-                eprintln!("guard: isolation order changed; packet filter reconciled");
-                current = Some(ruleset);
+            Ok(applied) => {
+                if let Some(ruleset) = applied {
+                    eprintln!("guard: isolation order changed; packet filter reconciled");
+                    current = Some(ruleset);
+                }
+                // The rules now in force include the général's latest order: report it once.
+                match report_enforced(cfg, stamp, reported, epoch_seconds()) {
+                    Ok(last) => reported = last,
+                    Err(e) => eprintln!("guard: could not report the enforced order: {e:#}"),
+                }
             }
-            Ok(None) => {}
             Err(e) => eprintln!("guard: skipping this tick: {e:#}"),
         }
         thread::sleep(cfg.poll);
@@ -390,6 +468,7 @@ mod tests {
         let cfg = Config {
             control_file: file.clone(),
             command_file: None,
+            events_file: None,
             host: "db".into(),
             poll: Duration::from_millis(1),
         };
@@ -430,6 +509,7 @@ mod tests {
         let cfg = Config {
             control_file: control,
             command_file: Some(command),
+            events_file: None,
             host: "db".into(),
             poll: Duration::from_millis(1),
         };
@@ -438,6 +518,53 @@ mod tests {
         };
         reconcile_once(&cfg, &rec, None).unwrap();
         assert!(rec.applied.borrow()[0].contains("ip saddr { 10.66.3.22 } drop"));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn an_enforced_order_is_reported_with_its_reaction_time() {
+        let line = enforced_event("db", 100.0, 100.25);
+        let v: serde_json::Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(v["type"], "order_enforced");
+        assert_eq!(v["host"], "db");
+        assert_eq!(v["issued_at"], 100.0);
+        assert_eq!(v["enforced_at"], 100.25);
+        assert_eq!(v["reaction_s"], 0.25);
+    }
+
+    #[test]
+    fn each_new_order_is_reported_once() {
+        let dir = std::env::temp_dir().join(format!("guard-report-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let command = dir.join("command.json");
+        let events = dir.join("guard-db.jsonl");
+        let cfg = Config {
+            control_file: dir.join("isolated.json"),
+            command_file: Some(command.clone()),
+            events_file: Some(events.clone()),
+            host: "db".into(),
+            poll: Duration::from_millis(1),
+        };
+
+        // No order from the général yet: nothing to report.
+        let stamp = read_issued_at(&command).unwrap();
+        assert_eq!(report_enforced(&cfg, stamp, None, 50.0).unwrap(), None);
+
+        std::fs::write(
+            &command,
+            r#"{"sources":["10.66.2.22"],"hosts":["ws2"],"issued_at":100.0}"#,
+        )
+        .unwrap();
+        let stamp = read_issued_at(&command).unwrap();
+        assert_eq!(stamp, Some(100.0));
+        let last = report_enforced(&cfg, stamp, None, 100.5).unwrap();
+        assert_eq!(last, Some(100.0));
+        // The same order again: already reported.
+        assert_eq!(report_enforced(&cfg, stamp, last, 101.0).unwrap(), last);
+
+        let text = std::fs::read_to_string(&events).unwrap();
+        assert_eq!(text.lines().count(), 1);
+        assert!(text.contains(r#""reaction_s":0.5"#));
         std::fs::remove_dir_all(&dir).ok();
     }
 
