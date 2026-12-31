@@ -136,6 +136,8 @@ REAL_HEADER = """\
 WS_IMAGE = "armee-real/workstation"
 # The guard (ARM-7) and the patrol (ARM-11): our own images, built from the agents/ workspace.
 GUARD_IMAGE = "armee-real/guard"
+#: The général's isolation order, beside the defender's in the real terrain's control folder.
+COMMAND_FILE = "command.json"
 PATROL_IMAGE = "armee-real/patrol"
 # The patrol (ARM-11): how often it re-reads the namespace's connections.
 PATROL_SETTINGS = ["PATROL_POLL_S"]
@@ -214,9 +216,10 @@ def _guard_service(host):
     """A guard sidecar for one machine (ARM-7/ARM-9, ADR-011/012).
 
     It shares `host`'s network namespace and reconciles that namespace's nftables to the
-    order. `GUARD_HOST` tells it which machine it is, so it quarantines itself — cutting
-    the host off in both directions — when the order names it (eviction), and drops the
-    isolated sources otherwise. It reads only the order, read-only; it never writes one.
+    order — the defender's and the général's together (ADR-031). `GUARD_HOST` tells it which
+    machine it is, so it quarantines itself — cutting the host off in both directions — when
+    the order names it (eviction), and drops the isolated sources otherwise. It reads only the
+    orders, read-only; it never writes one.
     """
     return {
         "build": {"context": "../../agents", "dockerfile": "guard/Dockerfile"},
@@ -227,6 +230,8 @@ def _guard_service(host):
         "profiles": ["enforce"],
         "environment": {
             "GUARD_CONTROL_FILE": "/control/isolated.json",
+            # The général's orders (ADR-031), enforced together with the defender's reflexes.
+            "GUARD_COMMAND_FILE": f"/control/{COMMAND_FILE}",
             "GUARD_HOST": host,
             **{k: f"${{{k}:?missing, see .env.example}}" for k in GUARD_SETTINGS},
         },

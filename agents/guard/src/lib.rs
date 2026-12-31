@@ -47,6 +47,19 @@ impl Order {
         }
         serde_json::from_str(text).context("the isolation order is not valid JSON")
     }
+
+    /// Both orders together: the defender's reflexes and the général's command (ADR-031).
+    /// Sorted and de-duplicated, so the same union always renders the same ruleset.
+    pub fn union(&self, other: &Order) -> Order {
+        let merge = |a: &[String], b: &[String]| -> Vec<String> {
+            let set: BTreeSet<&String> = a.iter().chain(b).collect();
+            set.into_iter().cloned().collect()
+        };
+        Order {
+            sources: merge(&self.sources, &other.sources),
+            hosts: merge(&self.hosts, &other.hosts),
+        }
+    }
 }
 
 /// What the guard must make the packet filter do for the host it protects.
@@ -153,6 +166,9 @@ impl Applier for NftApplier {
 #[derive(Debug, Clone)]
 pub struct Config {
     pub control_file: PathBuf,
+    /// The général's command order (ADR-031), enforced together with the defender's. Optional:
+    /// a guard with no général keeps enforcing the reflexes alone.
+    pub command_file: Option<PathBuf>,
     pub host: String,
     pub poll: Duration,
 }
@@ -161,6 +177,7 @@ impl Config {
     pub fn from_env() -> Result<Config> {
         Ok(Config {
             control_file: PathBuf::from(require("GUARD_CONTROL_FILE")?),
+            command_file: std::env::var("GUARD_COMMAND_FILE").ok().map(PathBuf::from),
             host: require("GUARD_HOST")?,
             poll: Duration::from_secs_f64(
                 require("GUARD_POLL_S")?
@@ -192,7 +209,10 @@ pub fn reconcile_once(
     applier: &dyn Applier,
     last: Option<&str>,
 ) -> Result<Option<String>> {
-    let order = read_order(&cfg.control_file)?;
+    let mut order = read_order(&cfg.control_file)?;
+    if let Some(command) = &cfg.command_file {
+        order = order.union(&read_order(command)?);
+    }
     let ruleset = render_ruleset(&enforcement_for(&order, &cfg.host));
     if last == Some(ruleset.as_str()) {
         return Ok(None);
@@ -206,9 +226,14 @@ pub fn reconcile_once(
 /// the current rules are left in place.
 pub fn run(cfg: &Config, applier: &dyn Applier) -> Result<()> {
     eprintln!(
-        "guard: protecting {host}, watching {file}",
+        "guard: protecting {host}, watching {file}{command}",
         host = cfg.host,
-        file = cfg.control_file.display()
+        file = cfg.control_file.display(),
+        command = cfg
+            .command_file
+            .as_ref()
+            .map(|c| format!(" and {}", c.display()))
+            .unwrap_or_default()
     );
     let mut current: Option<String> = None;
     loop {
@@ -364,6 +389,7 @@ mod tests {
         std::fs::write(&file, r#"{"sources":["10.66.3.22"],"hosts":["ws2"]}"#).unwrap();
         let cfg = Config {
             control_file: file.clone(),
+            command_file: None,
             host: "db".into(),
             poll: Duration::from_millis(1),
         };
@@ -381,6 +407,37 @@ mod tests {
         assert!(second.is_none());
         assert_eq!(rec.applied.borrow().len(), 1);
 
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_command_order_adds_to_the_defenders() {
+        let reflex = Order::parse(r#"{"sources":["10.66.1.66"]}"#).unwrap();
+        let command =
+            Order::parse(r#"{"sources":["10.66.2.22","10.66.1.66"],"hosts":["ws2"]}"#).unwrap();
+        let both = reflex.union(&command);
+        assert_eq!(both.sources, vec!["10.66.1.66", "10.66.2.22"]);
+        assert_eq!(both.hosts, vec!["ws2"]);
+    }
+
+    #[test]
+    fn reconcile_enforces_the_generals_command_file_too() {
+        let dir = std::env::temp_dir().join(format!("guard-cmd-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let control = dir.join("isolated.json");
+        let command = dir.join("command.json");
+        std::fs::write(&command, r#"{"sources":["10.66.3.22"],"hosts":["ws2"]}"#).unwrap();
+        let cfg = Config {
+            control_file: control,
+            command_file: Some(command),
+            host: "db".into(),
+            poll: Duration::from_millis(1),
+        };
+        let rec = Recorder {
+            applied: std::cell::RefCell::new(vec![]),
+        };
+        reconcile_once(&cfg, &rec, None).unwrap();
+        assert!(rec.applied.borrow()[0].contains("ip saddr { 10.66.3.22 } drop"));
         std::fs::remove_dir_all(&dir).ok();
     }
 

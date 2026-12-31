@@ -173,6 +173,7 @@ services:
     - enforce
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_COMMAND_FILE: /control/command.json
       GUARD_HOST: db
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
@@ -191,6 +192,7 @@ services:
     - enforce
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_COMMAND_FILE: /control/command.json
       GUARD_HOST: ws1
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
@@ -209,6 +211,7 @@ services:
     - enforce
     environment:
       GUARD_CONTROL_FILE: /control/isolated.json
+      GUARD_COMMAND_FILE: /control/command.json
       GUARD_HOST: ws2
       GUARD_POLL_S: ${GUARD_POLL_S:?missing, see .env.example}
     volumes:
