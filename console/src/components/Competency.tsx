@@ -370,8 +370,10 @@ export function Competency({ snapshot }: CompetencyProps) {
                 Chaque tier de défense, noté sur ses runs capturés — une posture ne compte que là où
                 sa mesure était éligible, donc une étape jamais atteinte ne vaut pas maîtrise. La{" "}
                 <strong>robustesse</strong> combine propreté (élimine les faux positifs) et
-                couverture (couvre les attaques réelles) — leur moyenne harmonique, donc une défense
-                ne peut pas briller en n&apos;étant que propre ou qu&apos;agressive.
+                couverture (postures maîtrisées sur l&apos;ensemble des postures de l&apos;armée) —
+                leur moyenne harmonique, donc une défense ne peut pas briller en n&apos;étant que
+                propre ou qu&apos;agressive, et seule une armée qui tient toutes ses postures sature
+                la couverture.
               </p>
               <table className="runs">
                 <thead>

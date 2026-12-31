@@ -216,8 +216,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 1.0,
-      "robustness": 1.0,
+      "coverage": 0.833,
+      "robustness": 0.909,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,
@@ -229,8 +229,8 @@
     },
     {
       "cleanliness": 1.0,
-      "coverage": 1.0,
-      "robustness": 1.0,
+      "coverage": 0.667,
+      "robustness": 0.8,
       "scores": {
         "D-ALERTE": 1.0,
         "D-CHASSE": 1.0,

@@ -129,14 +129,18 @@ def tier_robustness(episodes, catalogue, scenario_measures):
         `1 - mean(false_alert_rate)` over the runs that actually alerted (a run with no
         detection has no false-alert rate, so it does not count; a tier that never alerts
         is vacuously clean but earns no coverage);
-      - coverage: the mean proficiency the tier demonstrates across its graded postures
-        (`tier_competency`) — how well it handles real attacks.
+      - coverage: breadth over the WHOLE catalogue (ARM-63) — the proficiency the tier
+        demonstrates, summed across its graded postures (`tier_competency`), divided by the
+        total number of postures the army fields. A tier that masters a narrow slice scores
+        lower than one that masters more, and only a tier that handles every posture saturates
+        coverage, so reference and vanguard stay distinct and sub-1.0 with room to grow.
 
     robustness is their harmonic mean, so a tier cannot score well by being only clean or
     only aggressive: a stronger score means fewer false positives *while* covering more
     real attacks. 0 when either axis is 0.
     """
     grades = tier_competency(episodes, catalogue, scenario_measures)
+    total_postures = len(catalogue.methods())
     rates = {}
     for ep in episodes:
         rate = ep["measures"].get("false_alert_rate")
@@ -145,7 +149,7 @@ def tier_robustness(episodes, catalogue, scenario_measures):
 
     out = {}
     for tier, postures in grades.items():
-        coverage = fmean(postures.values()) if postures else 0.0
+        coverage = (sum(postures.values()) / total_postures) if total_postures else 0.0
         tier_rates = rates.get(tier, [])
         cleanliness = 1.0 - fmean(tier_rates) if tier_rates else 1.0
         denom = cleanliness + coverage
