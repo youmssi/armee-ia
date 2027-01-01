@@ -1,23 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="shù">
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 40 40" role="img" aria-label="shù">
   <style>
-    .shield { fill: #0f172a; stroke: #b08d57; }
-    .mark { stroke: #b08d57; fill: none; }
-    .dot { fill: #b08d57; }
+    .ink { stroke: #221910; }
+    .body { fill: #221910; }
+    .signal { fill: #b0261d; }
     @media (prefers-color-scheme: dark) {
-      .shield { fill: #f8fafc; stroke: #8a6a3a; }
-      .mark { stroke: #8a6a3a; }
-      .dot { fill: #8a6a3a; }
+      .ink { stroke: #d8cab1; }
+      .body { fill: #d8cab1; }
     }
   </style>
-  <path class="shield" stroke-width="4" d="M60 6 L104 22 V58 C104 84 86 104 60 114 C34 104 16 84 16 58 V22 Z"/>
-  <!-- the hierarchy: one strategist, two colonels, four guards -->
-  <circle class="dot" cx="60" cy="38" r="6"/>
-  <circle class="dot" cx="42" cy="60" r="5"/>
-  <circle class="dot" cx="78" cy="60" r="5"/>
-  <circle class="dot" cx="32" cy="82" r="4"/>
-  <circle class="dot" cx="52" cy="82" r="4"/>
-  <circle class="dot" cx="68" cy="82" r="4"/>
-  <circle class="dot" cx="88" cy="82" r="4"/>
-  <path class="mark" stroke-width="2.5" stroke-linecap="round"
-        d="M60 44 L42 55 M60 44 L78 55 M42 65 L32 78 M42 65 L52 78 M78 65 L68 78 M78 65 L88 78"/>
+  <!-- the spider (ngam) inside the lozenge (ndop) -->
+  <path class="ink" d="M20 1.5 L38.5 20 L20 38.5 L1.5 20 Z" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+  <g class="ink" stroke-width="1.9" stroke-linecap="round" fill="none">
+    <path d="M17.2 14.8 L11 10.6 M16.6 17.2 L9.2 17.8 M16.6 22.6 L10 25.4 M17.4 25 L13.6 29.6"/>
+    <path d="M22.8 14.8 L29 10.6 M23.4 17.2 L30.8 17.8 M23.4 22.6 L30 25.4 M22.6 25 L26.4 29.6"/>
+  </g>
+  <path class="signal" d="M20 11 L23.4 15.6 L20 20.2 L16.6 15.6 Z"/>
+  <path class="body" d="M20 20.2 L24 25.2 L20 30.2 L16 25.2 Z"/>
 </svg>
