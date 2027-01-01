@@ -49,7 +49,7 @@ def run(adversary_id, timeout_s, group="red"):
     planner = next(p["id"] for p in _call(key, "GET", "/planners") if p["name"].lower() == "atomic")
     source = next(s["id"] for s in _call(key, "GET", "/sources") if s["name"].lower() == "basic")
     op = _call(key, "POST", "/operations", {
-        "name": "armee-" + str(int(time.time())),
+        "name": "shu-" + str(int(time.time())),
         "adversary": {"adversary_id": adversary_id},
         "planner": {"id": planner},
         "source": {"id": source},

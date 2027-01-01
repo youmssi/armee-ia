@@ -27,7 +27,7 @@ import yaml
 
 #: The adversary profiles and abilities the real terrain's Caldera loads (pinned, ARM-8b).
 STOCKPILE = Path(__file__).resolve().parent.parent / "lab" / "real" / "caldera" / "stockpile"
-#: The pinned adversary of the release-only Caldera track (``armee-real-pivot.yml``).
+#: The pinned adversary of the release-only Caldera track (``shu-real-pivot.yml``).
 CALDERA_ADVERSARY = "aaaa0000-0000-0000-0000-00000000cald"
 
 # Caldera/ATT&CK tactic -> the bench phase the metrics understand. Only initial_access,

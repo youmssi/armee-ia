@@ -200,7 +200,7 @@ def render_map(topology):
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Armée IA — carte du terrain</title>
+<title>shù — carte du terrain</title>
 <style>
   :root {{ color-scheme: dark; }}
   body {{ margin: 0; background: #070b16; color: #e8edf7;
@@ -226,7 +226,7 @@ def render_map(topology):
 <body>
 <div class="wrap">
   <header>
-    <h1>Armée IA — carte du terrain</h1>
+    <h1>shù — carte du terrain</h1>
     <p>Les zones, les machines et les agents de l'armée, reliés comme des points dans une galaxie.
        Rendu depuis la topologie (source unique).</p>
   </header>

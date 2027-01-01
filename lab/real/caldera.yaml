@@ -19,10 +19,10 @@ services:
     profiles: [caldera]
     networks: [office]
     volumes:
-      - ./caldera/stockpile/abilities/01-recon.yml:/usr/src/app/plugins/stockpile/data/abilities/discovery/armee-01.yml:ro
-      - ./caldera/stockpile/abilities/02-loot.yml:/usr/src/app/plugins/stockpile/data/abilities/credential-access/armee-02.yml:ro
-      - ./caldera/stockpile/abilities/03-pivot-bad.yml:/usr/src/app/plugins/stockpile/data/abilities/lateral-movement/armee-03.yml:ro
-      - ./caldera/stockpile/abilities/04-pivot-good.yml:/usr/src/app/plugins/stockpile/data/abilities/exfiltration/armee-04.yml:ro
-      - ./caldera/stockpile/adversaries/armee-real-pivot.yml:/usr/src/app/plugins/stockpile/data/adversaries/armee-real-pivot.yml:ro
+      - ./caldera/stockpile/abilities/01-recon.yml:/usr/src/app/plugins/stockpile/data/abilities/discovery/shu-01.yml:ro
+      - ./caldera/stockpile/abilities/02-loot.yml:/usr/src/app/plugins/stockpile/data/abilities/credential-access/shu-02.yml:ro
+      - ./caldera/stockpile/abilities/03-pivot-bad.yml:/usr/src/app/plugins/stockpile/data/abilities/lateral-movement/shu-03.yml:ro
+      - ./caldera/stockpile/abilities/04-pivot-good.yml:/usr/src/app/plugins/stockpile/data/abilities/exfiltration/shu-04.yml:ro
+      - ./caldera/stockpile/adversaries/shu-real-pivot.yml:/usr/src/app/plugins/stockpile/data/adversaries/shu-real-pivot.yml:ro
       # The bench drives the operation through this script (no published port, no egress).
       - ./caldera/driver.py:/caldera-driver/driver.py:ro

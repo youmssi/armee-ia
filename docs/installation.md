@@ -144,7 +144,7 @@ bench, which prepares its runtime folders and settings first.
 
 | What | Started by | Compose file |
 |---|---|---|
-| the synthetic lab (the CI gate) | `python -m bench run` | `lab/compose.yaml`, project `armee-ia-lab` |
+| the synthetic lab (the CI gate) | `python -m bench run` | `lab/compose.yaml`, project `shu-lab` |
 | the real terrain (release benchmark) | `python -m bench run --terrain real` | `lab/real/compose.yaml` |
 
 Both files are generated from `lab/shared/topology.json` by `python -m bench compose`
@@ -153,9 +153,9 @@ up after the run and use Compose directly:
 
 ```bash
 python -m bench run --defense reference --reps 1 --seed 1 --label try-keep --keep-lab
-docker compose -p armee-ia-lab ps
-docker compose -p armee-ia-lab logs -f defender
-docker compose -p armee-ia-lab down
+docker compose -p shu-lab ps
+docker compose -p shu-lab logs -f defender
+docker compose -p shu-lab down
 ```
 
 With Podman, replace `docker compose` by `podman compose`.

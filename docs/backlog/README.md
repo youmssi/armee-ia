@@ -113,4 +113,5 @@ starts only when its dependencies are merged.
 | [ARM-104](ARM-104-fusion-source-weighting.md) | fusion weighs its sources: independent corroboration, contradictions kept, one planted feed cannot firm the picture | 8 | planned |
 | [ARM-105](ARM-105-negative-and-false-positive-tests.md) | negative tests: an innocent host isolated, a false picture firmed, a harmful order offered, and what each mistake costs | 8 | planned |
 | [ARM-106](ARM-106-team-handbook-site.md) | a handbook a team can follow: install, configure, test, and the CLI and API reference, in a site built from docs/ | 8 | done |
-| [ARM-107](ARM-107-suntzu-command.md) | `suntzu`: one command that opens the terminal général | 8 | planned |
+| [ARM-108](ARM-108-rename-to-shu.md) | the product is named shù, its command `shu`; repository, module path and wire contract kept for now | 8 | done |
+| [ARM-107](ARM-107-shu-command.md) | `shu`: one command that opens the terminal général | 8 | planned |

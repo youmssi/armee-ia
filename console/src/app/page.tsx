@@ -19,7 +19,7 @@ export default async function Home() {
   return (
     <main className="wrap">
       <header>
-        <h1>Armée IA — carte du terrain</h1>
+        <h1>shù — carte du terrain</h1>
         <p>
           Les zones, les machines et les agents de l&apos;armée, reliés comme des points dans une
           galaxie. Rendu depuis la topologie (source unique).

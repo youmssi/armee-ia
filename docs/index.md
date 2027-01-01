@@ -1,4 +1,4 @@
-# Armée IA handbook
+# shù handbook
 
 An army of cooperating defence agents, commanded by the *Art of War*: guards on each machine,
 patrols on the network, decoys, sector colonels and a strategist, the *général*, above them.

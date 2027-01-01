@@ -99,7 +99,7 @@ def render_dict():
         zone: {"internal": True, "ipam": {"config": [{"subnet": subnet}]}}
         for zone, subnet in topology.TOPOLOGY["zones"].items()
     }
-    return {"name": "armee-ia-lab", "services": services, "networks": networks}
+    return {"name": "shu-lab", "services": services, "networks": networks}
 
 
 def render():
@@ -133,12 +133,12 @@ REAL_HEADER = """\
 # same events the synthetic lab emits, so the defender and the scoreboard are unchanged.
 """
 
-WS_IMAGE = "armee-real/workstation"
+WS_IMAGE = "shu-real/workstation"
 # The guard (ARM-7) and the patrol (ARM-11): our own images, built from the agents/ workspace.
-GUARD_IMAGE = "armee-real/guard"
+GUARD_IMAGE = "shu-real/guard"
 #: The général's isolation order, beside the defender's in the real terrain's control folder.
 COMMAND_FILE = "command.json"
-PATROL_IMAGE = "armee-real/patrol"
+PATROL_IMAGE = "shu-real/patrol"
 # The patrol (ARM-11): how often it re-reads the namespace's connections.
 PATROL_SETTINGS = ["PATROL_POLL_S"]
 # The legitimate-user emulator (ARM-14): how often an employee sits down, and how often a
@@ -351,7 +351,7 @@ def render_real_dict():
         zone: {"internal": True, "ipam": {"config": [{"subnet": subnet}]}}
         for zone, subnet in topology.TOPOLOGY["zones"].items()
     }
-    return {"name": "armee-ia-real", "services": services, "networks": networks}
+    return {"name": "shu-real", "services": services, "networks": networks}
 
 
 def render_real():

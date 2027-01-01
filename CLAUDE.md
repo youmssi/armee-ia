@@ -1,4 +1,4 @@
-# Armée IA — Claude Code instructions
+# shù — Claude Code instructions
 
 @AGENTS.md
 

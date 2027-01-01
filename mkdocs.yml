@@ -1,5 +1,5 @@
 # The team handbook (ADR-035): `pip install -e ".[docs]"`, then `mkdocs serve`.
-site_name: Armée IA handbook
+site_name: shù handbook
 site_description: Install, run, configure and test the army of cooperating defence agents.
 repo_url: https://github.com/youmssi/armee-ia
 repo_name: youmssi/armee-ia

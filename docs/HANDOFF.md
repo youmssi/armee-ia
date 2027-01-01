@@ -1,4 +1,4 @@
-# Armée IA — document de reprise (vue d'ensemble)
+# shù — document de reprise (vue d'ensemble)
 
 > Point d'entrée unique pour reprendre le projet avec tout le contexte : le cap, la
 > roadmap, les décisions prises, les règles de travail, les dépôts et les ressources de
@@ -12,7 +12,7 @@ mergés) · 28 ADR · 80 stories au backlog.
 
 ## 1. Le projet en une page
 
-**Armée IA** : une armée d'agents de défense qui coopèrent, commandés selon *L'Art de la
+**shù** (« guerre » en ghomala' ; commande `shu`) : une armée d'agents de défense qui coopèrent, commandés selon *L'Art de la
 guerre* de Sun Tzu. Au lieu d'un seul mur (un produit, une console, un analyste qui lit les
 alertes le matin), la défense est organisée comme une armée :
 

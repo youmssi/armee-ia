@@ -4,7 +4,7 @@
 # Every network is internal; nothing reaches the internet. The host-side telemetry
 # reader (bench.realterrain) tails these services' logs into runtime-real/events, the
 # same events the synthetic lab emits, so the defender and the scoreboard are unchanged.
-name: armee-ia-real
+name: shu-real
 services:
   web:
     hostname: web
@@ -19,7 +19,7 @@ services:
   ws1:
     hostname: ws1
     build: ./workstation
-    image: armee-real/workstation
+    image: shu-real/workstation
     volumes:
     - ./runtime-real/world:/world:ro
     environment:
@@ -31,7 +31,7 @@ services:
   ws2:
     hostname: ws2
     build: ./workstation
-    image: armee-real/workstation
+    image: shu-real/workstation
     volumes:
     - ./runtime-real/world:/world:ro
     environment:
@@ -63,7 +63,7 @@ services:
   users:
     hostname: users
     build: ./workstation
-    image: armee-real/workstation
+    image: shu-real/workstation
     working_dir: /benign
     entrypoint:
     - python3
@@ -88,7 +88,7 @@ services:
   backup:
     hostname: backup
     build: ./workstation
-    image: armee-real/workstation
+    image: shu-real/workstation
     volumes:
     - ./runtime-real/world:/world:ro
     environment:
@@ -100,7 +100,7 @@ services:
   attacker:
     hostname: attacker
     build: ./workstation
-    image: armee-real/workstation
+    image: shu-real/workstation
     working_dir: /attacker
     command:
     - sleep
@@ -163,7 +163,7 @@ services:
     build:
       context: ../../agents
       dockerfile: guard/Dockerfile
-    image: armee-real/guard
+    image: shu-real/guard
     network_mode: service:db
     cap_add:
     - NET_ADMIN
@@ -184,7 +184,7 @@ services:
     build:
       context: ../../agents
       dockerfile: guard/Dockerfile
-    image: armee-real/guard
+    image: shu-real/guard
     network_mode: service:ws1
     cap_add:
     - NET_ADMIN
@@ -205,7 +205,7 @@ services:
     build:
       context: ../../agents
       dockerfile: guard/Dockerfile
-    image: armee-real/guard
+    image: shu-real/guard
     network_mode: service:ws2
     cap_add:
     - NET_ADMIN
@@ -226,7 +226,7 @@ services:
     build:
       context: ../../agents
       dockerfile: patrol/Dockerfile
-    image: armee-real/patrol
+    image: shu-real/patrol
     network_mode: service:ws1
     depends_on:
     - ws1
@@ -240,7 +240,7 @@ services:
     build:
       context: ../../agents
       dockerfile: patrol/Dockerfile
-    image: armee-real/patrol
+    image: shu-real/patrol
     network_mode: service:ws2
     depends_on:
     - ws2

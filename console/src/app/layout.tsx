@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Armée IA — console",
+  title: "shù — console",
   description: "La carte du terrain : zones, machines et agents de l'armée.",
 };
 
