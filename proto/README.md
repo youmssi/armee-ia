@@ -14,11 +14,15 @@ same words.
 
 ## Messages
 
-- `armee/v1/report.proto` — the standard report: what, where, severity, the
+- `shu/v1/report.proto` — the standard report: what, where, severity, the
   reaction the sender already took, the ATT&CK technique when known.
-- `armee/v1/envelope.proto` — the signed envelope. `Inner` (sender, sequence,
+- `shu/v1/envelope.proto` — the signed envelope. `Inner` (sender, sequence,
   time, payload) is serialized and signed with Ed25519; `Envelope` carries those
   bytes, the signature and the key id.
+
+- `armee/v1/` — the same two messages under the product's former name, frozen and
+  deprecated since ARM-110. No code uses them; they stay so no published contract
+  breaks, and go only with a story that accepts that break.
 
 ## Generating
 

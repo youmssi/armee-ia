@@ -8,6 +8,8 @@ protects. Thank you for reporting responsibly.
 - **Do not open a public issue.**
 - Use GitHub's private vulnerability reporting: the **Security** tab of this
   repository, then **Report a vulnerability**.
+- If you cannot use GitHub, write to contact@mrvin100.de (MRVIN100, the
+  publisher of shù).
 - Include what is affected (unit and version or commit), how to reproduce it, and
   the impact you observed.
 

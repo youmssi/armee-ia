@@ -116,3 +116,4 @@ starts only when its dependencies are merged.
 | [ARM-108](ARM-108-rename-to-shu.md) | the product is named shù, its command `shu`; repository, module path and wire contract kept for now | 8 | done |
 | [ARM-107](ARM-107-shu-command.md) | `shu`: one command that opens the terminal général | 8 | done |
 | [ARM-109](ARM-109-launch-banner.md) | the général opens with the emblem and a Bamiléké proverb read at its source | 8 | done |
+| [ARM-110](ARM-110-shu-contract-and-publisher.md) | a shu.v1 contract beside the frozen armee.v1, and the publisher MRVIN100 and the site named in the repository | 8 | done |

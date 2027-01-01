@@ -34,6 +34,7 @@ Langue : code et docs en anglais ; échanges produit/vision en français. Licenc
 
 | Quoi | Valeur |
 |---|---|
+| Produit | **shù**, édité par MRVIN100 SARLU (Conakry) · site `https://xn--sh-pka.mrvin100.de` (shù.mrvin100.de) · contact `contact@mrvin100.de` |
 | Dépôt réel | **`youmssi/armee-ia`** — `https://github.com/youmssi/armee-ia` |
 | Clone dans le conteneur | `/home/user/armee-ia` (recloné à neuf à chaque session) |
 | Branche d'intégration | **`develop`** (non protégée) — jamais de commit direct dessus ni sur `main` |
