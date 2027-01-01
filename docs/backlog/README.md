@@ -112,3 +112,4 @@ starts only when its dependencies are merged.
 | [ARM-103](ARM-103-guard-target-state.md) | the guards converge on a reconciled target state, and a guard that comes back resynchronises | 8 | planned |
 | [ARM-104](ARM-104-fusion-source-weighting.md) | fusion weighs its sources: independent corroboration, contradictions kept, one planted feed cannot firm the picture | 8 | planned |
 | [ARM-105](ARM-105-negative-and-false-positive-tests.md) | negative tests: an innocent host isolated, a false picture firmed, a harmful order offered, and what each mistake costs | 8 | planned |
+| [ARM-106](ARM-106-team-handbook-site.md) | a handbook site a team can open: the docs/ folder rendered with navigation, search and a light/dark theme | 8 | done |

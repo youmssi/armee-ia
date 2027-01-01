@@ -228,8 +228,10 @@ armee-ia/
 └── general/                       Phase 4
 ```
 
-Folders arrive with the story that needs them. The documentation site (Fumadocs,
-with a Scalar API reference) lives with the clients
+Folders arrive with the story that needs them. The team handbook (install, run,
+configure, test) is built from `docs/` with MkDocs Material: `pip install -e ".[docs]"`
+then `mkdocs serve` ([ADR-035](docs/adr/035-team-handbook-site.md)). The customer
+documentation site (Fumadocs, with a Scalar API reference) will live with the clients
 ([ADR-007](docs/adr/007-documentation-site.md)).
 
 ## Contributing

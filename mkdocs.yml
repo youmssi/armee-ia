@@ -1,0 +1,114 @@
+# The team handbook (ADR-035): `pip install -e ".[docs]"`, then `mkdocs serve`.
+site_name: Armée IA handbook
+site_description: Install, run, configure and test the army of cooperating defence agents.
+repo_url: https://github.com/youmssi/armee-ia
+repo_name: youmssi/armee-ia
+edit_uri: edit/develop/docs/
+docs_dir: docs
+copyright: MIT © 2026 MRVIN100 Org.
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  links:
+    # Pages written for GitHub link to code outside docs/ (../bench/, ../ARCHITECTURE.md).
+    # Those links work on GitHub, not in the site; report them without failing the build.
+    not_found: info
+    unrecognized_links: info
+
+nav:
+  - Home: index.md
+  - Engineering:
+      - Principles: engineering/principles.md
+      - Backend guide: engineering/backend.md
+  - Decisions:
+      - adr/README.md
+      - adr/001-monorepo-for-the-army.md
+      - adr/002-hq-modular-monolith.md
+      - adr/003-oci-images-docker-and-podman.md
+      - adr/004-signed-protobuf-contracts.md
+      - adr/005-postgresql-first.md
+      - adr/006-documentation-language.md
+      - adr/007-documentation-site.md
+      - adr/008-ai-adversary-brain.md
+      - adr/009-real-linux-terrain.md
+      - adr/010-caldera-adversary-emulation.md
+      - adr/011-guard-enforcement-model.md
+      - adr/012-foothold-eviction.md
+      - adr/013-treasure-probe-hunt.md
+      - adr/014-patrol-beacon-sensor.md
+      - adr/015-decoy-host-tripwire.md
+      - adr/016-tarpit-detains-the-scanner.md
+      - adr/017-legitimate-users-on-the-real-terrain.md
+      - adr/018-legitimate-database-client.md
+      - adr/019-console-terrain-map.md
+      - adr/020-console-app.md
+      - adr/021-episode-artifact.md
+      - adr/022-adversary-memory.md
+      - adr/023-competency-model.md
+      - adr/024-exploration-engine.md
+      - adr/025-hq-live-stream.md
+      - adr/026-robustness-score.md
+      - adr/027-adversary-strategy-chain.md
+      - adr/028-next-arcs-lateral-command-capabilities-intel.md
+      - adr/029-command-autonomy-gate.md
+      - adr/030-terminal-general.md
+      - adr/031-general-orders-reach-the-guards.md
+      - adr/032-intel-fusion-confidence.md
+      - adr/033-patrol-flow-correlation.md
+      - adr/034-autonomy-gate-decision-function.md
+      - adr/035-team-handbook-site.md
+  - Backlog: backlog/README.md
+  - Project:
+      - Handoff overview: HANDOFF.md
+      - Vision notes: vision/README.md

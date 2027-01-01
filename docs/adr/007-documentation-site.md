@@ -1,6 +1,7 @@
 # ADR-007: Documentation site with Fumadocs, API reference with Scalar
 
-- **Status:** accepted
+- **Status:** accepted; its "no documentation tooling enters this repository" consequence is
+  amended by ADR-035, which adds a team handbook site here
 - **Date:** 2026-12-03
 - **Story:** ARM-1
 
