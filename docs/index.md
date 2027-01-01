@@ -8,7 +8,7 @@ shipped.
 This handbook is for the team that installs, runs and changes the army. The product overview,
 the doctrine and the current baseline are in the
 [README](https://github.com/youmssi/shu#readme). shù is a product of
-[MRVIN100](https://mrvin100.de); its site is [shù.mrvin100.de](https://xn--sh-pka.mrvin100.de).
+[MRVIN100](https://mrvin100.de); its site is [shu.mrvin100.de](https://shu.mrvin100.de).
 
 ## What is in the repository
 

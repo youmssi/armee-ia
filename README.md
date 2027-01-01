@@ -5,7 +5,7 @@
 # shù
 
 *shù* is the Ghomala' word for war. The command is `shu`.
-A product of [MRVIN100](https://mrvin100.de) · [shù.mrvin100.de](https://xn--sh-pka.mrvin100.de)
+A product of [MRVIN100](https://mrvin100.de) · [shu.mrvin100.de](https://shu.mrvin100.de)
 
 **An army of cooperating defence agents, commanded by the *Art of War*.**
 
