@@ -12,7 +12,7 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [004](004-signed-protobuf-contracts.md) | Protobuf contracts and signed messages over NATS | accepted |
 | [005](005-postgresql-first.md) | PostgreSQL first; Neo4j and ClickHouse only on measured need | accepted |
 | [006](006-documentation-language.md) | Engineering docs in English, doctrine in French | accepted |
-| [007](007-documentation-site.md) | Documentation site with Fumadocs, API reference with Scalar | accepted |
+| [007](007-documentation-site.md) | Documentation site with Fumadocs, API reference with Scalar | accepted; amended by ADR-035 (a team handbook may live in this repository) |
 | [008](008-ai-adversary-brain.md) | The AI adversary reasons through an OpenAI-compatible endpoint | accepted |
 | [009](009-real-linux-terrain.md) | A real Linux terrain beside the synthetic lab | accepted |
 | [010](010-caldera-adversary-emulation.md) | MITRE Caldera drives the real-terrain adversary | accepted |
@@ -40,3 +40,4 @@ decision changes, a new ADR supersedes the old one, whose status becomes
 | [032](032-intel-fusion-confidence.md) | A reconstituted fragment is tagged by confidence, rule-based first | accepted |
 | [033](033-patrol-flow-correlation.md) | The patrol senses in-lab flows from both ends, and hq correlates them | accepted |
 | [034](034-autonomy-gate-decision-function.md) | The autonomy gate decides from an order's effect — blast radius, reversibility, intel confidence; the level is a cap | accepted |
+| [035](035-team-handbook-site.md) | A team handbook site in this repository, built with MkDocs Material | accepted |

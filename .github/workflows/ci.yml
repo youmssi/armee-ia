@@ -71,6 +71,19 @@ jobs:
       - run: ruff check .
       - run: python -m pytest -q
 
+  # The team handbook (ADR-035): the site builds, and its navigation names no missing page.
+  docs:
+    runs-on: ubuntu-latest
+    env:
+      NO_MKDOCS_2_WARNING: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[docs]"
+      - run: mkdocs build --strict
+
   # Short bench run: the lab starts, the attacks run, and the reference defender
   # beats no defence. The full 30-run bench is attached to the PR by its author.
   bench-smoke:
