@@ -1,6 +1,6 @@
 ### ARM-95 — the fusion payoff: a confirmed flow raises a partial fragment (Arc D, step 3)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-93 (confidence tagging), ARM-94 (flow correlation), ADR-032, ADR-033  ·
 **Size:** S  ·  **Theme:** join the two halves of fusion into one coherent picture
 

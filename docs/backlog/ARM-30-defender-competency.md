@@ -1,6 +1,6 @@
 ### ARM-30 — The defender's side of the competency core
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (competency core)  ·  **Size:** S
 
 #### Why

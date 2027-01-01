@@ -1,6 +1,6 @@
 ### ARM-78 — the passive spy: an implant that listens, not one that moves (Arc A, step 2)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-74 (the named liaison), ARM-66 (beacon sensing), ADR-028, ADR-014  ·  **Size:** M  ·
 **Theme:** the implant across a liaison — the *éclaireur* archetype, captured on the real lab
 

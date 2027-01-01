@@ -1,6 +1,6 @@
 ### ARM-44 — the bench feeds hq: stream a captured episode as a live run
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-43 (hq live surface), ADR-021 (episode)  ·  **Size:** S  ·
 **Epic:** hq live stream
 

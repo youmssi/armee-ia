@@ -1,6 +1,6 @@
 ### ARM-87 — reactivity: how fast an order of the général is in force on the guards (Arc C, measure 1)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-85 (orders reach the guards), ARM-86 (registry), ADR-031 — merged  ·
 **Size:** S
 

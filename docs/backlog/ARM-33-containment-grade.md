@@ -1,6 +1,6 @@
 ### ARM-33 — Grade containment from a real Caldera run
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-32 (defender grades)  ·  **Size:** XS
 
 #### Why

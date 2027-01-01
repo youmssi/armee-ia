@@ -1,6 +1,6 @@
 ### ARM-60 — the général reads the verdict: a run's outcome in the command view
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-56 (the command view), ARM-59 (outcome through hq)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command hierarchy; the général judges outcomes
 

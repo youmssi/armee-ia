@@ -1,6 +1,6 @@
 ### ARM-19 — Replay a run on the map: the attack and the defence unfolding
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-18 (merged)  ·  **Size:** M
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-86 — the capability registry: every technique as hand + posture + ground + measure (Arc C, step 1)
 
-**Type:** refactor  ·  **Repos:** armee-ia  ·
+**Type:** refactor  ·  **Repos:** shu  ·
 **Dependencies:** ADR-023 (competency model), ADR-028 (Arc C), ARM-76 (the arc) — merged  ·
 **Size:** S
 

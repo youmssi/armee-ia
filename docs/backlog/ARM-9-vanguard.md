@@ -1,6 +1,6 @@
 ### ARM-9 — Vanguard: assumed-breach eviction of a compromised foothold
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-7 (merged), ARM-8b (merged)  ·  **Size:** L
 
 #### Why

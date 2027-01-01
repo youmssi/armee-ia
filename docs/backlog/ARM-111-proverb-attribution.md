@@ -1,6 +1,6 @@
 ### ARM-111 — Proverbs name where they come from, and the list widens
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-109 (launch banner) — merged  ·  **Size:** S
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-61 — green the CI gates: `ruff format` and the `Refs` trailer
 
-**Type:** chore  ·  **Repos:** armee-ia  ·
+**Type:** chore  ·  **Repos:** shu  ·
 **Dependencies:** —  ·  **Size:** S  ·
 **Theme:** process hygiene — the gates must be honest
 

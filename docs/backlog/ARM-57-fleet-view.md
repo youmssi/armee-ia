@@ -1,6 +1,6 @@
 ### ARM-57 — the général over the whole battlefield (fleet view)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-55 (per-run summary), ARM-56 (command view)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command view / the army's hierarchy
 

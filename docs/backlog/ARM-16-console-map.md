@@ -1,6 +1,6 @@
 ### ARM-16 — The console, part 1: a live map of the terrain
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-2 (merged)  ·  **Size:** S
 
 #### Why

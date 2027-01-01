@@ -112,7 +112,7 @@ runs in production is a later phase.
 ## Target repository layout
 
 ```
-armee-ia/
+shu/
 ├── AGENTS.md · CLAUDE.md · CONTRIBUTING.md · ARCHITECTURE.md · README.md
 ├── docs/{engineering,adr,backlog,templates}/
 ├── doctrine/            the 19 principles and their thresholds   (Phase 0)

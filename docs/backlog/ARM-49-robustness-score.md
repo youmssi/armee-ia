@@ -1,6 +1,6 @@
 ### ARM-49 — a continuous robustness score per defender
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-32 (defender grades)  ·  **Size:** M  ·
 **Theme:** [vision §2](../vision/README.md) — la philosophie de notation
 

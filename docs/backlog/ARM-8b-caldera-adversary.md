@@ -1,6 +1,6 @@
 ### ARM-8b — MITRE Caldera: a release-only adversary level
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged)  ·  **Size:** M
 
 #### Why

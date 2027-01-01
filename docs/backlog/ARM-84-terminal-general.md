@@ -1,6 +1,6 @@
 ### ARM-84 — the terminal général: state an objective, approve the escalated orders at the prompt (Arc B)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-75 (gate), ARM-82 (hq board), ARM-83 (console buttons), ADR-029 — merged  ·
 **Size:** M
 

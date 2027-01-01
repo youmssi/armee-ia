@@ -1,6 +1,6 @@
 ### ARM-97 — the tethered implant, captured as a contrast (Arc C polish)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-91 (autonomy), ARM-92 (capacity)  ·  **Size:** XS  ·
 **Theme:** make the autonomy lesson legible by its opposite
 

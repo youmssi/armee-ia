@@ -1,6 +1,6 @@
 ### ARM-99 — the autonomy gate decides from an order's effect: blast radius, reversibility, intel confidence (Arc B follow-up)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-75 (the gate), ARM-84 (terminal général), ARM-85 (orders reach the guards),
 ARM-88 (release orders), ARM-95 (fused picture), ADR-029, ADR-031, **ADR-034** — all merged except
 ADR-034, which this story implements  ·

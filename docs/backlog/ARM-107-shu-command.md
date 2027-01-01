@@ -1,6 +1,6 @@
 ### ARM-107 — `shu`: one command that opens the terminal général
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-84 (terminal général), ARM-106 (CLI reference page), ARM-108 (product named shù) — merged  ·  **Size:** S
 
 #### Why

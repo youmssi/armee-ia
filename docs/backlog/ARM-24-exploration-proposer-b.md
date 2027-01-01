@@ -1,6 +1,6 @@
 ### ARM-24 — Exploration proposer (b): plan search through the catalogue's prerequisites
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (catalogue + gate), ARM-23 (engine, proposer a)  ·  **Size:** M
 
 #### Why

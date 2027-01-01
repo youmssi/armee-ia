@@ -1,6 +1,6 @@
 ### ARM-42 — Animate the attacker's path on the replay
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-36 (replay on the live map)  ·  **Size:** S
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-31 — Surface the defender catalogue in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-29 (console competency), ARM-30 (defender core)  ·  **Size:** S
 
 #### Why

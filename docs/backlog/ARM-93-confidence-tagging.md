@@ -1,6 +1,6 @@
 ### ARM-93 — a reconstituted fragment is tagged by confidence (Arc D, step 1)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-91 (the cut-off implant), ARM-92 (store-and-carry), ADR-028, ADR-032  ·
 **Size:** S  ·  **Theme:** the first step of intelligence fusion — hold a late fragment as partial
 

@@ -1,6 +1,6 @@
 ### ARM-32 — Grade each defender tier on its eligible measures
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-30 (defender core), ARM-31 (console defender)  ·  **Size:** S
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-23 — Exploration proposer (a): parameter search, promoted by the gate
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (competency core), ARM-21 (memory)  ·  **Size:** M
 
 #### Why

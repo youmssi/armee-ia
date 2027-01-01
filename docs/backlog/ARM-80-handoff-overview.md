@@ -1,6 +1,6 @@
 ### ARM-80 — document de reprise : la vue d'ensemble du projet
 
-**Type:** docs  ·  **Repos:** armee-ia  ·  **Dependencies:** —  ·  **Size:** XS
+**Type:** docs  ·  **Repos:** shu  ·  **Dependencies:** —  ·  **Size:** XS
 
 #### Pourquoi
 

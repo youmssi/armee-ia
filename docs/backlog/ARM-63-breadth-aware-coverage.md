@@ -1,6 +1,6 @@
 ### ARM-63 — breadth-aware robustness coverage: progresser sans plafonner
 
-**Type:** refactor  ·  **Repos:** armee-ia  ·
+**Type:** refactor  ·  **Repos:** shu  ·
 **Dependencies:** ARM-49 (robustness score), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — "plus la note est forte, plus la défense est robuste" — and the headroom to keep improving
 

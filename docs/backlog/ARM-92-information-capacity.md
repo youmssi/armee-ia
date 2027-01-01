@@ -1,6 +1,6 @@
 ### ARM-92 — information capacity: how much the implant carries through a blackout (Arc C, step 2)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-91 (the autonomous implant, the cut/release loop), ADR-028  ·
 **Size:** S  ·  **Theme:** the second unit measure of ARM-76, on the implant
 

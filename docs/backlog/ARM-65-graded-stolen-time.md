@@ -1,6 +1,6 @@
 ### ARM-65 — distinguer des gains serrés: stolen time graded on its magnitude
 
-**Type:** refactor  ·  **Repos:** armee-ia  ·
+**Type:** refactor  ·  **Repos:** shu  ·
 **Dependencies:** ARM-49 (robustness), ARM-63 (breadth-aware coverage), ARM-13 (tarpit), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — the second half: "distinguer des gains serrés"
 

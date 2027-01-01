@@ -1,6 +1,6 @@
 ### ARM-52 — surface the adaptive adversary's chain in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-50/51 (the strategy chain), ARM-29 (the console)  ·  **Size:** S  ·
 **Theme:** [vision §3](../vision/README.md) + §1 — rendre le système visible
 

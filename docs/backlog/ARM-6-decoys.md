@@ -1,6 +1,6 @@
 ### ARM-6 — Decoys: fake accounts, files and services
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-2 (merged)  ·  **Size:** M
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-47 — hq persists runs so history survives a restart
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-43 (hq hub)  ·  **Size:** M  ·
 **Epic:** hq live stream
 

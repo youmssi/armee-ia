@@ -1,6 +1,6 @@
 ### ARM-74 — the liaison between two devices (Arc A, step 1)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-58 (adaptive adversary on the lab), ADR-028  ·  **Size:** S  ·
 **Theme:** lateral movement made concrete — name the bridge the pivot rides, from the real terrain
 

@@ -30,7 +30,7 @@ visible to every frontend contributor.
 
 ## Decision
 
-Option 3. `armee-ia` holds the agents, `hq`, `general`, `proto/`, the lab, the
+Option 3. `shu` holds the agents, `hq`, `general`, `proto/`, the lab, the
 bench and the doctrine. `armee-ia-clients` (pnpm workspace: web console, mobile
 app, client generated from the `hq` OpenAPI) is created when its first story
 starts (Phase 6), not before.

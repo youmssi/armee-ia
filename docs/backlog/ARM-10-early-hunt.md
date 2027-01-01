@@ -1,6 +1,6 @@
 ### ARM-10 — Early hunt: catch the foothold's recon before it pivots
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged), ARM-8b (merged), ARM-9 (merged)  ·  **Size:** M
 
 #### Why

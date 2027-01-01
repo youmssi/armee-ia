@@ -1,6 +1,6 @@
 ### ARM-25 — Promotion: graduate a tactic validated on the real terrain into the playbook
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (catalogue + gate), ARM-23/24 (proposers)  ·  **Size:** M
 
 #### Why

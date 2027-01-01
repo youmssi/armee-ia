@@ -1,6 +1,6 @@
 ### ARM-109 — The général opens with the emblem and a sourced proverb
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-107 (`shu` command), ARM-108 (product named shù) — merged  ·  **Size:** S
 
 #### Why

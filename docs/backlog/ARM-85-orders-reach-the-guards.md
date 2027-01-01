@@ -1,6 +1,6 @@
 ### ARM-85 — the général's orders reach the guards: an approved isolation changes the packet filter (Arc B)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-84 (terminal général), ARM-7 / ARM-9 (guard), ADR-011, ADR-012 — merged  ·
 **Size:** M
 

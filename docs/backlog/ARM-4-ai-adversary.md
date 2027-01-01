@@ -1,6 +1,6 @@
 ### ARM-4 — AI-adversary level: an attacker that reasons and adapts
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-3 (merged)  ·  **Size:** L
 
 #### Why

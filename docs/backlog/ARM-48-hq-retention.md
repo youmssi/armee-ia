@@ -1,6 +1,6 @@
 ### ARM-48 — hq retention: cap how many run files are kept
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-47 (hq persistence)  ·  **Size:** S  ·
 **Epic:** hq live stream
 

@@ -1,6 +1,6 @@
 ### ARM-81 — the général's approval desk: the autonomy gate made visible (Arc B)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-75 (the autonomy gate), ADR-029  ·  **Size:** S  ·
 **Theme:** human-on-the-loop command — show what the engine owns and what waits for the human
 

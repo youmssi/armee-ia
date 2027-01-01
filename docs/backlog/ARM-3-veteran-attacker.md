@@ -1,6 +1,6 @@
 ### ARM-3 — Veteran attacker: evasive techniques that rules alone miss
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-2 (merged)  ·  **Size:** M
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-79 — spy or soldier: name the implant archetype from its footprint (Arc A, step 3)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-78 (the passive spy), ARM-66 (beacon sensing), ADR-028  ·  **Size:** S  ·
 **Theme:** close Arc A — the *éclaireur* vs *soldat* distinction, named and surfaced
 

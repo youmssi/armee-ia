@@ -1,6 +1,6 @@
 ### ARM-55 — the général's roll-up: a per-run summary in hq
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-43 (hq live-stream), ARM-47/48 (persistence, retention)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command view / the army's hierarchy
 

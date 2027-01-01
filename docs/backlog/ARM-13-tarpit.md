@@ -1,6 +1,6 @@
 ### ARM-13 — Exhaust the enemy: a tarpit that detains the scanner
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged), ARM-12 (merged)  ·  **Size:** M
 
 #### Why

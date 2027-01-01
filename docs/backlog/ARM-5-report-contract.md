@@ -1,6 +1,6 @@
 ### ARM-5 — First contract: the standard report and its signed envelope
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-4 (merged)  ·  **Size:** L
 
 #### Why

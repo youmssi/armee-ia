@@ -1,6 +1,6 @@
 ### ARM-68 — a tier must hold on every ground: worst-case aggregation
 
-**Type:** refactor  ·  **Repos:** armee-ia  ·
+**Type:** refactor  ·  **Repos:** shu  ·
 **Dependencies:** ARM-49 (robustness), ARM-63 (breadth), ARM-67 (grounds workaround), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — a more honest robustness: reliable across terrains, not peaking on an easy one
 

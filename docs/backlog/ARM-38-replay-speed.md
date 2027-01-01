@@ -1,6 +1,6 @@
 ### ARM-38 — Speed controls on the replay timeline
 
-**Type:** feature  ·  **Repos:** armee-ia (console)  ·
+**Type:** feature  ·  **Repos:** shu (console)  ·
 **Dependencies:** ARM-36 (live map replay)  ·  **Size:** XS
 
 #### Why

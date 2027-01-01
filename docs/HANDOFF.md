@@ -35,10 +35,10 @@ Langue : code et docs en anglais ; échanges produit/vision en français. Licenc
 | Quoi | Valeur |
 |---|---|
 | Produit | **shù**, édité par MRVIN100 SARLU (Conakry) · site `https://xn--sh-pka.mrvin100.de` (shù.mrvin100.de) · contact `contact@mrvin100.de` |
-| Dépôt réel | **`youmssi/armee-ia`** — `https://github.com/youmssi/armee-ia` |
-| Clone dans le conteneur | `/home/user/armee-ia` (recloné à neuf à chaque session) |
+| Dépôt réel | **`youmssi/shu`** — `https://github.com/youmssi/shu` |
+| Clone dans le conteneur | `/home/user/shu` (recloné à neuf à chaque session) |
 | Branche d'intégration | **`develop`** (non protégée) — jamais de commit direct dessus ni sur `main` |
-| Portée GitHub de la session | `mrvin100/soup` + `youmssi/armee-ia` |
+| Portée GitHub de la session | `mrvin100/soup` + `youmssi/shu` |
 | Identité des commits | **Vincent Youmssi** `<133717670+mrvin100@users.noreply.github.com>` |
 | CI | GitHub Actions `ci.yml` sur `pull_request` |
 
@@ -185,10 +185,10 @@ d'agent associé à sa racine), le reste est le process opératoire de la sessio
 - Une story = une **branche de travail dédiée** partant d'un `develop` à jour (jamais un commit
   direct sur `main`/`develop`). Pas d'empilement.
 - Fusion par **squash via l'API** (develop non protégée) :
-  `gh api -X PUT repos/youmssi/armee-ia/pulls/<N>/merge -f merge_method=squash -f commit_title=... -f commit_message=...`
+  `gh api -X PUT repos/youmssi/shu/pulls/<N>/merge -f merge_method=squash -f commit_title=... -f commit_message=...`
   (garder le `commit_message` en ASCII : pas de flèches, ×, accents).
 - Après merge, synchroniser : tip autoritaire via
-  `gh api repos/youmssi/armee-ia/branches/develop --jq '.commit.sha'`, puis
+  `gh api repos/youmssi/shu/branches/develop --jq '.commit.sha'`, puis
   `git checkout develop && git fetch origin <sha> && git reset --hard <sha>`.
 
 **Portes locales avant commit** (vérifier chaque étape séparément, jamais en chaîne `&&`)
@@ -250,7 +250,7 @@ trace-clean ; `hygiene` rouge = pied de page seulement (connu, non bloquant).
 
 ## 11. Ressources de référence (à lire / « télécharger »)
 
-Tout est dans le dépôt `youmssi/armee-ia` :
+Tout est dans le dépôt `youmssi/shu` :
 
 - **Règles & cap** : `AGENTS.md` (et le fichier de règles d'agent associé), `CONTRIBUTING.md`, `ARCHITECTURE.md`,
   `README.md`, `SECURITY.md`, `docs/vision/README.md`, `docs/engineering/principles.md`,
@@ -262,5 +262,5 @@ Tout est dans le dépôt `youmssi/armee-ia` :
   le snapshot `bench/competency.snapshot.json`.
 - **Ce document** : `docs/HANDOFF.md`.
 
-Pour reprendre : cloner `youmssi/armee-ia`, lire la section 3, puis la vision (4) et la
+Pour reprendre : cloner `youmssi/shu`, lire la section 3, puis la vision (4) et la
 roadmap (5), vérifier que les dépendances d'une story sont mergées, et suivre le playbook (8).

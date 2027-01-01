@@ -1,6 +1,6 @@
 ### ARM-77 — intelligence fusion across intermittent links (epic)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-74 (implant/liaison), ARM-76 (autonomy/capacity measures), ADR-028  ·
 **Size:** XL (epic, several stories)  ·
 **Theme:** turn partial, scattered observations into one coherent picture

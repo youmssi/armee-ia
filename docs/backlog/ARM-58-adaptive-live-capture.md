@@ -1,6 +1,6 @@
 ### ARM-58 — the adaptive adversary, captured live on the containerized lab
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-50/51/53 (the chain), ARM-44 (hq emit), ARM-55/56/57 (the command + fleet views)  ·  **Size:** M  ·
 **Theme:** [vision §3](../vision/README.md) — the adversary tree, proven on real terrain and watched visually
 

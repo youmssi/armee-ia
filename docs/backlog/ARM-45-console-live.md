@@ -1,6 +1,6 @@
 ### ARM-45 — the console follows a run live off hq
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-43 (hq stream), ARM-44 (bench emitter)  ·  **Size:** M  ·
 **Epic:** hq live stream
 

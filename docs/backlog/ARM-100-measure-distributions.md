@@ -1,6 +1,6 @@
 ### ARM-100 — a validation suite: every unit measure played over many episodes, reported as a distribution
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-87 (reactivity), ARM-91 (autonomy), ARM-92 (information capacity),
 ARM-95 (fusion), ARM-89/90 (archetype in the fleet), ARM-68 (worst-case aggregation) — merged  ·
 **Size:** M  ·  **Theme:** a unit's grade is a distribution with its spread, never one capture

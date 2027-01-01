@@ -1,6 +1,6 @@
 ### ARM-<n> — <Short title in the user's words>
 
-**Type:** feature | fix | refactor | chore  ·  **Repos:** armee-ia | armee-ia-clients  ·
+**Type:** feature | fix | refactor | chore  ·  **Repos:** shu | armee-ia-clients  ·
 **Dependencies:** ARM-<m> (merged?)  ·  **Size:** S | M | L
 
 #### Why

@@ -1,6 +1,6 @@
 ### ARM-101 — a varied, parametric attacker, so the archetype is read from what the defence saw, not from the attacker's own label
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-78 (the spy), ARM-79 (archetype), ARM-89 (archetype in the fleet),
 ARM-90 (Caldera classed by plan), ARM-100 (validation suite, for the population report) — merged
 except ARM-100  ·

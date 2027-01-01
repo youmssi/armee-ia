@@ -35,7 +35,7 @@ work, finish and merge that work first.
 
 **A story that spans repositories** (an `hq` endpoint and the console screen that
 uses it in `armee-ia-clients`) has one branch per repository with the same name.
-`armee-ia` merges first; the client follows once the contract is on `develop` and
+`shu` merges first; the client follows once the contract is on `develop` and
 regenerates its typed client from that contract in the same PR.
 
 ## 3. What a story contains
