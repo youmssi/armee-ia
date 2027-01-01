@@ -1,51 +1,143 @@
-# Proverbs the terminal général shows at launch (ARM-109). One source of truth for the list.
+# Proverbs the terminal général shows at launch (ARM-109, ARM-111). One source of truth for the list.
 #
-# Rule: a proverb goes in only once its text has been read at the source it cites, and it keeps
-# that reference. Proverbs received without a readable source stay out until a speaker or a
-# written source confirms them. The sources below call these proverbs "Bamiléké" without naming
-# the language, so none is claimed as Ghomala'.
+# Each proverb names where it comes from, as precisely as is known: a people ("Proverbe
+# bamiléké"), a country ("Proverbe camerounais"), the continent ("Proverbe africain") when the
+# people is not known, or the author when there is one. No link, no article reference.
 #
-# Fields: id, theme (strategie, renseignement, initiative, adversaire), text (French, as read),
-# meaning, source (site, article title, date), url.
+# Fields: id, theme, text (French), meaning, attribution.
+# Themes: guerre, strategie, deploiement, renseignement, initiative, adversaire, alliance,
+# resilience, sagesse.
 
+# Grassfields (West Cameroon)
 - id: lance-leopard
   theme: strategie
   text: "Quand on n’a qu’une lance, on ne doit pas s’en servir contre un léopard."
   meaning: "On ne joue pas ce qu’on ne peut pas perdre sans danger grave."
-  source: "afrolegends.com, « Proverbe Bamiléké sur la prudence », 25 juin 2014"
-  url: "https://afrolegends.com/2014/06/25/proverbe-bamileke-sur-la-prudence-bamileke-proverb-on-caution/"
+  attribution: "Proverbe bamiléké"
+
+- id: lance-elephant
+  theme: strategie
+  text: "Si tu n’as qu’une seule lance, ne la lance pas contre l’éléphant."
+  meaning: "On n’engage pas le combat sans être sûr de pouvoir le gagner."
+  attribution: "Proverbe bamiléké"
+
+- id: supplie
+  theme: guerre
+  text: "En guerre, on ne tue pas celui qui lève les mains pour supplier."
+  meaning: "Savoir demander pardon, et l’accepter, arrête une discorde."
+  attribution: "Proverbe bamiléké"
+
+- id: retour-chant
+  theme: guerre
+  text: "C’est en rentrant de la guerre qu’on chante."
+  meaning: "On ne célèbre pas la victoire avant la fin du combat."
+  attribution: "Proverbe bamiléké"
+
+- id: garder-arme
+  theme: deploiement
+  text: "On ne saurait garder son arme au repos en pleine guerre."
+  meaning: "Quand l’attaque est là, on réagit tout de suite."
+  attribution: "Proverbe bamiléké"
+
+- id: jeter-arme
+  theme: deploiement
+  text: "On ne fuit pas la guerre en jetant son arme."
+  meaning: "Même en difficulté, on garde ses moyens de défense."
+  attribution: "Proverbe bamiléké"
+
+- id: riviere
+  theme: renseignement
+  text: "Il ne faut pas entrer dans la rivière sans en connaître la profondeur."
+  meaning: "On se renseigne avant d’agir."
+  attribution: "Proverbe bamiléké"
 
 - id: champignon
   theme: renseignement
   text: "Celui qui a trouvé un champignon ne manque pas de regarder tout autour pour en découvrir d’autres."
   meaning: "Une trouvaille en annonce d’autres : on cherche autour."
-  source: "afrolegends.com, « Proverbe Bamiléké champignons et plus », 25 décembre 2019"
-  url: "https://afrolegends.com/2019/12/25/proverbe-bamileke-champignons-et-plus-bamileke-proverb-mushrooms-and-all/"
+  attribution: "Proverbe bamiléké"
 
 - id: epine
   theme: strategie
   text: "L’épine sortira par où elle est entrée."
   meaning: "Les choses finissent comme elles ont commencé."
-  source: "afrolegends.com, « Proverbe Bamiléké », 6 juin 2018"
-  url: "https://afrolegends.com/2018/06/06/proverbe-bamileke-bamileke-proverb/"
+  attribution: "Proverbe bamiléké"
 
 - id: bec-poule
   theme: initiative
   text: "Du sol, le bec de la poule ne revient jamais bredouille."
   meaning: "Agir ne laisse jamais les mains vides."
-  source: "afrolegends.com, « Passer à l’action », 19 août 2026"
-  url: "https://afrolegends.com/2026/08/19/passer-a-laction-taking-action/"
+  attribution: "Proverbe bamiléké"
+
+- id: vent-poule
+  theme: resilience
+  text: "Le vent n’arrache jamais la queue de la poule."
+  meaning: "L’intimidation ne peut rien contre qui tient bon."
+  attribution: "Proverbe bamiléké"
 
 - id: sel-sucre
   theme: adversaire
   text: "Il ne faut pas demander au sel d’être sucré."
   meaning: "N’attends pas d’un adversaire qu’il agisse contre sa nature."
-  source: "afrolegends.com, « Les personnes mauvaises ne changent pas », 21 mai 2025"
-  url: "https://afrolegends.com/2025/05/21/les-personnes-mauvaises-ne-changent-pas-wicked-people-dont-change/"
+  attribution: "Proverbe bamiléké"
 
 - id: coeur-mechant
   theme: adversaire
   text: "Le cœur du méchant n’est jamais pur."
   meaning: "Méfie-toi des intentions cachées."
-  source: "afrolegends.com, « Le cœur du méchant », 30 novembre 2022"
-  url: "https://afrolegends.com/2022/11/30/le-coeur-du-mechant-the-wickeds-heart/"
+  attribution: "Proverbe bamiléké"
+
+# Africa
+- id: troupeau-lion
+  theme: alliance
+  text: "L’union dans le troupeau oblige le lion à se coucher avec la faim."
+  meaning: "Des unités qui tiennent ensemble découragent l’attaquant."
+  attribution: "Proverbe africain"
+
+- id: bracelet
+  theme: alliance
+  text: "Un seul bracelet ne tinte pas."
+  meaning: "Seul, on ne fait pas grand-chose ; ensemble, on se fait entendre."
+  attribution: "Proverbe africain"
+
+- id: aller-loin
+  theme: alliance
+  text: "Si tu veux aller vite, marche seul ; si tu veux aller loin, marchons ensemble."
+  meaning: "La vitesse se gagne seul, la durée se gagne à plusieurs."
+  attribution: "Proverbe africain"
+
+- id: elephants-herbe
+  theme: guerre
+  text: "Quand deux éléphants se battent, c’est l’herbe qui souffre."
+  meaning: "Dans un conflit entre puissants, ce sont les plus faibles qui paient."
+  attribution: "Proverbe africain"
+
+- id: tronc-caiman
+  theme: adversaire
+  text: "Le tronc d’arbre a beau séjourner dans l’eau, il ne deviendra jamais un caïman."
+  meaning: "On ne change pas de nature en changeant d’apparence : un intrus reste un intrus."
+  attribution: "Proverbe africain"
+
+- id: questions
+  theme: renseignement
+  text: "Celui qui pose des questions ne se perd pas."
+  meaning: "Demander, c’est déjà se défendre de l’erreur."
+  attribution: "Proverbe africain"
+
+- id: lions-historiens
+  theme: sagesse
+  text: "Tant que les lions n’auront pas leurs propres historiens, les histoires de chasse glorifieront toujours le chasseur."
+  meaning: "Chacun raconte la bataille à son avantage : écoute aussi l’autre camp."
+  attribution: "Proverbe africain"
+
+- id: hache
+  theme: resilience
+  text: "L’arbre ne tombe pas au premier coup de hache."
+  meaning: "Une défense solide use l’attaquant avant de céder."
+  attribution: "Proverbe africain"
+
+- id: bibliotheque
+  theme: sagesse
+  text: "En Afrique, quand un vieillard meurt, c’est une bibliothèque qui brûle."
+  meaning: "Ce qu’on a appris se perd si on ne le transmet pas."
+  attribution: "Amadou Hampâté Bâ"

@@ -190,8 +190,8 @@ The général's command loop (ADR-029, ADR-030, ADR-034).
 The terminal général in one command (ARM-107): the same loop and the same options as
 `python -m bench general`, below. The bench's other commands stay under `python -m bench`.
 
-It opens with the emblem and one proverb drawn from `bench/proverbs.yaml`, each with the source
-it was read at (ARM-109).
+It opens with the emblem and one proverb drawn from `bench/proverbs.yaml`, with where it comes
+from: a people, the continent or an author (ARM-109, ARM-111).
 
 ```bash
 shu --hq http://localhost:8081 --operator general-vincent \

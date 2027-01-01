@@ -117,3 +117,4 @@ starts only when its dependencies are merged.
 | [ARM-107](ARM-107-shu-command.md) | `shu`: one command that opens the terminal général | 8 | done |
 | [ARM-109](ARM-109-launch-banner.md) | the général opens with the emblem and a Bamiléké proverb read at its source | 8 | done |
 | [ARM-110](ARM-110-shu-contract-and-publisher.md) | a shu.v1 contract beside the frozen armee.v1, and the publisher MRVIN100 and the site named in the repository | 8 | done |
+| [ARM-111](ARM-111-proverb-attribution.md) | proverbs name where they come from (a people, Africa, an author) instead of a link, and the list widens to Cameroon and Africa | 8 | done |

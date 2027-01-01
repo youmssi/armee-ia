@@ -1,5 +1,5 @@
-"""What the terminal général shows at launch (ARM-109): the emblem, the product name and one
-proverb from ``bench/proverbs.yaml``, with its source."""
+"""What the terminal général shows at launch (ARM-109, ARM-111): the emblem, the product name and
+one proverb from ``bench/proverbs.yaml``, with where it comes from."""
 
 import random
 from dataclasses import dataclass
@@ -8,7 +8,19 @@ from pathlib import Path
 import yaml
 
 PROVERBS = Path(__file__).with_name("proverbs.yaml")
-THEMES = frozenset({"strategie", "renseignement", "initiative", "adversaire"})
+THEMES = frozenset(
+    {
+        "guerre",
+        "strategie",
+        "deploiement",
+        "renseignement",
+        "initiative",
+        "adversaire",
+        "alliance",
+        "resilience",
+        "sagesse",
+    }
+)
 
 #: The emblem in text: the spider (ngam) inside the lozenge (ndop), as on the site's logo.
 EMBLEM = r"""
@@ -28,12 +40,11 @@ class Proverb:
     theme: str
     text: str
     meaning: str
-    source: str
-    url: str
+    attribution: str
 
 
 def load_proverbs(path=PROVERBS):
-    """Read the proverb list; refuse an entry without its text, meaning or source."""
+    """Read the proverb list; refuse an entry without its text, meaning or attribution."""
     entries = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
     proverbs = []
     for entry in entries:
@@ -43,8 +54,6 @@ def load_proverbs(path=PROVERBS):
             raise ValueError(f"proverbe {proverb.id!r} incomplet : {', '.join(missing)}")
         if proverb.theme not in THEMES:
             raise ValueError(f"proverbe {proverb.id!r} : thème inconnu {proverb.theme!r}")
-        if not proverb.url.startswith("https://"):
-            raise ValueError(f"proverbe {proverb.id!r} : source sans adresse https")
         proverbs.append(proverb)
     if not proverbs:
         raise ValueError(f"aucun proverbe dans {path}")
@@ -52,7 +61,7 @@ def load_proverbs(path=PROVERBS):
 
 
 def format_banner(proverb):
-    """The launch banner: emblem, name, the proverb, what it means and where it was read."""
+    """The launch banner: emblem, name, the proverb, what it means and where it comes from."""
     return "\n".join(
         [
             EMBLEM,
@@ -61,8 +70,7 @@ def format_banner(proverb):
             "",
             f"« {proverb.text} »",
             f"  {proverb.meaning}",
-            f"  Proverbe bamiléké · {proverb.source}",
-            f"  {proverb.url}",
+            f"  — {proverb.attribution}",
             "",
         ]
     )
