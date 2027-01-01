@@ -28,7 +28,7 @@ use serde::Deserialize;
 /// Our own nftables table. A fixed internal identifier, not configuration: the guard
 /// owns this table alone and rewrites it whole on every change, so it never disturbs
 /// rules anyone else may keep in the same namespace.
-const TABLE: &str = "armee_guard";
+const TABLE: &str = "shu_guard";
 
 /// An isolation order, as the defender writes it. Missing keys mean "none".
 #[derive(Debug, Default, Clone, PartialEq, Eq, Deserialize)]
@@ -403,8 +403,8 @@ mod tests {
     #[test]
     fn allow_all_renders_an_inert_table() {
         let r = render_ruleset(&Enforcement::AllowAll);
-        assert!(r.contains("add table inet armee_guard"));
-        assert!(r.contains("flush table inet armee_guard"));
+        assert!(r.contains("add table inet shu_guard"));
+        assert!(r.contains("flush table inet shu_guard"));
         assert!(r.contains("policy accept;"));
         assert!(!r.contains("drop"));
     }
@@ -416,7 +416,7 @@ mod tests {
             "10.66.2.66".into(),
         ]));
         assert!(r.contains("ip saddr { 10.66.3.22, 10.66.2.66 } drop"));
-        assert!(r.contains("flush table inet armee_guard"));
+        assert!(r.contains("flush table inet shu_guard"));
     }
 
     #[test]

@@ -1,4 +1,4 @@
-# Contributing to Armée IA
+# Contributing to shù
 
 This guide is the workflow every change follows, from picking a story to shipping
 it. The engineering rules live in `AGENTS.md` and `docs/engineering/`; read them

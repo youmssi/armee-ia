@@ -14,7 +14,7 @@ recorded, although its adversary profile set out to pivot to the treasure.
 #### Decision
 
 The owner's rule (2026-12-31): class such an intruder **by its plan**. The pinned adversary profile
-(`lab/real/caldera/stockpile/adversaries/armee-real-pivot.yml`) lists its abilities in order; their
+(`lab/real/caldera/stockpile/adversaries/shu-real-pivot.yml`) lists its abilities in order; their
 ATT&CK tactics, mapped with the reduction's own `TACTIC_PHASE`, give its planned phases. A Caldera
 episode records them as `intent`, and the archetype reads what the attack attempted **and** what it
 planned. Our own attacker scripts record every step they try, so they carry no `intent`.

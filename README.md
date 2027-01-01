@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="112" alt="Armée IA emblem: a shield holding a hierarchy of one strategist, two colonels and four guards">
+<img src="docs/assets/logo.svg" width="112" alt="shù emblem: a shield holding a hierarchy of one strategist, two colonels and four guards">
 
-# Armée IA
+# shù
+
+*shù* is the Ghomala' word for war. The command is `shu`.
 
 **An army of cooperating defence agents, commanded by the *Art of War*.**
 
@@ -36,7 +38,7 @@ reads the alerts in the morning. Attacks no longer wait for the morning. An
 intruder who lands on a workstation reaches the database in minutes, and
 increasingly an autonomous attack agent does it in seconds.
 
-Armée IA organises defence the way an army is organised:
+shù organises defence the way an army is organised:
 
 - **Reflexes at the edge.** The guard on a machine isolates it on its own, in
   under a second, without asking anyone.

@@ -17,14 +17,14 @@ the same message always produces the same signed bytes.
 
 ## Python
 
-`armee_security` (in `security/python/`) is the first implementation, used by the
+`shu_security` (in `security/python/`) is the first implementation, used by the
 Python général and the bench. Go and Rust gain the same library with the stories
 that build `hq` and the guard; all three must verify each other's envelopes, which
 the cross-language signing tests will check once two languages exist.
 
 ```python
 from armee.v1 import report_pb2
-from armee_security import Signer, Verifier
+from shu_security import Signer, Verifier
 
 signer = Signer.generate("guard-ws2")
 verifier = Verifier()

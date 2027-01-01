@@ -1,6 +1,6 @@
 # Security policy
 
-Armée IA is a defence product: a flaw in it is a flaw in every network it
+shù is a defence product: a flaw in it is a flaw in every network it
 protects. Thank you for reporting responsibly.
 
 ## Reporting a vulnerability

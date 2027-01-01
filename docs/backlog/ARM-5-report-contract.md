@@ -30,7 +30,7 @@ others to stand down. The contract and its signature answer both.
 |---|---|---|
 | `proto/` | — | `armee/v1/report.proto`, `armee/v1/envelope.proto`, buf config |
 | `gen/` | — | Python stubs (committed); Go and Rust generated, git-ignored |
-| `security/python/` | — | `armee_security`: sign, verify, anti-replay, freshness |
+| `security/python/` | — | `shu_security`: sign, verify, anti-replay, freshness |
 | CI | lint, tests, bench | + a `proto` job: lint, generate, stubs current, no breaking change |
 
 #### Acceptance criteria

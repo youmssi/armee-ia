@@ -5,7 +5,7 @@ or replay is refused. This is the test for the army's number-one risk.
 import pytest
 
 from armee.v1 import report_pb2
-from armee_security import (
+from shu_security import (
     FreshnessError,
     ReplayError,
     SignatureError,

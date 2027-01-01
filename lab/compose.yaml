@@ -3,7 +3,7 @@
 # The isolated terrain: every network is internal, nothing reaches the internet.
 # The attacker writes its ground truth to /groundtruth, which only the bench reads;
 # the defender sees /events and writes /control, never /world or /groundtruth.
-name: armee-ia-lab
+name: shu-lab
 services:
   web:
     image: python:3.12-alpine

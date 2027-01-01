@@ -1,6 +1,6 @@
 # Console
 
-The web console for Armée IA — the live view of the terrain. It starts as a read-only map
+The web console for shù — the live view of the terrain. It starts as a read-only map
 (zones, machines, and the army's agents on them) and grows into the real-time view of an attack
 and the defence unfolding over it.
 
