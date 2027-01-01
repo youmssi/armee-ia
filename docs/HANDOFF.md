@@ -34,7 +34,7 @@ Langue : code et docs en anglais ; échanges produit/vision en français. Licenc
 
 | Quoi | Valeur |
 |---|---|
-| Produit | **shù**, édité par MRVIN100 SARLU (Conakry) · site `https://xn--sh-pka.mrvin100.de` (shù.mrvin100.de) · contact `contact@mrvin100.de` |
+| Produit | **shù**, édité par MRVIN100 SARLU (Conakry) · site `https://shu.mrvin100.de` · contact `contact@mrvin100.de` |
 | Dépôt réel | **`youmssi/shu`** — `https://github.com/youmssi/shu` |
 | Clone dans le conteneur | `/home/user/shu` (recloné à neuf à chaque session) |
 | Branche d'intégration | **`develop`** (non protégée) — jamais de commit direct dessus ni sur `main` |
