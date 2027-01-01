@@ -20,10 +20,6 @@ same words.
   time, payload) is serialized and signed with Ed25519; `Envelope` carries those
   bytes, the signature and the key id.
 
-- `armee/v1/` — the same two messages under the product's former name, frozen and
-  deprecated since ARM-110. No code uses them; they stay so no published contract
-  breaks, and go only with a story that accepts that break.
-
 ## Generating
 
 From the repository root:
