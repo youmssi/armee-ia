@@ -1,3 +1,5 @@
+// Deprecated: superseded by shu/v1 (ARM-110). Kept unchanged so no published contract breaks;
+// new code uses shu.v1. Removing this file is a breaking change that needs its own story.
 // The signed envelope every message travels in. Its signature is the army's
 // defence against the number-one risk: an attacker impersonating a unit and
 // ordering the others to stand down (ADR-004).

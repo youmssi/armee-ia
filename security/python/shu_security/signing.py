@@ -14,7 +14,7 @@ from google.protobuf import any_pb2
 from google.protobuf.message import Message
 from google.protobuf.timestamp_pb2 import Timestamp
 
-from armee.v1 import envelope_pb2
+from shu.v1 import envelope_pb2
 
 # A received message older than this is rejected: a captured envelope cannot be
 # replayed indefinitely. Generous enough for clock skew between sites.

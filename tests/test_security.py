@@ -4,7 +4,7 @@ or replay is refused. This is the test for the army's number-one risk.
 
 import pytest
 
-from armee.v1 import report_pb2
+from shu.v1 import report_pb2
 from shu_security import (
     FreshnessError,
     ReplayError,
@@ -93,7 +93,7 @@ def test_the_sequence_strictly_increases():
     signer = Signer.generate("guard-ws2")
     one = signer.seal(a_report(), now=1.0)
     two = signer.seal(a_report(), now=2.0)
-    from armee.v1 import envelope_pb2
+    from shu.v1 import envelope_pb2
 
     a, b = envelope_pb2.Inner(), envelope_pb2.Inner()
     a.ParseFromString(one.inner)

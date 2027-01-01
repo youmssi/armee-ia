@@ -23,7 +23,7 @@ that build `hq` and the guard; all three must verify each other's envelopes, whi
 the cross-language signing tests will check once two languages exist.
 
 ```python
-from armee.v1 import report_pb2
+from shu.v1 import report_pb2
 from shu_security import Signer, Verifier
 
 signer = Signer.generate("guard-ws2")
