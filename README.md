@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="112" alt="shù emblem: a shield holding a hierarchy of one strategist, two colonels and four guards">
+<img src="docs/assets/logo.svg" width="112" alt="shù logo: a spider (ngam) inside a lozenge (ndop), Grassfields motifs">
 
 # shù
 
