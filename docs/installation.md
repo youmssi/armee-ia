@@ -79,7 +79,7 @@ virtual machine; on Windows, use WSL2. CI runs on Ubuntu, so Linux is the refere
     engine, either install Docker Engine inside Ubuntu as on Linux, or install Docker Desktop
     on Windows and turn on **Settings › Resources › WSL integration** for Ubuntu.
 
-    Clone the repository inside the Linux file system (`~/armee-ia`), not under `/mnt/c`:
+    Clone the repository inside the Linux file system (`~/shu`), not under `/mnt/c`:
     the lab bind-mounts its folders into the containers and writes files as your user, which
     the Windows drive does not handle reliably.
 
@@ -100,8 +100,8 @@ Optional tools, when your story needs them:
 ## 2. Get the code and install the bench
 
 ```bash
-git clone https://github.com/youmssi/armee-ia.git
-cd armee-ia
+git clone https://github.com/youmssi/shu.git
+cd shu
 git switch develop                 # the working branch; main holds releases
 python3 -m venv .venv
 source .venv/bin/activate          # on every new shell

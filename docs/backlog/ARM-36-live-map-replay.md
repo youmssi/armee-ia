@@ -1,6 +1,6 @@
 ### ARM-36 — Replay an episode on the live map
 
-**Type:** feature  ·  **Repos:** armee-ia (console)  ·
+**Type:** feature  ·  **Repos:** shu (console)  ·
 **Dependencies:** ARM-35 (interactive panels), the Replay component  ·  **Size:** S
 
 #### Why

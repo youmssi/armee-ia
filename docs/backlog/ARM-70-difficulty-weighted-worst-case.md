@@ -1,6 +1,6 @@
 ### ARM-70 — a defeat on a harder adversary costs less
 
-**Type:** refactor  ·  **Repos:** armee-ia  ·
+**Type:** refactor  ·  **Repos:** shu  ·
 **Dependencies:** ARM-68 (worst-case), ARM-63/66 (breadth), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — a fairer worst-case: judge a tier's record against how hard each fight was
 

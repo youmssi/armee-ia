@@ -1,6 +1,6 @@
 ### ARM-17 — The console app (Next.js): the terrain map as a live React view
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-16 (merged)  ·  **Size:** M
 
 #### Why

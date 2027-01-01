@@ -1,6 +1,6 @@
 ### ARM-35 — Interactive console panels
 
-**Type:** feature  ·  **Repos:** armee-ia (console)  ·
+**Type:** feature  ·  **Repos:** shu (console)  ·
 **Dependencies:** ARM-29/31/32 (competency surfaced)  ·  **Size:** M
 
 #### Why

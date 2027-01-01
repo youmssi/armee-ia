@@ -1,6 +1,6 @@
 ### ARM-62 — the battlefield verdict: fleet-wide outcomes in the général's view
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-57 (fleet view), ARM-59 (outcome through hq), ARM-60 (per-run verdict)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command hierarchy; the général surveys outcomes
 

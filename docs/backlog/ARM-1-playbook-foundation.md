@@ -1,6 +1,6 @@
 ### ARM-1 — Bring the repository onto the engineering playbook
 
-**Type:** chore  ·  **Repos:** armee-ia  ·
+**Type:** chore  ·  **Repos:** shu  ·
 **Dependencies:** none  ·  **Size:** M
 
 #### Why

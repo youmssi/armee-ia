@@ -1,6 +1,6 @@
 ### ARM-40 — The elite drives the gap-closing campaign
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-28 (campaign), ARM-37 (elite plans)  ·  **Size:** S
 
 #### Why

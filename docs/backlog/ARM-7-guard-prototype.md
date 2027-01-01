@@ -1,6 +1,6 @@
 ### ARM-7 — Guard prototype: enforce the isolation order on the real terrain
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged)  ·  **Size:** L
 
 #### Why

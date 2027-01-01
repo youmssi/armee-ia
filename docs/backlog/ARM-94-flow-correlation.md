@@ -1,6 +1,6 @@
 ### ARM-94 — the patrol hears both ends of a flow, hq correlates them (Arc D, step 2)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-93 (confidence tagging), ADR-014 (the patrol), ADR-028, ADR-032, ADR-033  ·
 **Size:** M  ·  **Theme:** correlation — two units that each saw one half of a flow
 

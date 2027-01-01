@@ -1,6 +1,6 @@
 ### ARM-46 — a live run picker fed by hq
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-45 (console live consumer)  ·  **Size:** S  ·
 **Epic:** hq live stream
 

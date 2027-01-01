@@ -1,6 +1,6 @@
 ### ARM-96 — hq's fused picture on the console (Arc D, step 4)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-93 (confidence tagging), ARM-94 (correlation), ARM-95 (the payoff), ARM-29 (the snapshot)  ·
 **Size:** S  ·  **Theme:** make the fusion visible — the firm picture against the partial
 

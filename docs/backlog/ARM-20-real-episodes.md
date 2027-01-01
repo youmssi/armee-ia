@@ -1,6 +1,6 @@
 ### ARM-20 — Capture a real-terrain run as an episode: the console replays a real attack
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-18, ARM-19 (merged)  ·  **Size:** M
 
 #### Why

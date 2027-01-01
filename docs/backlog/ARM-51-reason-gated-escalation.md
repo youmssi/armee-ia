@@ -1,6 +1,6 @@
 ### ARM-51 — the chain escalates on the specific failure, not just any failure
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-50 (the strategy chain)  ·  **Size:** S  ·
 **Theme:** [vision §3](../vision/README.md) — réutiliser les messages d'erreur
 

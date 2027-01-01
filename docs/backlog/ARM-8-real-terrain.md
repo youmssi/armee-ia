@@ -1,6 +1,6 @@
 ### ARM-8 — Real Linux terrain
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-2 (merged), ARM-6 (merged)  ·  **Size:** L
 
 #### Why

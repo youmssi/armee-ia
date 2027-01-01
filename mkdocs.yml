@@ -1,8 +1,8 @@
 # The team handbook (ADR-035): `pip install -e ".[docs]"`, then `mkdocs serve`.
 site_name: shù handbook
 site_description: Install, run, configure and test the army of cooperating defence agents.
-repo_url: https://github.com/youmssi/armee-ia
-repo_name: youmssi/armee-ia
+repo_url: https://github.com/youmssi/shu
+repo_name: youmssi/shu
 edit_uri: edit/develop/docs/
 docs_dir: docs
 copyright: MIT © 2026 MRVIN100 Org.

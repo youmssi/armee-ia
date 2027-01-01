@@ -1,6 +1,6 @@
 ### ARM-50 — the adversary chains strategies, escalating on failure
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-2 (bench), ARM-3/4 (attacker levels)  ·  **Size:** M  ·
 **Theme:** [vision §3](../vision/README.md) — l'adversaire, un arbre de stratégies
 

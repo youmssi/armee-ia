@@ -1,6 +1,6 @@
 ### ARM-28 — Close the loop: a unit discovers and trains the competencies it lacks
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-24 (exploration), ARM-26 (training), ARM-27 (escalation)  ·  **Size:** S
 
 #### Why

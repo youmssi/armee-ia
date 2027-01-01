@@ -1,6 +1,6 @@
 ### ARM-15 — A legitimate database client, and treasure_intact means the attacker got in
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-14 (merged)  ·  **Size:** S
 
 #### Why

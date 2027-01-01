@@ -1,6 +1,6 @@
 ### ARM-22 — The competency core: a catalogue of methods and a proficiency sheet per unit
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (toolkit/MITRE tags), ARM-21 (memory)  ·  **Size:** M
 
 #### Why

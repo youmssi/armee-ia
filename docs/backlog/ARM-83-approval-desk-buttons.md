@@ -1,6 +1,6 @@
 ### ARM-83 — the général's real buttons: approve/reject wired to hq (Arc B, end-to-end)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-81 (the desk), ARM-82 (the hq backend), ADR-029, ADR-025  ·  **Size:** S
 
 #### Why

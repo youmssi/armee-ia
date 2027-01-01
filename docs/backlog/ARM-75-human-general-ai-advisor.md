@@ -1,6 +1,6 @@
 ### ARM-75 — a human général assisted by the AI, with autonomy gating
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-51 (reason-gated escalation), ARM-55 (per-run roll-up), ADR-028  ·
 **Size:** L (arc)  ·
 **Theme:** human-on-the-loop command — the AI advises and drafts, a human decides

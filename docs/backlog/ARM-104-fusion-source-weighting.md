@@ -1,6 +1,6 @@
 ### ARM-104 — fusion weighs its sources: a fragment needs independent corroboration, contradictions are kept, one planted feed cannot firm the picture
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-93 (confidence tagging), ARM-94 (flow correlation), ARM-95 (fusion
 payoff), ARM-96 (console fusion), ADR-032, ADR-033 — merged  ·
 **Size:** M  ·  **Theme:** a firm picture rests on independent observations that agree

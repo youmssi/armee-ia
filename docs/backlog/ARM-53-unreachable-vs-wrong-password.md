@@ -1,6 +1,6 @@
 ### ARM-53 — the adversary tells an unreachable host from a wrong password
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-50 (the chain), ARM-51 (reason-gated escalation)  ·  **Size:** S  ·
 **Theme:** [vision §3](../vision/README.md) — the adversary tree, built by real failure messages
 

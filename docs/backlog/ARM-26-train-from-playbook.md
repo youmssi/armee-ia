@@ -1,6 +1,6 @@
 ### ARM-26 — Train from the playbook: a unit's competency grows toward the mastered level
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (competency sheets), ARM-25 (playbook)  ·  **Size:** S
 
 #### Why

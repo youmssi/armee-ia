@@ -1,6 +1,6 @@
 ### ARM-21 — The adversary remembers: field notes carried between episodes
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (AI adversary)  ·  **Size:** M
 
 #### Why

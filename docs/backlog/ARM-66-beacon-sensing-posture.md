@@ -1,6 +1,6 @@
 ### ARM-66 — the sentinel earns a seventh posture: beacon sensing
 
-**Type:** feat  ·  **Repos:** armee-ia  ·
+**Type:** feat  ·  **Repos:** shu  ·
 **Dependencies:** ARM-11 (patrol/beacon), ARM-49 (robustness), ARM-63 (breadth coverage), ARM-64 (real breadth), ADR-014, ADR-026  ·  **Size:** M  ·
 **Theme:** [vision §2](../vision/README.md) — élargir l'armée: a new posture re-opens headroom and grades a new tier
 

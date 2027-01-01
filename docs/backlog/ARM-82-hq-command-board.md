@@ -1,6 +1,6 @@
 ### ARM-82 — hq holds the général's board: the real approve/reject buttons' backend (Arc B)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-75 (the gate), ARM-81 (the desk), ADR-029, ADR-025 (hq live surface)  ·
 **Size:** S
 

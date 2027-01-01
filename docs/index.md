@@ -7,7 +7,7 @@ shipped.
 
 This handbook is for the team that installs, runs and changes the army. The product overview,
 the doctrine and the current baseline are in the
-[README](https://github.com/youmssi/armee-ia#readme). shù is a product of
+[README](https://github.com/youmssi/shu#readme). shù is a product of
 [MRVIN100](https://mrvin100.de); its site is [shù.mrvin100.de](https://xn--sh-pka.mrvin100.de).
 
 ## What is in the repository
@@ -24,7 +24,7 @@ the doctrine and the current baseline are in the
 
 The reasons behind each choice are in the [decisions](adr/README.md); the target shape of the
 system is in
-[ARCHITECTURE.md](https://github.com/youmssi/armee-ia/blob/develop/ARCHITECTURE.md).
+[ARCHITECTURE.md](https://github.com/youmssi/shu/blob/develop/ARCHITECTURE.md).
 
 ## Where to start
 
@@ -32,8 +32,8 @@ system is in
 2. Learn the [settings and the checks](environments-and-tests.md), the
    [CLI](cli.md) and the [hq API](api.md).
 3. Read the hard rules in
-   [AGENTS.md](https://github.com/youmssi/armee-ia/blob/develop/AGENTS.md) and the workflow in
-   [CONTRIBUTING.md](https://github.com/youmssi/armee-ia/blob/develop/CONTRIBUTING.md): one
+   [AGENTS.md](https://github.com/youmssi/shu/blob/develop/AGENTS.md) and the workflow in
+   [CONTRIBUTING.md](https://github.com/youmssi/shu/blob/develop/CONTRIBUTING.md): one
    story, one branch, Conventional Commits with a `Refs: ARM-<n>` trailer, no merge without
    green checks.
 4. Read the [engineering principles](engineering/principles.md).

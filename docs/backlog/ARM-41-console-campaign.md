@@ -1,6 +1,6 @@
 ### ARM-41 — Surface the self-improvement campaign in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-28/40 (campaign), ARM-39 (console exploration)  ·  **Size:** S
 
 #### Why

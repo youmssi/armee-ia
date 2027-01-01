@@ -1,6 +1,6 @@
 ### ARM-89 — the intruder's archetype in hq's fleet view (Arc A follow-up)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-79 (archetype), ARM-57 (fleet roll-up), ADR-028 — merged  ·  **Size:** S
 
 #### Why

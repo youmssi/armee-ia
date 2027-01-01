@@ -1,6 +1,6 @@
 ### ARM-39 — Surface the exploration engine in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-29/35 (console competency), ARM-34/37 (proposers)  ·  **Size:** S
 
 #### Why

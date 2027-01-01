@@ -1,6 +1,6 @@
 ### ARM-54 — the console shows the shared kill-chain tail
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-52 (the adversary panel), ARM-50 (the chain)  ·  **Size:** S  ·
 **Theme:** [vision §3](../vision/README.md) + §1 — show the whole path, honestly
 

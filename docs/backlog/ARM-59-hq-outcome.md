@@ -1,6 +1,6 @@
 ### ARM-59 — the outcome reaches hq: the général sees how a run ended
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-44 (emit), ARM-47 (FileStore), ARM-55 (per-run summary)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command hierarchy; the général judges outcomes, not noise
 

@@ -1,6 +1,6 @@
 ### ARM-88 — the général lifts an isolation it gave (Arc B, follow-up of ARM-85)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-85 (orders reach the guards), ARM-87 (reactivity), ADR-031 — merged  ·
 **Size:** S
 

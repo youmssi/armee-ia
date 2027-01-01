@@ -1,6 +1,6 @@
 ### ARM-11 — Patrol: catch the foothold's call home before it even scans
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged), ARM-8b (merged), ARM-9 (merged), ARM-10 (merged)  ·  **Size:** L
 
 #### Why

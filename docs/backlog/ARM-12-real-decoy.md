@@ -1,6 +1,6 @@
 ### ARM-12 — Deception on the real terrain: the decoy host as a tripwire
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-6 (merged), ARM-8 (merged)  ·  **Size:** M
 
 #### Why

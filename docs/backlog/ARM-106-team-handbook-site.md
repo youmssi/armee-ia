@@ -1,11 +1,11 @@
 ### ARM-106 — a handbook a team can follow: install, configure, test, and the CLI and API reference, in a site built from docs/
 
-**Type:** chore  ·  **Repos:** armee-ia  ·  **Dependencies:** none  ·  **Size:** M  ·
+**Type:** chore  ·  **Repos:** shu  ·  **Dependencies:** none  ·  **Size:** M  ·
 **Theme:** a team that takes over the army can install, run and test it without asking
 
 #### Why
 
-The way into `armee-ia` is spread over the README, `AGENTS.md`, `.env.example`, each unit's
+The way into `shu` is spread over the README, `AGENTS.md`, `.env.example`, each unit's
 README and the `--help` of the bench's subcommands. Nothing says how to install on macOS, WSL2
 or Windows, which parts need a container engine, or what hq's API answers. A team taking the
 project over has no single place to start, no search, and nothing that checks those pages

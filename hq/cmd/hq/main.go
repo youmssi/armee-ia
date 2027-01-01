@@ -8,7 +8,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/youmssi/armee-ia/hq"
+	"github.com/youmssi/shu/hq"
 )
 
 func main() {

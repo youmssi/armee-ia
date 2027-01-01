@@ -9,7 +9,7 @@
 
 ## Context
 
-A team that takes over `armee-ia` today has to assemble the way in from several places: the
+A team that takes over `shu` today has to assemble the way in from several places: the
 README's quick start, `AGENTS.md` §5 for the checks, `.env.example` for the settings, the
 `bench/`, `lab/` and `hq/` READMEs for each unit, and the `--help` of about twenty-five
 `python -m bench` subcommands. Nothing says how to install on macOS, WSL2 or Windows, which

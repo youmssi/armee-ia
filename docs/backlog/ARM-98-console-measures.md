@@ -1,6 +1,6 @@
 ### ARM-98 — the implant's autonomy and capacity on the console (Arc C/D polish)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-91 (autonomy), ARM-92 (capacity), ARM-96 (the console fusion view)  ·
 **Size:** XS  ·  **Theme:** the implant's whole story, visible in one place
 

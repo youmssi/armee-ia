@@ -1,6 +1,6 @@
 ### ARM-105 — negative tests: the army isolates an innocent host, fusion firms a false picture, the général is offered a harmful order, and what each mistake costs
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-14 (legitimate users), ARM-15 (legitimate database client), ARM-85 (orders
 reach the guards); for parts 2 and 3, ARM-104 (source weighting) and ARM-99 (decision gate) —
 part 1 can start now  ·

@@ -1,6 +1,6 @@
 ### ARM-64 — vanguard earns full breadth: the decoy and tarpit, captured on the real lab
 
-**Type:** test  ·  **Repos:** armee-ia  ·
+**Type:** test  ·  **Repos:** shu  ·
 **Dependencies:** ARM-63 (breadth-aware coverage), ARM-12 (decoy), ARM-13 (tarpit), ARM-9 (vanguard)  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — "progresser sans plafonner": the headroom ARM-63 opened, earned by real work
 

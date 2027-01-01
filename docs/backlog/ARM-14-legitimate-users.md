@@ -1,6 +1,6 @@
 ### ARM-14 — Legitimate users on the real terrain: a real false-alert rate
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-8 (merged), ARM-12 (merged)  ·  **Size:** M
 
 #### Why

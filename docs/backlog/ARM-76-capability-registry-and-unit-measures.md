@@ -1,6 +1,6 @@
 ### ARM-76 — a capability registry, and new unit measures
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ADR-023 (competency model), ADR-028  ·  **Size:** L (incremental)  ·
 **Theme:** mastering a technique becomes a pluggable operation, with richer unit measures
 

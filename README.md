@@ -13,7 +13,7 @@ Guards on every machine, patrols on the network, decoys in the shadows, colonels
 for each sector and a strategist above them — protecting a company, a hospital,
 an airport or a family.
 
-[![CI](https://github.com/youmssi/armee-ia/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/youmssi/armee-ia/actions/workflows/ci.yml)
+[![CI](https://github.com/youmssi/shu/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/youmssi/shu/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-0f172a.svg)](LICENSE)
 [![Phase](https://img.shields.io/badge/phase-1%20%C2%B7%20first%20agents-b08d57.svg)](docs/backlog/README.md)
 ![Rust](https://img.shields.io/badge/agents-Rust-0f172a.svg)
@@ -139,7 +139,7 @@ the gap the guard and the général must close next.
 Requirements: Python 3.11+, and Docker or Podman with compose.
 
 ```bash
-git clone https://github.com/youmssi/armee-ia.git && cd armee-ia
+git clone https://github.com/youmssi/shu.git && cd shu
 pip install -e ".[dev]"
 python -m pytest -q                                   # unit tests, no containers
 
@@ -212,7 +212,7 @@ Stories and acceptance criteria: [`docs/backlog/`](docs/backlog/README.md).
 ## Repository
 
 ```
-armee-ia/
+shu/
 ├── ARCHITECTURE.md      units, modules, contracts
 ├── CONTRIBUTING.md      branches, stories, commits, review, release
 ├── AGENTS.md            hard rules and checks for every contributor

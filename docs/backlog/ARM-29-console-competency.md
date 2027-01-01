@@ -1,6 +1,6 @@
 ### ARM-29 — Surface the competency system in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22..28 (the competency system)  ·  **Size:** M
 
 #### Why

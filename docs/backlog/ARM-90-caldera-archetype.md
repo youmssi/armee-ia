@@ -1,6 +1,6 @@
 ### ARM-90 — a Caldera intruder is classed by its attack plan (Arc A follow-up)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-79 (archetype), ARM-89 (archetype in the fleet), ARM-8b (Caldera) — merged  ·
 **Size:** S
 

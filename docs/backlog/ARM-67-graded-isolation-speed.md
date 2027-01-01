@@ -1,6 +1,6 @@
 ### ARM-67 — distinguer les gains serrés sur le temps: isolation speed graded
 
-**Type:** feat  ·  **Repos:** armee-ia  ·
+**Type:** feat  ·  **Repos:** shu  ·
 **Dependencies:** ARM-49 (robustness), ARM-63 (breadth), ARM-65 (magnitude grading), ARM-66 (sentinel), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — "distinguer des gains serrés", applied to the time axis
 

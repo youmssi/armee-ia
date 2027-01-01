@@ -1,6 +1,6 @@
 ### ARM-37 — The elite plans the chain (proposer c over the catalogue)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-34 (proposer c), ARM-24 (plan gate)  ·  **Size:** S
 
 #### Why

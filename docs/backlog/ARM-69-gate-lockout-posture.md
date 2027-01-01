@@ -1,6 +1,6 @@
 ### ARM-69 — locking the gate: a posture for the enforced lockout
 
-**Type:** feat  ·  **Repos:** armee-ia  ·
+**Type:** feat  ·  **Repos:** shu  ·
 **Dependencies:** ARM-7 (guard), ARM-9 (guard mesh), ARM-14 (legitimate user), ADR-026  ·  **Size:** M  ·
 **Theme:** [vision §2](../vision/README.md) — élargir ce que l'armée sait faire, scored honestly (naming ≠ enforcing)
 

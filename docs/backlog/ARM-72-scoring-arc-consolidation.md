@@ -1,6 +1,6 @@
 ### ARM-72 — consolidation of the scoring arc
 
-**Type:** chore  ·  **Repos:** armee-ia  ·
+**Type:** chore  ·  **Repos:** shu  ·
 **Dependencies:** ARM-63 … ARM-71 (the scoring arc)  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — keep the scoring arc coherent before opening new fronts
 

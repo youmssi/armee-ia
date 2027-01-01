@@ -1,6 +1,6 @@
 ### ARM-71 — the console explains each worst-case score
 
-**Type:** feat  ·  **Repos:** armee-ia  ·
+**Type:** feat  ·  **Repos:** shu  ·
 **Dependencies:** ARM-68 (worst-case), ARM-70 (difficulty), ADR-026  ·  **Size:** S  ·
 **Theme:** [vision §2](../vision/README.md) — make the best→worst-case shift legible, not just correct
 

@@ -1,3 +1,3 @@
-module github.com/youmssi/armee-ia
+module github.com/youmssi/shu
 
 go 1.24

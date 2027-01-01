@@ -1,6 +1,6 @@
 ### ARM-27 — Escalation soldier → elite: the hierarchy covers an assault
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-22 (competency), ARM-24 (plan)  ·  **Size:** S
 
 #### Why

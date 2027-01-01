@@ -1,6 +1,6 @@
 ### ARM-102 — realistic link loss: a partial, intermittent, one-way link, not only a clean cut and a clean release
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-91 (autonomy), ARM-92 (information capacity), ARM-97 (tethered contrast),
 ARM-100 (validation suite) — merged except ARM-100  ·
 **Size:** L  ·  **Theme:** autonomy measured under the links a field unit really has

@@ -1,6 +1,6 @@
 ### ARM-43 — hq live surface: the SSE run-event stream
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ADR-002 (hq), ADR-021 (episode shape)  ·  **Size:** M  ·
 **Epic:** hq live stream
 
@@ -13,7 +13,7 @@ epic plugs into. [ADR-025](../adr/025-hq-live-stream.md) decides the transport (
 
 #### What
 
-- A root `go.mod` (`github.com/youmssi/armee-ia`) and a `hq/` package — the first
+- A root `go.mod` (`github.com/youmssi/shu`) and a `hq/` package — the first
   Go code of the headquarters.
 - An in-memory run hub: ensure a run on first sight, append events, finish it, list
   runs; subscribe snapshots the events so far and follows new ones atomically.

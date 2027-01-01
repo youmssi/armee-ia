@@ -1,6 +1,6 @@
 ### ARM-56 — the général's command view in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-55 (hq run summary), ARM-45/46 (the live map + picker)  ·  **Size:** S  ·
 **Theme:** [vision §1](../vision/README.md) — the command view / the army's hierarchy
 

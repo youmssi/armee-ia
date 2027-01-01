@@ -1,6 +1,6 @@
 ### ARM-18 — Capture a run as an episode, and list the runs in the console
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-17 (merged)  ·  **Size:** M
 
 #### Why

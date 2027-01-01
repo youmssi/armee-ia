@@ -1,6 +1,6 @@
 ### ARM-2 — Isolated lab, test bench and the first measured principles
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-1 (merged)  ·  **Size:** L
 
 #### Why

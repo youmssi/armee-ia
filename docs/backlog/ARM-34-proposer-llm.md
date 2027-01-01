@@ -1,6 +1,6 @@
 ### ARM-34 — Proposer (c): the elite's LLM reasoning
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-23/24 (exploration engine)  ·  **Size:** M
 
 #### Why

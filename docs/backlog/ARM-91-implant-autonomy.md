@@ -1,6 +1,6 @@
 ### ARM-91 — the autonomous implant under intermittent command (Arc C, attack side, step 1)
 
-**Type:** feature  ·  **Repos:** armee-ia  ·
+**Type:** feature  ·  **Repos:** shu  ·
 **Dependencies:** ARM-87 (order reactivity), ARM-88 (release orders), ARM-78 (the implant), ADR-028, ADR-031  ·
 **Size:** M  ·  **Theme:** a unit that keeps operating when its command link drops
 

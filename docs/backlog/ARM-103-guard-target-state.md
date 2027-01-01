@@ -1,6 +1,6 @@
 ### ARM-103 — the guards converge on a reconciled target state, and a guard that comes back resynchronises
 
-**Type:** fix  ·  **Repos:** armee-ia  ·
+**Type:** fix  ·  **Repos:** shu  ·
 **Dependencies:** ARM-85 (orders reach the guards), ARM-87 (reactivity), ARM-88 (release
 orders), ADR-031 — merged  ·
 **Size:** M  ·  **Theme:** what the guards enforce is a function of the orders in force, never a pile of past writes
