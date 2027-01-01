@@ -26,14 +26,14 @@ from google.protobuf import any_pb2 as google_dot_protobuf_dot_any__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15shu/v1/envelope.proto\x12\x06shu.v1\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x01\n\x05Inner\x12\x1b\n\tsender_id\x18\x01 \x01(\tR\x08senderId\x12\x1a\n\x08sequence\x18\x02 \x01(\x04R\x08sequence\x12\x33\n\x07sent_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06sentAt\x12.\n\x07payload\x18\x04 \x01(\x0b\x32\x14.google.protobuf.AnyR\x07payload\"U\n\x08\x45nvelope\x12\x14\n\x05inner\x18\x01 \x01(\x0cR\x05inner\x12\x1c\n\tsignature\x18\x02 \x01(\x0cR\tsignature\x12\x15\n\x06key_id\x18\x03 \x01(\tR\x05keyIdB1Z/github.com/youmssi/shu/gen/go/shu/v1;shuv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x15shu/v1/envelope.proto\x12\x06shu.v1\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x01\n\x05Inner\x12\x1b\n\tsender_id\x18\x01 \x01(\tR\x08senderId\x12\x1a\n\x08sequence\x18\x02 \x01(\x04R\x08sequence\x12\x33\n\x07sent_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x06sentAt\x12.\n\x07payload\x18\x04 \x01(\x0b\x32\x14.google.protobuf.AnyR\x07payload\"U\n\x08\x45nvelope\x12\x14\n\x05inner\x18\x01 \x01(\x0cR\x05inner\x12\x1c\n\tsignature\x18\x02 \x01(\x0cR\tsignature\x12\x15\n\x06key_id\x18\x03 \x01(\tR\x05keyIdB1Z/github.com/youmssi/armee-ia/gen/go/shu/v1;shuv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'shu.v1.envelope_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
-  _globals['DESCRIPTOR']._serialized_options = b'Z/github.com/youmssi/shu/gen/go/shu/v1;shuv1'
+  _globals['DESCRIPTOR']._serialized_options = b'Z/github.com/youmssi/armee-ia/gen/go/shu/v1;shuv1'
   _globals['_INNER']._serialized_start=94
   _globals['_INNER']._serialized_end=259
   _globals['_ENVELOPE']._serialized_start=261

@@ -11,7 +11,7 @@ syntax = "proto3";
 
 package armee.v1;
 
-option go_package = "github.com/youmssi/shu/gen/go/armee/v1;armeev1";
+option go_package = "github.com/youmssi/armee-ia/gen/go/armee/v1;armeev1";
 
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
