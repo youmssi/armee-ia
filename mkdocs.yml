@@ -68,6 +68,12 @@ validation:
 
 nav:
   - Home: index.md
+  - Get started:
+      - Installation: installation.md
+      - Environments and tests: environments-and-tests.md
+  - Reference:
+      - CLI: cli.md
+      - hq API: api.md
   - Engineering:
       - Principles: engineering/principles.md
       - Backend guide: engineering/backend.md

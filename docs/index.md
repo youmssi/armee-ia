@@ -27,14 +27,17 @@ system is in
 
 ## Where to start
 
-1. Read the hard rules in
+1. [Install](installation.md) the tools and check the installation with a short lab run.
+2. Learn the [settings and the checks](environments-and-tests.md), the
+   [CLI](cli.md) and the [hq API](api.md).
+3. Read the hard rules in
    [AGENTS.md](https://github.com/youmssi/armee-ia/blob/develop/AGENTS.md) and the workflow in
    [CONTRIBUTING.md](https://github.com/youmssi/armee-ia/blob/develop/CONTRIBUTING.md): one
    story, one branch, Conventional Commits with a `Refs: ARM-<n>` trailer, no merge without
    green checks.
-2. Read the [engineering principles](engineering/principles.md).
-3. Pick the next story in the [backlog](backlog/README.md).
-4. For the project's history and direction, read the [handoff overview](HANDOFF.md) and the
+4. Read the [engineering principles](engineering/principles.md).
+5. Pick the next story in the [backlog](backlog/README.md).
+6. For the project's history and direction, read the [handoff overview](HANDOFF.md) and the
    [vision notes](vision/README.md) (both in French).
 
 ## This site
