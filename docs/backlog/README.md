@@ -120,3 +120,4 @@ starts only when its dependencies are merged.
 | [ARM-111](ARM-111-proverb-attribution.md) | proverbs name where they come from (a people, Africa, an author) instead of a link, and the list widens to Cameroon and Africa | 8 | done |
 | [ARM-112](ARM-112-repository-renamed.md) | the repository is youmssi/shu: Go module path, links, clone commands and story headers follow | 8 | done |
 | [ARM-113](ARM-113-site-domain.md) | the product site is shu.mrvin100.de, without the accent | 8 | done |
+| [ARM-114](ARM-114-drop-armee-contract.md) | the frozen armee.v1 contract is removed and shu.v1's go_package follows the module path (one accepted contract break) | 8 | done |
