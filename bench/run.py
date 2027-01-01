@@ -1543,6 +1543,9 @@ def cmd_general(args):
     except ValueError as exc:
         print(f"général refusé : {exc}", file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print("\nFin de la session du général.")
+        return 130
 
 
 def _general_loop(args, plan):
@@ -1740,7 +1743,34 @@ def finish(doctrine, results, meta, baseline_path):
     return 0
 
 
-def main(argv=None):
+def add_general_arguments(parser):
+    """The options of the terminal général, shared by `bench general` and `shu` (ARM-107)."""
+    parser.add_argument("--hq", default="http://localhost:8081", help="hq base URL")
+    parser.add_argument(
+        "--operator", default="general-terminal", help="the human général's name on hq's board"
+    )
+    parser.add_argument(
+        "--threshold",
+        choices=["OBSERVE", "CONTAIN", "MANEUVER", "DOCTRINE"],
+        default="MANEUVER",
+        help="first order level that needs a human (ADR-029)",
+    )
+    parser.add_argument(
+        "--plan", help="offline: this strategy (order or order:target, comma-separated), no model"
+    )
+    parser.add_argument(
+        "--command-file",
+        default=str(REAL_LAB / "runtime-real" / "control" / compose_file.COMMAND_FILE),
+        help="where the guards read the général's orders (ADR-031)",
+    )
+    parser.add_argument(
+        "--events-dir",
+        default=str(REAL_LAB / "runtime-real" / "events"),
+        help="where the guards report the orders they enforced (ARM-87)",
+    )
+
+
+def build_parser():
     parser = argparse.ArgumentParser(prog="bench")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1925,33 +1955,31 @@ def main(argv=None):
     em.set_defaults(func=cmd_emit)
 
     ge = sub.add_parser("general", help="the terminal général: objective, strategy, approvals")
-    ge.add_argument("--hq", default="http://localhost:8081", help="hq base URL")
-    ge.add_argument(
-        "--operator", default="general-terminal", help="the human général's name on hq's board"
-    )
-    ge.add_argument(
-        "--threshold",
-        choices=["OBSERVE", "CONTAIN", "MANEUVER", "DOCTRINE"],
-        default="MANEUVER",
-        help="first order level that needs a human (ADR-029)",
-    )
-    ge.add_argument(
-        "--plan", help="offline: this strategy (order or order:target, comma-separated), no model"
-    )
-    ge.add_argument(
-        "--command-file",
-        default=str(REAL_LAB / "runtime-real" / "control" / compose_file.COMMAND_FILE),
-        help="where the guards read the général's orders (ADR-031)",
-    )
-    ge.add_argument(
-        "--events-dir",
-        default=str(REAL_LAB / "runtime-real" / "events"),
-        help="where the guards report the orders they enforced (ARM-87)",
-    )
+    add_general_arguments(ge)
     ge.set_defaults(func=cmd_general)
+    return parser
 
-    args = parser.parse_args(argv)
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     return args.func(args)
+
+
+def build_shu_parser():
+    """The `shu` command (ARM-107): the terminal général alone, with the options of
+    `bench general`."""
+    parser = argparse.ArgumentParser(
+        prog="shu",
+        description="The terminal général: state an objective, approve or reject the orders.",
+        epilog="The bench's other commands: python -m bench --help",
+    )
+    add_general_arguments(parser)
+    return parser
+
+
+def shu(argv=None):
+    """Entry point of the `shu` console script: the same général as `python -m bench general`."""
+    return cmd_general(build_shu_parser().parse_args(argv))
 
 
 if __name__ == "__main__":

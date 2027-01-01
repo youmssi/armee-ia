@@ -119,6 +119,7 @@ pip install -e ".[dev,docs]"
 ```bash
 python -m pytest -q                # unit tests, no containers
 python -m bench --help             # the CLI answers
+shu --help                         # the terminal général's command (same as python -m bench general)
 python -m bench catalogue          # an offline command: renders and checks the catalogue
 ```
 

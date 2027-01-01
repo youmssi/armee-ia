@@ -1,7 +1,7 @@
 # CLI reference
 
-Everything the bench does goes through one command, `python -m bench`, installed with
-`pip install -e ".[dev]"`. Each subcommand prints its own help with `--help`; the blocks
+The terminal général has its own command, `shu` (below). Everything else the bench does goes
+through `python -m bench`. Both are installed with `pip install -e ".[dev]"`. Each subcommand prints its own help with `--help`; the blocks
 below are that output, captured at a 100-column terminal.
 
 ```text
@@ -185,9 +185,41 @@ options:
 
 The général's command loop (ADR-029, ADR-030, ADR-034).
 
+### shu
+
+The terminal général in one command (ARM-107): the same loop and the same options as
+`python -m bench general`, below. The bench's other commands stay under `python -m bench`.
+
+```bash
+shu --hq http://localhost:8081 --operator general-vincent \
+    --plan contain-foothold:ws2,isolate-zone:office
+```
+
+```text
+$ shu --help
+usage: shu [-h] [--hq HQ] [--operator OPERATOR] [--threshold {OBSERVE,CONTAIN,MANEUVER,DOCTRINE}]
+           [--plan PLAN] [--command-file COMMAND_FILE] [--events-dir EVENTS_DIR]
+
+The terminal général: state an objective, approve or reject the orders.
+
+options:
+  -h, --help            show this help message and exit
+  --hq HQ               hq base URL
+  --operator OPERATOR   the human général's name on hq's board
+  --threshold {OBSERVE,CONTAIN,MANEUVER,DOCTRINE}
+                        first order level that needs a human (ADR-029)
+  --plan PLAN           offline: this strategy (order or order:target, comma-separated), no model
+  --command-file COMMAND_FILE
+                        where the guards read the général's orders (ADR-031)
+  --events-dir EVENTS_DIR
+                        where the guards report the orders they enforced (ARM-87)
+
+The bench's other commands: python -m bench --help
+```
+
 ### general
 
-The terminal général: you state an objective, a model drafts a strategy from `bench/orders.yaml`, and the autonomy gate routes each order. Orders below `--threshold` run on autopilot; the others wait on hq's board for your `o` / `n` at the prompt or the console's buttons. Needs a running hq. `--plan` replaces the model with a fixed strategy. Defaults: `--hq http://localhost:8081`, `--operator general-terminal`, `--threshold MANEUVER`, the command file and events folder under `lab/real/runtime-real/`.
+The terminal général, also opened by `shu`: you state an objective, a model drafts a strategy from `bench/orders.yaml`, and the autonomy gate routes each order. Orders below `--threshold` run on autopilot; the others wait on hq's board for your `o` / `n` at the prompt or the console's buttons. Needs a running hq. `--plan` replaces the model with a fixed strategy. Defaults: `--hq http://localhost:8081`, `--operator general-terminal`, `--threshold MANEUVER`, the command file and events folder under `lab/real/runtime-real/`.
 
 ```bash
 python -m bench general --hq http://localhost:8081 --operator general-vincent \

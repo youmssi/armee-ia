@@ -40,26 +40,26 @@ the PATH of the environment; `shu` with no argument opens the same général as
 
 #### Acceptance criteria
 
-- [ ] After `pip install -e .`, a `shu` command is on the environment's PATH (Linux, macOS,
+- [x] After `pip install -e .`, a `shu` command is on the environment's PATH (Linux, macOS,
       WSL2; the console-script wrapper also covers native Windows, where the lab itself is not
       supported).
-- [ ] `shu` with no argument runs the général with the defaults of `bench general`
+- [x] `shu` with no argument runs the général with the defaults of `bench general`
       (`--hq http://localhost:8081`, `--operator general-terminal`, `--threshold MANEUVER`).
-- [ ] `shu --help` exits 0; its usage line starts with `usage: shu`; it lists exactly the
+- [x] `shu --help` exits 0; its usage line starts with `usage: shu`; it lists exactly the
       options of `python -m bench general --help`, and says the bench's other commands are under
       `python -m bench --help`.
-- [ ] Every option accepted by `bench general` is accepted by `shu` with the same meaning; an
+- [x] Every option accepted by `bench general` is accepted by `shu` with the same meaning; an
       unknown option is refused by argparse with exit 2, as today.
-- [ ] A refusal the général already reports (a machine operator id, a missing required setting such
+- [x] A refusal the général already reports (a machine operator id, a missing required setting such
       as the model endpoint) gives the same message and the same exit code under `shu` as under
       `python -m bench general`.
-- [ ] Ctrl-C at the prompt ends the session cleanly under both commands: no traceback, exit 130.
+- [x] Ctrl-C at the prompt ends the session cleanly under both commands: no traceback, exit 130.
       (Today `bench general` prints a traceback on Ctrl-C; this story fixes it once, for both.)
-- [ ] `python -m bench general` and every other `python -m bench` subcommand behave as before.
-- [ ] `docs/cli.md` gains a `shu` section whose help block matches
+- [x] `python -m bench general` and every other `python -m bench` subcommand behave as before.
+- [x] `docs/cli.md` gains a `shu` section whose help block matches
       `COLUMNS=100 shu --help`; `README.md` and `docs/installation.md` show `shu`, and
       `mkdocs build --strict` still passes.
-- [ ] Tests cover each criterion above.
+- [x] Tests cover each criterion above.
 
 #### Tests to write first (red)
 
