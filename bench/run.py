@@ -1549,11 +1549,13 @@ def cmd_general(args):
 
 
 def _general_loop(args, plan):
+    from bench.banner import launch_banner
     from bench.command import OrderLevel
     from bench.general import CommandFile, HqBoard, load_orders, repl, watch_guards
     from lab.shared.settings import require
 
     env = settings_environ()
+    print(launch_banner())
     repl(
         read=input,
         write=print,

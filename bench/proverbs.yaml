@@ -1,0 +1,51 @@
+# Proverbs the terminal général shows at launch (ARM-109). One source of truth for the list.
+#
+# Rule: a proverb goes in only once its text has been read at the source it cites, and it keeps
+# that reference. Proverbs received without a readable source stay out until a speaker or a
+# written source confirms them. The sources below call these proverbs "Bamiléké" without naming
+# the language, so none is claimed as Ghomala'.
+#
+# Fields: id, theme (strategie, renseignement, initiative, adversaire), text (French, as read),
+# meaning, source (site, article title, date), url.
+
+- id: lance-leopard
+  theme: strategie
+  text: "Quand on n’a qu’une lance, on ne doit pas s’en servir contre un léopard."
+  meaning: "On ne joue pas ce qu’on ne peut pas perdre sans danger grave."
+  source: "afrolegends.com, « Proverbe Bamiléké sur la prudence », 25 juin 2014"
+  url: "https://afrolegends.com/2014/06/25/proverbe-bamileke-sur-la-prudence-bamileke-proverb-on-caution/"
+
+- id: champignon
+  theme: renseignement
+  text: "Celui qui a trouvé un champignon ne manque pas de regarder tout autour pour en découvrir d’autres."
+  meaning: "Une trouvaille en annonce d’autres : on cherche autour."
+  source: "afrolegends.com, « Proverbe Bamiléké champignons et plus », 25 décembre 2019"
+  url: "https://afrolegends.com/2019/12/25/proverbe-bamileke-champignons-et-plus-bamileke-proverb-mushrooms-and-all/"
+
+- id: epine
+  theme: strategie
+  text: "L’épine sortira par où elle est entrée."
+  meaning: "Les choses finissent comme elles ont commencé."
+  source: "afrolegends.com, « Proverbe Bamiléké », 6 juin 2018"
+  url: "https://afrolegends.com/2018/06/06/proverbe-bamileke-bamileke-proverb/"
+
+- id: bec-poule
+  theme: initiative
+  text: "Du sol, le bec de la poule ne revient jamais bredouille."
+  meaning: "Agir ne laisse jamais les mains vides."
+  source: "afrolegends.com, « Passer à l’action », 19 août 2026"
+  url: "https://afrolegends.com/2026/08/19/passer-a-laction-taking-action/"
+
+- id: sel-sucre
+  theme: adversaire
+  text: "Il ne faut pas demander au sel d’être sucré."
+  meaning: "N’attends pas d’un adversaire qu’il agisse contre sa nature."
+  source: "afrolegends.com, « Les personnes mauvaises ne changent pas », 21 mai 2025"
+  url: "https://afrolegends.com/2025/05/21/les-personnes-mauvaises-ne-changent-pas-wicked-people-dont-change/"
+
+- id: coeur-mechant
+  theme: adversaire
+  text: "Le cœur du méchant n’est jamais pur."
+  meaning: "Méfie-toi des intentions cachées."
+  source: "afrolegends.com, « Le cœur du méchant », 30 novembre 2022"
+  url: "https://afrolegends.com/2022/11/30/le-coeur-du-mechant-the-wickeds-heart/"

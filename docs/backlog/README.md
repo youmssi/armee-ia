@@ -115,3 +115,4 @@ starts only when its dependencies are merged.
 | [ARM-106](ARM-106-team-handbook-site.md) | a handbook a team can follow: install, configure, test, and the CLI and API reference, in a site built from docs/ | 8 | done |
 | [ARM-108](ARM-108-rename-to-shu.md) | the product is named shù, its command `shu`; repository, module path and wire contract kept for now | 8 | done |
 | [ARM-107](ARM-107-shu-command.md) | `shu`: one command that opens the terminal général | 8 | done |
+| [ARM-109](ARM-109-launch-banner.md) | the général opens with the emblem and a Bamiléké proverb read at its source | 8 | done |
